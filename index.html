@@ -1,0 +1,2946 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid ER 图查看与高清导出工具" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2028'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='%23FCFAF6'%3EER%3C/text%3E%3C/svg%3E" />
+<title>ER Atlas — 本地 Mermaid ER 图查看与导出</title>
+<style>
+  :root {
+    --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", "SFMono-Regular", Consolas, monospace;
+
+    /* Theme: Drafting Ivory (Default) */
+    --bg-canvas: #F5F2EB;
+    --bg-dot: #D6D1C4;
+    --bg-ui: rgba(252, 250, 246, 0.92);
+    --bg-ui-solid: #FCFAF6;
+    --bg-ui-hover: #EFECE3;
+    --border-ui: #DCD7CA;
+    --border-strong: #C4BEB0;
+
+    --ink-primary: #1B2028;
+    --ink-secondary: #525B69;
+    --ink-muted: #848D9A;
+
+    --accent: #C2410C;
+    --accent-soft: #FFF1EA;
+    --accent-hover: #9A3412;
+
+    --card-bg: #FFFFFF;
+    --card-header-bg: #FAF8F4;
+    --card-border: #CFCAC0;
+    --card-divider: #ECE8DF;
+    --card-shadow: rgba(27, 32, 40, 0.08);
+    --card-selected: #C2410C;
+
+    --badge-pk-bg: #FFF1EA;
+    --badge-pk-fg: #B93809;
+    --badge-pk-bd: #F6C8B3;
+
+    --badge-uk-bg: #ECF4FB;
+    --badge-uk-fg: #1F5785;
+    --badge-uk-bd: #BDD9F0;
+
+    --badge-fk-bg: #EAF7F2;
+    --badge-fk-fg: #176A54;
+    --badge-fk-bd: #B6E1D2;
+
+    --edge-stroke: #758090;
+    --edge-highlight: #C2410C;
+    --edge-label-bg: #FDFCF9;
+    --edge-label-bd: #D8D3C7;
+    --edge-label-fg: #3A4350;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --shadow-ui: 0 4px 20px rgba(24, 28, 34, 0.07), 0 1px 2px rgba(24, 28, 34, 0.05);
+    --shadow-modal: 0 24px 64px rgba(18, 22, 28, 0.22);
+  }
+
+  [data-theme="blueprint"] {
+    --bg-canvas: #0F141B;
+    --bg-dot: #232D3B;
+    --bg-ui: rgba(21, 27, 36, 0.92);
+    --bg-ui-solid: #151B24;
+    --bg-ui-hover: #1E2734;
+    --border-ui: #283344;
+    --border-strong: #39485E;
+
+    --ink-primary: #E8EEF5;
+    --ink-secondary: #9EACC0;
+    --ink-muted: #68778D;
+
+    --accent: #F97316;
+    --accent-soft: rgba(249, 115, 22, 0.14);
+    --accent-hover: #FB923C;
+
+    --card-bg: #161D27;
+    --card-header-bg: #1C2532;
+    --card-border: #2C394B;
+    --card-divider: #222C3B;
+    --card-shadow: rgba(0, 0, 0, 0.42);
+    --card-selected: #F97316;
+
+    --badge-pk-bg: rgba(249, 115, 22, 0.16);
+    --badge-pk-fg: #FB923C;
+    --badge-pk-bd: rgba(249, 115, 22, 0.38);
+
+    --badge-uk-bg: rgba(56, 189, 248, 0.14);
+    --badge-uk-fg: #58C4F6;
+    --badge-uk-bd: rgba(56, 189, 248, 0.34);
+
+    --badge-fk-bg: rgba(52, 211, 153, 0.14);
+    --badge-fk-fg: #4ADE80;
+    --badge-fk-bd: rgba(52, 211, 153, 0.32);
+
+    --edge-stroke: #647892;
+    --edge-highlight: #F97316;
+    --edge-label-bg: #19222E;
+    --edge-label-bd: #314056;
+    --edge-label-fg: #C5D1E0;
+
+    --shadow-ui: 0 6px 24px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.25);
+  }
+
+  [data-theme="paper"] {
+    --bg-canvas: #FFFFFF;
+    --bg-dot: #E6E8EC;
+    --bg-ui: rgba(255, 255, 255, 0.94);
+    --bg-ui-solid: #FFFFFF;
+    --bg-ui-hover: #F3F4F6;
+    --border-ui: #E2E5EA;
+    --border-strong: #CBD0D8;
+
+    --ink-primary: #111827;
+    --ink-secondary: #4B5563;
+    --ink-muted: #8B93A1;
+
+    --accent: #0F766E;
+    --accent-soft: #ECFDF5;
+    --accent-hover: #115E59;
+
+    --card-bg: #FFFFFF;
+    --card-header-bg: #F8FAFC;
+    --card-border: #CBD5E1;
+    --card-divider: #EEF2F6;
+    --card-shadow: rgba(15, 23, 42, 0.06);
+    --card-selected: #0F766E;
+
+    --badge-pk-bg: #FEF2F2;
+    --badge-pk-fg: #B91C1C;
+    --badge-pk-bd: #FECACA;
+
+    --badge-uk-bg: #EFF6FF;
+    --badge-uk-fg: #1D4ED8;
+    --badge-uk-bd: #BFDBFE;
+
+    --badge-fk-bg: #F0FDF4;
+    --badge-fk-fg: #15803D;
+    --badge-fk-bd: #BBF7D0;
+
+    --edge-stroke: #64748B;
+    --edge-highlight: #0F766E;
+    --edge-label-bg: #FFFFFF;
+    --edge-label-bd: #D4DBE4;
+    --edge-label-fg: #334155;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+  }
+
+  /* Viewport Canvas */
+  #stage {
+    position: fixed;
+    inset: 0;
+    overflow: hidden;
+    cursor: grab;
+    background-color: var(--bg-canvas);
+    transition: background-color 0.22s ease;
+  }
+  #stage.grid-on {
+    background-image: radial-gradient(circle, var(--bg-dot) 1.15px, transparent 1.15px);
+    background-size: 24px 24px;
+  }
+  #stage.panning {
+    cursor: grabbing;
+  }
+  #stage.dragging-node {
+    cursor: move;
+  }
+
+  #diagram-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Top Floating Chrome Bar */
+  .topbar {
+    position: fixed;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+  }
+
+  .bar-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-ui);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border-ui);
+    border-radius: var(--radius-lg);
+    padding: 5px 8px;
+    box-shadow: var(--shadow-ui);
+    pointer-events: auto;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 2px 8px 2px 4px;
+  }
+  .brand-mark {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--ink-primary);
+    color: var(--bg-ui-solid);
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    flex-shrink: 0;
+  }
+  .doc-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .doc-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    line-height: 1.25;
+    max-width: 260px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .doc-stats {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    line-height: 1.2;
+    margin-top: 1px;
+  }
+
+  .sep {
+    width: 1px;
+    height: 20px;
+    background: var(--border-ui);
+    margin: 0 2px;
+    flex-shrink: 0;
+  }
+
+  .btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    font-weight: 500;
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, transform 0.1s ease;
+  }
+  .btn:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+  .btn:active {
+    transform: translateY(0.5px);
+  }
+  .btn:disabled {
+    opacity: 0.42;
+    pointer-events: none;
+  }
+  .btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .btn.primary {
+    background: var(--accent);
+    color: #FFFFFF;
+    font-weight: 600;
+    padding: 0 13px;
+  }
+  .btn.primary:hover {
+    background: var(--accent-hover);
+    color: #FFFFFF;
+  }
+  .btn.icon-only {
+    width: 30px;
+    padding: 0;
+    justify-content: center;
+  }
+  .btn svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.85;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .diagram-select {
+    display: none;
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 8px;
+    border: 1px solid var(--border-ui);
+    background: var(--bg-ui-solid);
+    color: var(--ink-primary);
+    font-size: 12px;
+    font-family: var(--font-sans);
+    cursor: pointer;
+    max-width: 170px;
+  }
+  .diagram-select.visible {
+    display: inline-block;
+  }
+
+  /* Dropdown menus */
+  .dropdown-wrap {
+    position: relative;
+  }
+  .dropdown-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 220px;
+    background: var(--bg-ui-solid);
+    border: 1px solid var(--border-ui);
+    border-radius: 12px;
+    padding: 6px;
+    box-shadow: var(--shadow-modal);
+    display: none;
+    z-index: 40;
+    animation: popIn 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .dropdown-menu.open {
+    display: block;
+  }
+  .dropdown-menu.align-left {
+    right: auto;
+    left: 0;
+  }
+  @keyframes popIn {
+    from { opacity: 0; transform: translateY(-4px) scale(0.98); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .menu-section-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-muted);
+    padding: 6px 9px 4px;
+  }
+  .menu-item {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    padding: 7px 9px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    transition: background 0.12s ease;
+  }
+  .menu-item:hover {
+    background: var(--bg-ui-hover);
+  }
+  .menu-item-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .menu-item-left svg {
+    width: 14px;
+    height: 14px;
+    stroke: var(--ink-secondary);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .menu-hint {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+  .menu-divider {
+    height: 1px;
+    background: var(--border-ui);
+    margin: 5px 4px;
+  }
+
+  .toggle-pill {
+    width: 28px;
+    height: 16px;
+    border-radius: 99px;
+    background: var(--border-strong);
+    position: relative;
+    transition: background 0.16s ease;
+    flex-shrink: 0;
+  }
+  .toggle-pill::after {
+    content: "";
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #FFFFFF;
+    top: 2px;
+    left: 2px;
+    transition: transform 0.16s ease;
+  }
+  .menu-item.checked .toggle-pill {
+    background: var(--accent);
+  }
+  .menu-item.checked .toggle-pill::after {
+    transform: translateX(12px);
+  }
+
+  .theme-swatches {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    padding: 4px 6px 6px;
+  }
+  .theme-swatch {
+    border: 1px solid var(--border-ui);
+    border-radius: 7px;
+    padding: 6px 4px;
+    background: transparent;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-family: var(--font-sans);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    transition: border-color 0.14s ease, color 0.14s ease;
+  }
+  .theme-swatch:hover {
+    border-color: var(--border-strong);
+    color: var(--ink-primary);
+  }
+  .theme-swatch.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    font-weight: 600;
+    background: var(--accent-soft);
+  }
+  .swatch-dot {
+    width: 20px;
+    height: 12px;
+    border-radius: 4px;
+    border: 1px solid rgba(128,128,128,0.28);
+  }
+
+  /* Bottom floating bars */
+  .bottom-left {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    pointer-events: none;
+  }
+  .bottom-right {
+    position: fixed;
+    right: 16px;
+    bottom: 16px;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .zoom-readout {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--ink-secondary);
+    min-width: 44px;
+    text-align: center;
+    cursor: pointer;
+    padding: 4px 4px;
+    border-radius: 6px;
+  }
+  .zoom-readout:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+
+  /* Focus selection pill */
+  .focus-pill {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-ui);
+    backdrop-filter: blur(12px);
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border-ui));
+    border-radius: var(--radius-lg);
+    padding: 6px 10px 6px 12px;
+    box-shadow: var(--shadow-ui);
+    pointer-events: auto;
+    font-size: 12px;
+    color: var(--ink-primary);
+  }
+  .focus-pill.visible {
+    display: flex;
+  }
+  .focus-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .focus-pill code {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .focus-clear {
+    border: none;
+    background: var(--bg-ui-hover);
+    color: var(--ink-secondary);
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .focus-clear:hover {
+    color: var(--ink-primary);
+  }
+
+  /* Legend Popover */
+  .legend-panel {
+    position: fixed;
+    left: 16px;
+    bottom: 60px;
+    width: 286px;
+    background: var(--bg-ui-solid);
+    border: 1px solid var(--border-ui);
+    border-radius: 14px;
+    padding: 14px 16px;
+    box-shadow: var(--shadow-modal);
+    z-index: 30;
+    display: none;
+    animation: popIn 0.14s ease;
+  }
+  .legend-panel.open {
+    display: block;
+  }
+  .legend-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .legend-grid {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    row-gap: 7px;
+    column-gap: 10px;
+    align-items: center;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+  .legend-sym {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--ink-primary);
+    background: var(--bg-ui-hover);
+    border: 1px solid var(--border-ui);
+    border-radius: 5px;
+    text-align: center;
+    padding: 2px 0;
+  }
+  .legend-sub {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border-ui);
+    font-size: 11px;
+    color: var(--ink-muted);
+    line-height: 1.65;
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+
+  /* Quick Search Popover */
+  .search-box {
+    position: fixed;
+    top: 66px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 340px;
+    background: var(--bg-ui-solid);
+    border: 1px solid var(--border-strong);
+    border-radius: 13px;
+    box-shadow: var(--shadow-modal);
+    z-index: 45;
+    display: none;
+    overflow: hidden;
+  }
+  .search-box.open {
+    display: block;
+    animation: popIn 0.12s ease;
+  }
+  .search-input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 13.5px;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border-ui);
+  }
+  .search-results {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 5px;
+  }
+  .search-row {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink-primary);
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12.5px;
+    text-align: left;
+  }
+  .search-row:hover, .search-row.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .search-row code {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    opacity: 0.72;
+  }
+
+  /* Import / Paste Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(12, 16, 22, 0.48);
+    backdrop-filter: blur(4px);
+    z-index: 60;
+    display: none;
+    place-items: center;
+    padding: 24px;
+  }
+  .modal-backdrop.open {
+    display: grid;
+  }
+  .modal {
+    width: min(680px, 100%);
+    background: var(--bg-ui-solid);
+    border: 1px solid var(--border-ui);
+    border-radius: 16px;
+    box-shadow: var(--shadow-modal);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    animation: popIn 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .modal-header {
+    padding: 15px 18px;
+    border-bottom: 1px solid var(--border-ui);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .modal-title {
+    font-size: 14.5px;
+    font-weight: 600;
+  }
+  .modal-body {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .modal-desc {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    line-height: 1.5;
+  }
+  .code-input {
+    width: 100%;
+    height: 300px;
+    resize: vertical;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    line-height: 1.6;
+    padding: 12px 14px;
+    outline: none;
+    user-select: text;
+  }
+  .code-input:focus {
+    border-color: var(--accent);
+  }
+  .modal-error {
+    display: none;
+    font-size: 12px;
+    color: #DC2626;
+    background: rgba(220, 38, 38, 0.08);
+    border: 1px solid rgba(220, 38, 38, 0.25);
+    padding: 8px 10px;
+    border-radius: 8px;
+  }
+  .modal-error.visible {
+    display: block;
+  }
+  .modal-footer {
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-ui);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  /* Drag-and-drop full-screen overlay */
+  .drop-overlay {
+    position: fixed;
+    inset: 16px;
+    z-index: 80;
+    border-radius: 20px;
+    border: 2px dashed var(--accent);
+    background: color-mix(in srgb, var(--bg-canvas) 88%, transparent);
+    backdrop-filter: blur(8px);
+    display: none;
+    place-items: center;
+    pointer-events: none;
+  }
+  .drop-overlay.active {
+    display: grid;
+  }
+  .drop-card {
+    text-align: center;
+    padding: 28px 40px;
+    border-radius: 16px;
+    background: var(--bg-ui-solid);
+    border: 1px solid var(--border-ui);
+    box-shadow: var(--shadow-modal);
+  }
+  .drop-card h3 {
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .drop-card p {
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 66px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: var(--ink-primary);
+    color: var(--bg-ui-solid);
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 8px 16px;
+    border-radius: 99px;
+    box-shadow: var(--shadow-modal);
+    z-index: 90;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* SVG interactive styling */
+  .er-node {
+    cursor: grab;
+    transition: opacity 0.18s ease;
+  }
+  .er-node:active {
+    cursor: grabbing;
+  }
+  .er-edge {
+    transition: opacity 0.18s ease;
+  }
+  .er-dimmed {
+    opacity: 0.16;
+  }
+  .er-edge-hit {
+    cursor: pointer;
+  }
+
+  /* Empty Welcome State */
+  .empty-state {
+    position: fixed;
+    inset: 0;
+    z-index: 10;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    pointer-events: none;
+  }
+  .empty-state.hidden {
+    display: none;
+  }
+  .empty-card {
+    pointer-events: auto;
+    width: min(490px, 100%);
+    background: var(--bg-ui);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px dashed var(--border-strong);
+    border-radius: 18px;
+    padding: 36px 32px 30px;
+    text-align: center;
+    box-shadow: var(--shadow-ui);
+  }
+  .empty-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 24%, transparent);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 16px;
+  }
+  .empty-icon svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .empty-title {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    margin-bottom: 8px;
+  }
+  .empty-desc {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    margin-bottom: 22px;
+  }
+  .empty-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .empty-actions .btn {
+    height: 36px;
+    padding: 0 16px;
+    font-size: 13px;
+    border: 1px solid var(--border-strong);
+  }
+  .empty-actions .btn.primary {
+    border-color: transparent;
+  }
+  .empty-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    line-height: 1.6;
+  }
+
+  /* Print mode */
+  @media print {
+    .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state {
+      display: none !important;
+    }
+    #stage {
+      position: static;
+      background: #FFFFFF !important;
+      background-image: none !important;
+      overflow: visible;
+    }
+    #diagram-svg {
+      width: 100vw;
+      height: 100vh;
+    }
+  }
+</style>
+</head>
+<body data-theme="ivory">
+
+  <!-- Main Interactive SVG Stage -->
+  <div id="stage" class="grid-on">
+    <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg">
+      <g id="viewport-root"></g>
+    </svg>
+  </div>
+
+  <!-- Empty Welcome State -->
+  <div class="empty-state" id="empty-state">
+    <div class="empty-card">
+      <div class="empty-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/></svg>
+      </div>
+      <div class="empty-title">载入 Mermaid ER 图</div>
+      <div class="empty-desc">
+        直接把本地 <code>.md</code> / <code>.mmd</code> 文件拖入页面，或粘贴 <code>erDiagram</code> 代码即可浏览并高清导出。纯本地运行，无广告、无需登录。
+      </div>
+      <div class="empty-actions">
+        <button class="btn primary" id="btn-empty-open">
+          <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+          选择本地文件
+        </button>
+        <button class="btn" id="btn-empty-paste">
+          <svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          粘贴代码
+        </button>
+      </div>
+      <div class="empty-hint">
+        自动识别 Markdown 中的 <code>mermaid</code> 块 · 按 <span class="kbd">Ctrl</span> + <span class="kbd">V</span> 直接渲染
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Floating Toolbar -->
+  <header class="topbar">
+    <!-- Left: Brand + Document Switcher + Load -->
+    <div class="bar-group">
+      <div class="brand">
+        <div class="brand-mark">ER</div>
+        <div class="doc-meta">
+          <div class="doc-title" id="doc-title">ER Atlas</div>
+          <div class="doc-stats" id="doc-stats">拖入文件或粘贴 Mermaid 代码</div>
+        </div>
+      </div>
+
+      <select id="diagram-select" class="diagram-select" title="切换文档中的 ER 图"></select>
+
+      <div class="sep"></div>
+
+      <button class="btn" id="btn-open-file" title="打开本地 .md / .mmd 文件（也可直接拖入页面）">
+        <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+        打开文件
+      </button>
+      <input type="file" id="file-input" accept=".md,.markdown,.mmd,.txt" hidden />
+
+      <button class="btn" id="btn-paste-modal" title="粘贴 Mermaid erDiagram 代码快速查看">
+        <svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14h6"/><path d="M9 10h6"/></svg>
+        粘贴代码
+      </button>
+    </div>
+
+    <!-- Right: Layout, View Options, Export -->
+    <div class="bar-group">
+      <button class="btn" id="btn-search" title="快速定位表 (/)">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        定位
+      </button>
+
+      <div class="sep"></div>
+
+      <button class="btn" id="btn-direction" title="切换横向 / 纵向自动布局">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h4a2 2 0 0 1 2 2v5"/></svg>
+        <span id="direction-label">横向布局</span>
+      </button>
+
+      <button class="btn" id="btn-reset-layout" title="恢复自动排版并居中">
+        <svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+        重排
+      </button>
+
+      <!-- Display Options Dropdown -->
+      <div class="dropdown-wrap">
+        <button class="btn" id="btn-view-opts" title="主题与显示设置">
+          <svg viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          外观
+        </button>
+        <div class="dropdown-menu" id="menu-view-opts">
+          <div class="menu-section-label">画布主题</div>
+          <div class="theme-swatches">
+            <button class="theme-swatch active" data-set-theme="ivory">
+              <span class="swatch-dot" style="background:#F5F2EB;"></span>
+              制图纸
+            </button>
+            <button class="theme-swatch" data-set-theme="paper">
+              <span class="swatch-dot" style="background:#FFFFFF;"></span>
+              纯白
+            </button>
+            <button class="theme-swatch" data-set-theme="blueprint">
+              <span class="swatch-dot" style="background:#151B24;"></span>
+              暗蓝图
+            </button>
+          </div>
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">图面信息</div>
+          <button class="menu-item checked" data-opt="showComments">
+            <span class="menu-item-left">字段注释</span>
+            <span class="toggle-pill"></span>
+          </button>
+          <button class="menu-item checked" data-opt="showTypes">
+            <span class="menu-item-left">字段类型</span>
+            <span class="toggle-pill"></span>
+          </button>
+          <button class="menu-item checked" data-opt="showEdgeLabels">
+            <span class="menu-item-left">关系说明标签</span>
+            <span class="toggle-pill"></span>
+          </button>
+          <button class="menu-item checked" data-opt="showGrid">
+            <span class="menu-item-left">画布点阵网格</span>
+            <span class="toggle-pill"></span>
+          </button>
+          <button class="menu-item checked" data-opt="exportHeader">
+            <span class="menu-item-left">导出包含标题栏</span>
+            <span class="toggle-pill"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sep"></div>
+
+      <!-- Export Dropdown -->
+      <div class="dropdown-wrap">
+        <button class="btn primary" id="btn-export">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          导出
+        </button>
+        <div class="dropdown-menu" id="menu-export">
+          <div class="menu-section-label">图片导出（完整画布）</div>
+          <button class="menu-item" data-export="png-2x">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              导出 PNG 高清
+            </span>
+            <span class="menu-hint">2×</span>
+          </button>
+          <button class="menu-item" data-export="png-3x">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+              导出 PNG 超清
+            </span>
+            <span class="menu-hint">3×</span>
+          </button>
+          <button class="menu-item" data-export="png-transparent">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM9 9h6v6H9zM3 15h6v6H3zM15 15h6v6h-6z"/></svg>
+              导出 PNG 透明底
+            </span>
+            <span class="menu-hint">2×</span>
+          </button>
+          <button class="menu-item" data-export="copy-png">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              复制图片到剪贴板
+            </span>
+            <span class="menu-hint">Ctrl+V</span>
+          </button>
+          <div class="menu-divider"></div>
+          <div class="menu-section-label">矢量与文档</div>
+          <button class="menu-item" data-export="svg">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+              导出 SVG 矢量图
+            </span>
+            <span class="menu-hint">.svg</span>
+          </button>
+          <button class="menu-item" data-export="print">
+            <span class="menu-item-left">
+              <svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+              打印 / 另存 PDF
+            </span>
+            <span class="menu-hint">PDF</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Bottom Left: Legend Button + Active Focus Pill -->
+  <div class="bottom-left">
+    <div class="bar-group">
+      <button class="btn" id="btn-legend" title="查看关系符号图例与快捷键">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+        图例
+      </button>
+    </div>
+
+    <div class="focus-pill" id="focus-pill">
+      <span class="focus-dot"></span>
+      <span id="focus-text"></span>
+      <button class="focus-clear" id="btn-clear-focus">退出聚焦</button>
+    </div>
+  </div>
+
+  <!-- Legend Popover -->
+  <div class="legend-panel" id="legend-panel">
+    <div class="legend-title">
+      <span>鸦脚记法（Crow's Foot）图例</span>
+    </div>
+    <div class="legend-grid">
+      <span class="legend-sym">||</span><span>恰好一个（Mandatory One）</span>
+      <span class="legend-sym">o|</span><span>零个或一个（Optional One）</span>
+      <span class="legend-sym">o{</span><span>零个或多个（Optional Many）</span>
+      <span class="legend-sym">|{</span><span>至少一个（Mandatory Many）</span>
+      <span class="legend-sym">──</span><span>实线：强依赖 / 标识关系</span>
+      <span class="legend-sym">┄┄</span><span>虚线：业务引用 / 非标识关系</span>
+    </div>
+    <div class="legend-sub">
+      操作提示：滚轮缩放，拖动画布平移，拖动表卡片可微调导出位置，点击表卡片可聚焦关联关系。<br/>
+      快捷键：<span class="kbd">F</span> 适应画布 · <span class="kbd">0</span> 100% · <span class="kbd">/</span> 定位表 · <span class="kbd">Esc</span> 清除选中
+    </div>
+  </div>
+
+  <!-- Bottom Right: Zoom Controls -->
+  <div class="bottom-right">
+    <div class="bar-group">
+      <button class="btn icon-only" id="btn-zoom-out" title="缩小 (-)">
+        <svg viewBox="0 0 24 24"><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      </button>
+      <span class="zoom-readout" id="zoom-readout" title="点击重置为 100%">100%</span>
+      <button class="btn icon-only" id="btn-zoom-in" title="放大 (+)">
+        <svg viewBox="0 0 24 24"><line x1="12" x2="12" y1="5" y2="19"/><line x1="5" x2="19" y1="12" y2="12"/></svg>
+      </button>
+      <div class="sep"></div>
+      <button class="btn icon-only" id="btn-fit" title="适应画布 (F)">
+        <svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Quick Table Search -->
+  <div class="search-box" id="search-box">
+    <input class="search-input" id="search-input" type="text" placeholder="输入表名或中文名快速定位..." autocomplete="off" />
+    <div class="search-results" id="search-results"></div>
+  </div>
+
+  <!-- Paste Mermaid Modal -->
+  <div class="modal-backdrop" id="paste-modal">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">粘贴 Mermaid ER 图或 Markdown 全文</div>
+        <button class="btn icon-only" id="btn-close-modal" title="关闭">
+          <svg viewBox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-desc">
+          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> erDiagram 代码块），或直接粘贴 <code>erDiagram</code> 片段。纯本地解析，不上传任何数据。
+        </div>
+        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="erDiagram&#10;    entity_a ||--o{ entity_b : &quot;关系说明&quot;&#10;    entity_a {&#10;        bigint id PK&#10;        varchar name &quot;名称&quot;&#10;    }"></textarea>
+        <div class="modal-error" id="paste-error"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" id="btn-clear-paste">清空</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" id="btn-cancel-modal">取消</button>
+          <button class="btn primary" id="btn-apply-paste">渲染预览</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag & Drop Overlay -->
+  <div class="drop-overlay" id="drop-overlay">
+    <div class="drop-card">
+      <h3>松开鼠标以载入 ER 图</h3>
+      <p>支持包含 Mermaid <code>erDiagram</code> 的 .md / .mmd / .txt 文件</p>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* ============================================================================
+   * 1. MERMAID erDiagram EXTRACTOR & PARSER
+   * ========================================================================== */
+  function extractErDiagramsFromText(rawText, fallbackTitle = '未命名 ER 图') {
+    const text = rawText.replace(/\r\n/g, '\n').trim();
+    const headingMatch = text.match(/^#\s+(.+)$/m);
+    const docHeading = headingMatch ? headingMatch[1].trim() : fallbackTitle;
+
+    const diagrams = [];
+    const fenceRegex = /```mermaid[^\n]*\n([\s\S]*?)```/gi;
+    let m;
+    let idx = 1;
+    while ((m = fenceRegex.exec(text)) !== null) {
+      const code = m[1].trim();
+      if (/^\s*erDiagram\b/m.test(code)) {
+        // Look for nearest preceding heading for multi-diagram docs
+        const before = text.slice(0, m.index);
+        const headings = [...before.matchAll(/^#{1,4}\s+(.+)$/gm)];
+        const localTitle = headings.length ? headings[headings.length - 1][1].trim() : `${docHeading} #${idx}`;
+        diagrams.push({ title: idx === 1 && !headings.length ? docHeading : localTitle, code });
+        idx++;
+      }
+    }
+
+    if (diagrams.length > 0) {
+      if (diagrams.length === 1) {
+        diagrams[0].title = docHeading;
+      }
+      return diagrams;
+    }
+
+    // Raw erDiagram text without markdown fences
+    if (/\berDiagram\b/.test(text)) {
+      const start = text.indexOf('erDiagram');
+      return [{ title: docHeading, code: text.slice(start) }];
+    }
+
+    throw new Error('未检测到 Mermaid erDiagram 定义，请确认文本包含 erDiagram 关键字。');
+  }
+
+  function normalizeCard(token) {
+    const t = token.trim().toLowerCase();
+    if (t === '||' || t === '1' || t === 'only one') return 'ONE';
+    if (t === 'o|' || t === '|o' || t === 'zero or one' || t === 'one or zero') return 'ZERO_OR_ONE';
+    if (t === 'o{' || t === '}o' || t === '0+' || t === 'zero or more' || t === 'zero or many' || t === 'many') return 'ZERO_OR_MORE';
+    if (t === '|{' || t === '}|' || t === '1+' || t === 'one or more' || t === 'one or many') return 'ONE_OR_MORE';
+    return 'ONE';
+  }
+
+  function cardRawSymbol(type, side) {
+    if (type === 'ONE') return '||';
+    if (type === 'ZERO_OR_ONE') return side === 'left' ? '|o' : 'o|';
+    if (type === 'ZERO_OR_MORE') return side === 'left' ? '}o' : 'o{';
+    if (type === 'ONE_OR_MORE') return side === 'left' ? '}|' : '|{';
+    return '||';
+  }
+
+  function parseMermaidER(source) {
+    const lines = source.replace(/\r\n/g, '\n').split('\n');
+    const entityMap = new Map();
+    const relations = [];
+
+    function ensureEntity(id, alias) {
+      const cleanId = id.replace(/^"|"$/g, '').trim();
+      if (!entityMap.has(cleanId)) {
+        entityMap.set(cleanId, {
+          id: cleanId,
+          alias: alias || cleanId,
+          displayTitle: cleanId,
+          displaySub: '',
+          fields: []
+        });
+      }
+      const ent = entityMap.get(cleanId);
+      if (alias) {
+        ent.alias = alias;
+      }
+      return ent;
+    }
+
+    let currentEntity = null;
+
+    // Relationship regex covering Mermaid crow's foot + word forms
+    const cardPattern = '(?:\\|\\||\\|o|o\\||\\}\\{|\\}\\|\\||\\|\\{|\\}\\|\\s?|\\}o|o\\{|\\}o|\\|\\{|\\}\\||1\\+|0\\+|1|only\\s+one|zero\\s+or\\s+one|one\\s+or\\s+zero|zero\\s+or\\s+more|zero\\s+or\\s+many|one\\s+or\\s+more|one\\s+or\\s+many|many)';
+    const relRegex = new RegExp(
+      '^("[^"]+"|[\\w\\-\\.]+)\\s+' +
+      '(' + cardPattern + ')\\s*' +
+      '(--|\\.\\.)\\s*' +
+      '(' + cardPattern + ')\\s+' +
+      '("[^"]+"|[\\w\\-\\.]+)' +
+      '(?:\\s*:\\s*(.*))?$',
+      'i'
+    );
+
+    const entityStartRegex = /^("[^"]+"|[\w\-\.]+)(?:\s*\[\s*(?:"([^"]*)"|([^\]]*))\s*\])?\s*\{\s*$/;
+
+    for (let i = 0; i < lines.length; i++) {
+      // Strip %% comments (outside quotes)
+      let raw = lines[i].replace(/%%.*$/, '').trim();
+      if (!raw) continue;
+      if (/^erDiagram\b/i.test(raw)) continue;
+      if (/^(direction|title|accTitle|accDescr|classDef|class|style|linkStyle)\b/i.test(raw)) continue;
+
+      if (currentEntity) {
+        if (raw === '}') {
+          currentEntity = null;
+          continue;
+        }
+        // Parse field line: type name [PK/FK/UK/PK,FK] ["comment"]
+        let comment = '';
+        const commentMatch = raw.match(/"([^"]*)"\s*$/);
+        if (commentMatch) {
+          comment = commentMatch[1].trim();
+          raw = raw.slice(0, commentMatch.index).trim();
+        }
+
+        // Tokenize carefully allowing type like decimal(10,2) or varchar(64)
+        const fieldMatch = raw.match(/^([^\s]+)\s+([^\s]+)(?:\s+(.*))?$/);
+        if (fieldMatch) {
+          const type = fieldMatch[1].replace(/~([^~]+)~/g, '<$1>');
+          const name = fieldMatch[2];
+          const keyPart = (fieldMatch[3] || '').trim();
+          const keys = [];
+          if (keyPart) {
+            keyPart.split(/[\s,]+/).forEach(k => {
+              const up = k.toUpperCase();
+              if (up === 'PK' || up === 'FK' || up === 'UK') {
+                if (!keys.includes(up)) keys.push(up);
+              }
+            });
+          }
+          currentEntity.fields.push({ type, name, keys, comment });
+        }
+        continue;
+      }
+
+      // Check entity block start
+      const entMatch = raw.match(entityStartRegex);
+      if (entMatch) {
+        const id = entMatch[1].replace(/^"|"$/g, '');
+        const alias = (entMatch[2] || entMatch[3] || '').trim();
+        currentEntity = ensureEntity(id, alias || null);
+        continue;
+      }
+
+      // Check single-line empty entity: foo["bar"] {}
+      const emptyEntMatch = raw.match(/^("[^"]+"|[\w\-\.]+)(?:\s*\[\s*(?:"([^"]*)"|([^\]]*))\s*\])?\s*\{\s*\}\s*$/);
+      if (emptyEntMatch) {
+        const id = emptyEntMatch[1].replace(/^"|"$/g, '');
+        const alias = (emptyEntMatch[2] || emptyEntMatch[3] || '').trim();
+        ensureEntity(id, alias || null);
+        continue;
+      }
+
+      // Check relationship
+      const relMatch = raw.match(relRegex);
+      if (relMatch) {
+        const fromId = relMatch[1].replace(/^"|"$/g, '');
+        const leftCard = normalizeCard(relMatch[2]);
+        const lineStyle = relMatch[3] === '..' ? 'dashed' : 'solid';
+        const rightCard = normalizeCard(relMatch[4]);
+        const toId = relMatch[5].replace(/^"|"$/g, '');
+        let label = (relMatch[6] || '').trim();
+        if ((label.startsWith('"') && label.endsWith('"')) || (label.startsWith("'") && label.endsWith("'"))) {
+          label = label.slice(1, -1);
+        }
+        ensureEntity(fromId);
+        ensureEntity(toId);
+        relations.push({
+          id: `rel-${relations.length}`,
+          from: fromId,
+          to: toId,
+          leftCard,
+          rightCard,
+          lineStyle,
+          label
+        });
+      }
+    }
+
+    // Format displayTitle / displaySub gracefully for aliases like "Display Name (entity_id)"
+    const entities = [...entityMap.values()];
+    entities.forEach((ent, idx) => {
+      const m = ent.alias.match(/^(.+?)\s*[（(]\s*([\w\-\.]+)\s*[)）]$/);
+      if (m && m[2].toLowerCase() === ent.id.toLowerCase()) {
+        ent.displayTitle = m[1].trim();
+        ent.displaySub = ent.id;
+      } else if (ent.alias !== ent.id) {
+        ent.displayTitle = ent.alias;
+        ent.displaySub = ent.id;
+      } else {
+        ent.displayTitle = ent.id;
+        ent.displaySub = '';
+      }
+      ent.index = idx;
+    });
+
+    if (entities.length === 0) {
+      throw new Error('未能解析出任何实体表，请检查 Mermaid erDiagram 语法。');
+    }
+
+    return { entities, relations };
+  }
+
+  /* ============================================================================
+   * 3. TEXT MEASUREMENT & CARD METRICS
+   * ========================================================================== */
+  const measureCanvas = document.createElement('canvas');
+  const measureCtx = measureCanvas.getContext('2d');
+  const widthCache = new Map();
+
+  function measureText(text, font) {
+    if (!text) return 0;
+    const key = font + '||' + text;
+    if (widthCache.has(key)) return widthCache.get(key);
+    measureCtx.font = font;
+    const w = measureCtx.measureText(text).width;
+    widthCache.set(key, w);
+    return w;
+  }
+
+  const FONT_SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
+  const FONT_MONO = '"JetBrains Mono", "Cascadia Code", Consolas, monospace';
+
+  // Subtle architectural accent palette for entity top bars (harmonious, muted editorial tones)
+  const ACCENT_PALETTE = [
+    '#2B6CB0', // slate blue
+    '#0F766E', // deep teal
+    '#B45309', // ochre amber
+    '#4338CA', // indigo
+    '#9D174D', // plum rose
+    '#1D4ED8', // cobalt
+    '#047857', // pine emerald
+    '#C2410C', // vermilion
+  ];
+
+  function computeCardMetrics(entity, opts) {
+    const padX = 16;
+    const headerH = entity.displaySub ? 46 : 38;
+    const rowH = 29;
+    const footerPad = 8;
+
+    const titleW = measureText(entity.displayTitle, `600 14px ${FONT_SANS}`);
+    const subW = entity.displaySub ? measureText(entity.displaySub, `500 11px ${FONT_MONO}`) : 0;
+    const headerNeed = Math.max(titleW, subW) + padX * 2 + 24;
+
+    let maxTypeW = 0;
+    let maxNameW = 0;
+    let maxBadgeW = 0;
+    let maxCommentW = 0;
+
+    for (const f of entity.fields) {
+      if (opts.showTypes) {
+        maxTypeW = Math.max(maxTypeW, measureText(f.type, `500 11.5px ${FONT_MONO}`));
+      }
+      maxNameW = Math.max(maxNameW, measureText(f.name, `600 12.5px ${FONT_MONO}`));
+      if (f.keys.length) {
+        const bw = f.keys.length * 28 + (f.keys.length - 1) * 4;
+        maxBadgeW = Math.max(maxBadgeW, bw);
+      }
+      if (opts.showComments && f.comment) {
+        maxCommentW = Math.max(maxCommentW, measureText(f.comment, `400 11.5px ${FONT_SANS}`));
+      }
+    }
+
+    const colGap = 12;
+    let rowNeed = padX * 2 + maxNameW + 14;
+    if (opts.showTypes && maxTypeW > 0) rowNeed += maxTypeW + colGap;
+    if (maxBadgeW > 0) rowNeed += maxBadgeW + 12;
+    if (opts.showComments && maxCommentW > 0) rowNeed += maxCommentW * 1.04 + 16;
+
+    const width = Math.ceil(Math.max(226, headerNeed, rowNeed));
+    const bodyH = entity.fields.length > 0 ? entity.fields.length * rowH + footerPad : 32;
+    const height = headerH + bodyH;
+
+    return {
+      width,
+      height,
+      headerH,
+      rowH,
+      padX,
+      maxTypeW,
+      maxNameW,
+      maxBadgeW,
+      maxCommentW
+    };
+  }
+
+  /* ============================================================================
+   * 4. SMART LAYERED AUTO-LAYOUT (LR / TB) WITH CROSSING MINIMIZATION
+   * ========================================================================== */
+  function isMany(card) {
+    return card === 'ZERO_OR_MORE' || card === 'ONE_OR_MORE';
+  }
+  function isOne(card) {
+    return card === 'ONE' || card === 'ZERO_OR_ONE';
+  }
+
+  function computeAutoLayout(model, metricsMap, direction) {
+    const ids = model.entities.map(e => e.id);
+    const adj = new Map(ids.map(id => [id, []]));
+    const inDeg = new Map(ids.map(id => [id, 0]));
+
+    // Build directed parent->child edges for hierarchical layering
+    const dirEdges = [];
+    for (const r of model.relations) {
+      if (r.from === r.to) continue;
+      let u = r.from;
+      let v = r.to;
+      if (isMany(r.leftCard) && isOne(r.rightCard)) {
+        u = r.to;
+        v = r.from;
+      }
+      dirEdges.push([u, v]);
+    }
+
+    // Break cycles via DFS
+    const state = new Map(); // 0 unvisited, 1 visiting, 2 done
+    const dagEdges = [];
+    const tempAdj = new Map(ids.map(id => [id, []]));
+    for (const [u, v] of dirEdges) tempAdj.get(u).push(v);
+
+    const backSet = new Set();
+    function dfs(u) {
+      state.set(u, 1);
+      for (const v of tempAdj.get(u)) {
+        const st = state.get(v) || 0;
+        if (st === 1) {
+          backSet.add(`${u}->${v}`);
+        } else if (st === 0) {
+          dfs(v);
+        }
+      }
+      state.set(u, 2);
+    }
+    for (const id of ids) {
+      if (!state.get(id)) dfs(id);
+    }
+
+    for (const [u, v] of dirEdges) {
+      if (backSet.has(`${u}->${v}`)) continue;
+      if (!adj.get(u).includes(v)) {
+        adj.get(u).push(v);
+        inDeg.set(v, inDeg.get(v) + 1);
+        dagEdges.push([u, v]);
+      }
+    }
+
+    // Topological longest-path layer assignment
+    const layer = new Map(ids.map(id => [id, 0]));
+    const queue = ids.filter(id => inDeg.get(id) === 0);
+    const degCopy = new Map(inDeg);
+    const topo = [];
+    while (queue.length) {
+      const u = queue.shift();
+      topo.push(u);
+      for (const v of adj.get(u)) {
+        layer.set(v, Math.max(layer.get(v), layer.get(u) + 1));
+        degCopy.set(v, degCopy.get(v) - 1);
+        if (degCopy.get(v) === 0) queue.push(v);
+      }
+    }
+
+    // Pull source nodes closer to their earliest child to prevent unnecessary long jumps
+    for (const id of ids) {
+      if (inDeg.get(id) === 0 && adj.get(id).length > 0) {
+        const minChildLayer = Math.min(...adj.get(id).map(c => layer.get(c)));
+        if (minChildLayer - 1 > layer.get(id)) {
+          layer.set(id, minChildLayer - 1);
+        }
+      }
+    }
+
+    // Group into layers
+    const maxLayer = Math.max(0, ...layer.values());
+    const layers = Array.from({ length: maxLayer + 1 }, () => []);
+    for (const id of ids) {
+      layers[layer.get(id)].push(id);
+    }
+
+    // Undirected neighbor lookup for barycenter ordering
+    const neighbors = new Map(ids.map(id => [id, new Set()]));
+    for (const r of model.relations) {
+      if (r.from === r.to) continue;
+      neighbors.get(r.from).add(r.to);
+      neighbors.get(r.to).add(r.from);
+    }
+
+    // Barycenter sweeps to minimize edge crossings
+    // Uses normalized coordinates across all earlier/later layers and preserves position for leaves
+    const getNormPos = (layerArr) => {
+      const map = new Map();
+      const denom = Math.max(1, layerArr.length - 1);
+      layerArr.forEach((id, idx) => map.set(id, layerArr.length === 1 ? 0.5 : idx / denom));
+      return map;
+    };
+
+    for (let pass = 0; pass < 8; pass++) {
+      // Forward sweep (consider all preceding layers)
+      for (let l = 1; l < layers.length; l++) {
+        const curNorm = getNormPos(layers[l]);
+        const prevCoords = new Map();
+        for (let pl = 0; pl < l; pl++) {
+          const nm = getNormPos(layers[pl]);
+          nm.forEach((v, k) => prevCoords.set(k, v));
+        }
+        layers[l].sort((a, b) => {
+          const score = (id) => {
+            const arr = [...neighbors.get(id)].filter(n => prevCoords.has(n)).map(n => prevCoords.get(n));
+            if (!arr.length) return curNorm.get(id);
+            const avg = arr.reduce((s, x) => s + x, 0) / arr.length;
+            // Slightly bias pure leaves toward outer edge so they don't block pass-through edges
+            const hasForward = [...neighbors.get(id)].some(n => layer.get(n) > l);
+            return hasForward ? avg : avg - 0.12;
+          };
+          return score(a) - score(b);
+        });
+      }
+      // Backward sweep (consider all succeeding layers; keep leaves anchored at current position)
+      for (let l = layers.length - 2; l >= 0; l--) {
+        const curNorm = getNormPos(layers[l]);
+        const nextCoords = new Map();
+        for (let nl = l + 1; nl < layers.length; nl++) {
+          const nm = getNormPos(layers[nl]);
+          nm.forEach((v, k) => nextCoords.set(k, v));
+        }
+        layers[l].sort((a, b) => {
+          const score = (id) => {
+            const arr = [...neighbors.get(id)].filter(n => nextCoords.has(n)).map(n => nextCoords.get(n));
+            if (!arr.length) return curNorm.get(id);
+            return arr.reduce((s, x) => s + x, 0) / arr.length;
+          };
+          return score(a) - score(b);
+        });
+      }
+    }
+
+    // Assign pixel coordinates
+    const positions = new Map();
+    if (direction === 'LR') {
+      const colGap = 155;
+      const rowGap = 54;
+
+      const colWidths = layers.map(col =>
+        col.length ? Math.max(...col.map(id => metricsMap.get(id).width)) : 0
+      );
+      const colHeights = layers.map(col =>
+        col.reduce((sum, id) => sum + metricsMap.get(id).height, 0) + Math.max(0, col.length - 1) * rowGap
+      );
+      const maxColH = Math.max(...colHeights, 1);
+
+      let curX = 60;
+      layers.forEach((col, cIdx) => {
+        if (!col.length) return;
+        let curY = 60 + (maxColH - colHeights[cIdx]) / 2;
+        for (const id of col) {
+          const m = metricsMap.get(id);
+          // Center narrower cards horizontally inside their column
+          const xOffset = (colWidths[cIdx] - m.width) / 2;
+          positions.set(id, { x: Math.round(curX + xOffset), y: Math.round(curY) });
+          curY += m.height + rowGap;
+        }
+        curX += colWidths[cIdx] + colGap;
+      });
+    } else {
+      // TB (Top-to-Bottom)
+      const rowGap = 132;
+      const colGap = 96;
+
+      const rowHeights = layers.map(row =>
+        row.length ? Math.max(...row.map(id => metricsMap.get(id).height)) : 0
+      );
+      const rowWidths = layers.map(row =>
+        row.reduce((sum, id) => sum + metricsMap.get(id).width, 0) + Math.max(0, row.length - 1) * colGap
+      );
+      const maxRowW = Math.max(...rowWidths, 1);
+
+      let curY = 60;
+      layers.forEach((row, rIdx) => {
+        if (!row.length) return;
+        let curX = 60 + (maxRowW - rowWidths[rIdx]) / 2;
+        for (const id of row) {
+          const m = metricsMap.get(id);
+          const yOffset = (rowHeights[rIdx] - m.height) / 2;
+          positions.set(id, { x: Math.round(curX), y: Math.round(curY + yOffset) });
+          curX += m.width + colGap;
+        }
+        curY += rowHeights[rIdx] + rowGap;
+      });
+    }
+
+    return positions;
+  }
+
+  /* ============================================================================
+   * 5. EDGE ROUTING, PORT SPREADING & CROW'S FOOT MARKER GEOMETRY
+   * ========================================================================== */
+  function getNodeRect(id, positions, metricsMap) {
+    const pos = positions.get(id);
+    const m = metricsMap.get(id);
+    return {
+      x: pos.x,
+      y: pos.y,
+      w: m.width,
+      h: m.height,
+      cx: pos.x + m.width / 2,
+      cy: pos.y + m.height / 2
+    };
+  }
+
+  function sideNormal(side) {
+    if (side === 'right') return { x: 1, y: 0 };
+    if (side === 'left') return { x: -1, y: 0 };
+    if (side === 'bottom') return { x: 0, y: 1 };
+    return { x: 0, y: -1 };
+  }
+
+  function computeEdgeRoutes(model, positions, metricsMap, direction) {
+    const portBuckets = new Map(); // key: `${nodeId}:${side}` -> list of items
+    const edgeMeta = [];
+
+    function addPort(nodeId, side, relId, end, otherCoord) {
+      const key = `${nodeId}:${side}`;
+      if (!portBuckets.has(key)) portBuckets.set(key, []);
+      portBuckets.get(key).push({ relId, end, otherCoord });
+    }
+
+    for (const rel of model.relations) {
+      const a = getNodeRect(rel.from, positions, metricsMap);
+      const b = getNodeRect(rel.to, positions, metricsMap);
+
+      let fromSide, toSide;
+      if (rel.from === rel.to) {
+        fromSide = 'right';
+        toSide = 'bottom';
+      } else {
+        const dx = b.cx - a.cx;
+        const dy = b.cy - a.cy;
+        const horizontalBias = direction === 'LR' ? 0.55 : 1.35;
+        if (Math.abs(dx) >= Math.abs(dy) * horizontalBias) {
+          fromSide = dx >= 0 ? 'right' : 'left';
+          toSide = dx >= 0 ? 'left' : 'right';
+        } else {
+          fromSide = dy >= 0 ? 'bottom' : 'top';
+          toSide = dy >= 0 ? 'top' : 'bottom';
+        }
+      }
+
+      const fromOther = (fromSide === 'left' || fromSide === 'right') ? b.cy : b.cx;
+      const toOther = (toSide === 'left' || toSide === 'right') ? a.cy : a.cx;
+
+      addPort(rel.from, fromSide, rel.id, 'from', fromOther);
+      addPort(rel.to, toSide, rel.id, 'to', toOther);
+
+      edgeMeta.push({ rel, fromSide, toSide });
+    }
+
+    // Spread ports evenly along each card face sorted by target coordinate
+    const portCoords = new Map(); // `${relId}:${end}` -> {x, y}
+    for (const [key, items] of portBuckets.entries()) {
+      const [nodeId, side] = key.split(':');
+      const rect = getNodeRect(nodeId, positions, metricsMap);
+      items.sort((p, q) => p.otherCoord - q.otherCoord);
+      const n = items.length;
+      items.forEach((item, idx) => {
+        const frac = n === 1 ? 0.5 : 0.24 + (0.52 * idx) / (n - 1);
+        let x, y;
+        if (side === 'right') {
+          x = rect.x + rect.w;
+          y = rect.y + rect.h * frac;
+        } else if (side === 'left') {
+          x = rect.x;
+          y = rect.y + rect.h * frac;
+        } else if (side === 'bottom') {
+          x = rect.x + rect.w * frac;
+          y = rect.y + rect.h;
+        } else {
+          x = rect.x + rect.w * frac;
+          y = rect.y;
+        }
+        portCoords.set(`${item.relId}:${item.end}`, { x, y });
+      });
+    }
+
+    // Build smooth curves with straight 24px orthogonal stubs for crisp Crow's Foot markers
+    const STUB = 24;
+    const routes = [];
+    const allRects = model.entities.map(e => ({ id: e.id, ...getNodeRect(e.id, positions, metricsMap) }));
+
+    for (const em of edgeMeta) {
+      const p1 = portCoords.get(`${em.rel.id}:from`);
+      const p2 = portCoords.get(`${em.rel.id}:to`);
+      const n1 = sideNormal(em.fromSide);
+      const n2 = sideNormal(em.toSide);
+
+      const s1 = { x: p1.x + n1.x * STUB, y: p1.y + n1.y * STUB };
+      const s2 = { x: p2.x + n2.x * STUB, y: p2.y + n2.y * STUB };
+
+      const dist = Math.hypot(s2.x - s1.x, s2.y - s1.y);
+      const handle = Math.max(38, Math.min(140, dist * 0.42));
+
+      let c1 = { x: s1.x + n1.x * handle, y: s1.y + n1.y * handle };
+      let c2 = { x: s2.x + n2.x * handle, y: s2.y + n2.y * handle };
+
+      // Check if curve midpoint passes directly through another card; if so, arch cleanly around it
+      let mid = evalCubic(s1, c1, c2, s2, 0.5);
+      for (const r of allRects) {
+        if (r.id === em.rel.from || r.id === em.rel.to) continue;
+        const pad = 16;
+        if (mid.x > r.x - pad && mid.x < r.x + r.w + pad && mid.y > r.y - pad && mid.y < r.y + r.h + pad) {
+          if (em.fromSide === 'left' || em.fromSide === 'right') {
+            const goUp = mid.y < r.cy;
+            const shift = goUp ? (r.y - 34 - mid.y) * 1.45 : (r.y + r.h + 34 - mid.y) * 1.45;
+            c1.y += shift;
+            c2.y += shift;
+          } else {
+            const goLeft = mid.x < r.cx;
+            const shift = goLeft ? (r.x - 42 - mid.x) * 1.45 : (r.x + r.w + 42 - mid.x) * 1.45;
+            c1.x += shift;
+            c2.x += shift;
+          }
+          mid = evalCubic(s1, c1, c2, s2, 0.5);
+          break;
+        }
+      }
+
+      const curveD = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
+                     `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`;
+      const fullD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
+                    `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} ` +
+                    `L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+
+      routes.push({
+        rel: em.rel,
+        p1, p2, n1, n2, s1, s2, c1, c2,
+        d: fullD,
+        curveD,
+        labelPos: { x: mid.x, y: mid.y }
+      });
+    }
+
+    // Gentle label collision de-overlap
+    for (let iter = 0; iter < 4; iter++) {
+      for (let i = 0; i < routes.length; i++) {
+        for (let j = i + 1; j < routes.length; j++) {
+          const a = routes[i].labelPos;
+          const b = routes[j].labelPos;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          if (Math.abs(dx) < 86 && Math.abs(dy) < 26) {
+            const push = (28 - Math.abs(dy)) / 2;
+            if (dy >= 0) {
+              a.y -= push;
+              b.y += push;
+            } else {
+              a.y += push;
+              b.y -= push;
+            }
+          }
+        }
+      }
+    }
+
+    return routes;
+  }
+
+  function evalCubic(p0, p1, p2, p3, t) {
+    const mt = 1 - t;
+    return {
+      x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+      y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+    };
+  }
+
+  /**
+   * Builds crisp Crow's Foot SVG elements anchored at port `p` extending along outward unit normal `n`.
+   */
+  function buildCrowsFootMarkup(p, n, cardType, strokeColor, fillBg) {
+    // Tangent perpendicular to normal
+    const tx = -n.y;
+    const ty = n.x;
+    const pt = (along, perp) => ({
+      x: (p.x + n.x * along + tx * perp).toFixed(1),
+      y: (p.y + n.y * along + ty * perp).toFixed(1)
+    });
+
+    const parts = [];
+    const bar = (along, half = 6.5) => {
+      const a = pt(along, -half);
+      const b = pt(along, half);
+      parts.push(`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${strokeColor}" stroke-width="1.65" stroke-linecap="round"/>`);
+    };
+    const circle = (along, r = 4.2) => {
+      const c = pt(along, 0);
+      parts.push(`<circle cx="${c.x}" cy="${c.y}" r="${r}" fill="${fillBg}" stroke="${strokeColor}" stroke-width="1.65"/>`);
+    };
+    const crow = () => {
+      const tip = pt(13, 0);
+      const top = pt(1.5, -7);
+      const bot = pt(1.5, 7);
+      parts.push(`<path d="M ${top.x} ${top.y} L ${tip.x} ${tip.y} L ${bot.x} ${bot.y}" fill="none" stroke="${strokeColor}" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>`);
+    };
+
+    if (cardType === 'ONE') {
+      bar(7);
+      bar(13);
+    } else if (cardType === 'ZERO_OR_ONE') {
+      bar(7);
+      circle(16);
+    } else if (cardType === 'ZERO_OR_MORE') {
+      crow();
+      circle(18.5);
+    } else if (cardType === 'ONE_OR_MORE') {
+      crow();
+      bar(15);
+    }
+    return parts.join('');
+  }
+
+  /* ============================================================================
+   * 6. APPLICATION STATE & RENDERER
+   * ========================================================================== */
+  const state = {
+    diagrams: [],
+    currentDiagramIdx: 0,
+    title: 'ER Atlas',
+    source: '',
+    model: null,
+    metrics: new Map(),
+    positions: new Map(),
+    direction: 'LR', // 'LR' | 'TB'
+    theme: 'ivory',  // 'ivory' | 'paper' | 'blueprint'
+    opts: {
+      showComments: true,
+      showTypes: true,
+      showEdgeLabels: true,
+      showGrid: true,
+      exportHeader: true
+    },
+    view: { x: 0, y: 0, scale: 1 },
+    userMovedViewport: false,
+    selectedEntity: null,
+    hoveredEdge: null
+  };
+
+  function getThemePalette() {
+    const cs = getComputedStyle(document.body);
+    const v = (name) => cs.getPropertyValue(name).trim();
+    return {
+      bgCanvas: v('--bg-canvas'),
+      inkPrimary: v('--ink-primary'),
+      inkSecondary: v('--ink-secondary'),
+      inkMuted: v('--ink-muted'),
+      accent: v('--accent'),
+      cardBg: v('--card-bg'),
+      cardHeaderBg: v('--card-header-bg'),
+      cardBorder: v('--card-border'),
+      cardDivider: v('--card-divider'),
+      cardShadow: v('--card-shadow'),
+      cardSelected: v('--card-selected'),
+      badgePkBg: v('--badge-pk-bg'),
+      badgePkFg: v('--badge-pk-fg'),
+      badgePkBd: v('--badge-pk-bd'),
+      badgeUkBg: v('--badge-uk-bg'),
+      badgeUkFg: v('--badge-uk-fg'),
+      badgeUkBd: v('--badge-uk-bd'),
+      badgeFkBg: v('--badge-fk-bg'),
+      badgeFkFg: v('--badge-fk-fg'),
+      badgeFkBd: v('--badge-fk-bd'),
+      edgeStroke: v('--edge-stroke'),
+      edgeHighlight: v('--edge-highlight'),
+      edgeLabelBg: v('--edge-label-bg'),
+      edgeLabelBd: v('--edge-label-bd'),
+      edgeLabelFg: v('--edge-label-fg')
+    };
+  }
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function computeContentBounds() {
+    if (!state.model || !state.model.entities.length) {
+      return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
+    }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const ent of state.model.entities) {
+      const p = state.positions.get(ent.id);
+      const m = state.metrics.get(ent.id);
+      if (!p || !m) continue;
+      minX = Math.min(minX, p.x);
+      minY = Math.min(minY, p.y);
+      maxX = Math.max(maxX, p.x + m.width);
+      maxY = Math.max(maxY, p.y + m.height);
+    }
+    // Include edge curve extents & label pills
+    const routes = computeEdgeRoutes(state.model, state.positions, state.metrics, state.direction);
+    for (const r of routes) {
+      const pts = [r.p1, r.p2, r.s1, r.s2, r.c1, r.c2, r.labelPos];
+      for (const pt of pts) {
+        minX = Math.min(minX, pt.x - 60);
+        maxX = Math.max(maxX, pt.x + 60);
+        minY = Math.min(minY, pt.y - 24);
+        maxY = Math.max(maxY, pt.y + 24);
+      }
+    }
+    return {
+      minX,
+      minY,
+      maxX,
+      maxY,
+      width: Math.max(200, maxX - minX),
+      height: Math.max(200, maxY - minY)
+    };
+  }
+
+  function buildDiagramSvgContent({ forExport = false } = {}) {
+    const pal = getThemePalette();
+    const routes = computeEdgeRoutes(state.model, state.positions, state.metrics, state.direction);
+
+    // Determine focus set if interactive
+    const focusEntity = forExport ? null : state.selectedEntity;
+    const focusEdge = forExport ? null : state.hoveredEdge;
+    const relatedEntities = new Set();
+    const relatedEdges = new Set();
+
+    if (focusEntity) {
+      relatedEntities.add(focusEntity);
+      for (const r of state.model.relations) {
+        if (r.from === focusEntity || r.to === focusEntity) {
+          relatedEdges.add(r.id);
+          relatedEntities.add(r.from);
+          relatedEntities.add(r.to);
+        }
+      }
+    } else if (focusEdge) {
+      relatedEdges.add(focusEdge);
+      const rel = state.model.relations.find(r => r.id === focusEdge);
+      if (rel) {
+        relatedEntities.add(rel.from);
+        relatedEntities.add(rel.to);
+      }
+    }
+    const hasFocus = Boolean(focusEntity || focusEdge);
+
+    const defs = `
+      <defs>
+        <filter id="card-shadow" x="-8%" y="-8%" width="118%" height="122%">
+          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${pal.cardShadow}" flood-opacity="1"/>
+        </filter>
+      </defs>`;
+
+    // 1. Render Edges (paths + Crow's Foot markers) and collect labels for top layer
+    const labelsMarkupList = [];
+    const edgesMarkup = routes.map(route => {
+      const rel = route.rel;
+      const isActive = relatedEdges.has(rel.id);
+      const isDimmed = hasFocus && !isActive;
+      const stroke = isActive ? pal.edgeHighlight : pal.edgeStroke;
+      const strokeWidth = isActive ? 2.1 : 1.5;
+      const dash = rel.lineStyle === 'dashed' ? 'stroke-dasharray="5.5 4.5"' : '';
+      const labelBg = isActive ? pal.accent : pal.edgeLabelBg;
+      const labelBd = isActive ? pal.accent : pal.edgeLabelBd;
+      const labelFg = isActive ? '#FFFFFF' : pal.edgeLabelFg;
+
+      const leftFoot = buildCrowsFootMarkup(route.p1, route.n1, rel.leftCard, stroke, pal.bgCanvas);
+      const rightFoot = buildCrowsFootMarkup(route.p2, route.n2, rel.rightCard, stroke, pal.bgCanvas);
+
+      if (state.opts.showEdgeLabels && rel.label) {
+        const tw = measureText(rel.label, `500 11.5px ${FONT_SANS}`);
+        const bw = Math.ceil(tw + 18);
+        const bh = 22;
+        const lx = route.labelPos.x - bw / 2;
+        const ly = route.labelPos.y - bh / 2;
+        labelsMarkupList.push(`
+          <g class="er-edge er-edge-label ${isDimmed ? 'er-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
+            <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${bw}" height="${bh}" rx="11"
+                  fill="${labelBg}" stroke="${labelBd}" stroke-width="1"/>
+            <text x="${route.labelPos.x.toFixed(1)}" y="${(route.labelPos.y + 4).toFixed(1)}"
+                  text-anchor="middle" font-family='${FONT_SANS}' font-size="11.5" font-weight="500"
+                  fill="${labelFg}">${escapeXml(rel.label)}</text>
+          </g>`);
+      }
+
+      return `
+        <g class="er-edge ${isDimmed ? 'er-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
+          ${forExport ? '' : `<path class="er-edge-hit" d="${route.d}" fill="none" stroke="transparent" stroke-width="14"/>`}
+          <line x1="${route.p1.x.toFixed(1)}" y1="${route.p1.y.toFixed(1)}" x2="${route.s1.x.toFixed(1)}" y2="${route.s1.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+          <line x1="${route.p2.x.toFixed(1)}" y1="${route.p2.y.toFixed(1)}" x2="${route.s2.x.toFixed(1)}" y2="${route.s2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+          <path d="${route.curveD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} stroke-linecap="round"/>
+          ${leftFoot}
+          ${rightFoot}
+        </g>`;
+    }).join('');
+
+    // 2. Render Entity Cards
+    const nodesMarkup = state.model.entities.map(ent => {
+      const pos = state.positions.get(ent.id);
+      const m = state.metrics.get(ent.id);
+      const isSelected = !forExport && state.selectedEntity === ent.id;
+      const isDimmed = hasFocus && !relatedEntities.has(ent.id);
+      const barColor = ACCENT_PALETTE[ent.index % ACCENT_PALETTE.length];
+      const borderCol = isSelected ? pal.cardSelected : pal.cardBorder;
+      const borderW = isSelected ? 2 : 1.1;
+
+      const clipId = `clip-${ent.index}`;
+
+      // Header text
+      let headerText = '';
+      if (ent.displaySub) {
+        headerText = `
+          <text x="${m.padX}" y="22" font-family='${FONT_SANS}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>
+          <text x="${m.padX}" y="37" font-family='${FONT_MONO}' font-size="10.8" font-weight="500" fill="${pal.inkMuted}">${escapeXml(ent.displaySub)}</text>`;
+      } else {
+        headerText = `
+          <text x="${m.padX}" y="24.5" font-family='${FONT_MONO}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>`;
+      }
+
+      // Field rows
+      const rowsMarkup = ent.fields.map((f, fIdx) => {
+        const yTop = m.headerH + fIdx * m.rowH;
+        const yMid = yTop + m.rowH / 2;
+        const yText = yMid + 4;
+        const divider = fIdx > 0
+          ? `<line x1="12" y1="${yTop}" x2="${m.width - 12}" y2="${yTop}" stroke="${pal.cardDivider}" stroke-width="0.9"/>`
+          : '';
+
+        let curX = m.padX;
+        let rowContent = '';
+
+        // Column 1: Field Name
+        const isPk = f.keys.includes('PK');
+        rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="12.2" font-weight="${isPk ? '600' : '500'}" fill="${pal.inkPrimary}">${escapeXml(f.name)}</text>`;
+        curX += m.maxNameW + 10;
+
+        // Column 2: Key Badges (PK / UK / FK)
+        if (m.maxBadgeW > 0) {
+          let bx = curX;
+          for (const k of f.keys) {
+            let bBg = pal.badgeFkBg, bFg = pal.badgeFkFg, bBd = pal.badgeFkBd;
+            if (k === 'PK') { bBg = pal.badgePkBg; bFg = pal.badgePkFg; bBd = pal.badgePkBd; }
+            else if (k === 'UK') { bBg = pal.badgeUkBg; bFg = pal.badgeUkFg; bBd = pal.badgeUkBd; }
+            rowContent += `
+              <rect x="${bx}" y="${(yMid - 8.5).toFixed(1)}" width="26" height="17" rx="4" fill="${bBg}" stroke="${bBd}" stroke-width="0.8"/>
+              <text x="${bx + 13}" y="${(yMid + 3.5).toFixed(1)}" text-anchor="middle" font-family='${FONT_MONO}' font-size="9.5" font-weight="700" fill="${bFg}">${k}</text>`;
+            bx += 30;
+          }
+          curX += m.maxBadgeW + 10;
+        }
+
+        // Column 3: Field Type
+        if (state.opts.showTypes && m.maxTypeW > 0) {
+          rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="11.2" font-weight="400" fill="${pal.inkMuted}">${escapeXml(f.type)}</text>`;
+          curX += m.maxTypeW + 12;
+        }
+
+        // Column 4: Comment (right-aligned or flowing cleanly)
+        if (state.opts.showComments && f.comment) {
+          rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_SANS}' font-size="11.2" fill="${pal.inkSecondary}">${escapeXml(f.comment)}</text>`;
+        }
+
+        return divider + rowContent;
+      }).join('');
+
+      const emptyNote = ent.fields.length === 0
+        ? `<text x="${m.padX}" y="${m.headerH + 20}" font-family='${FONT_SANS}' font-size="11.5" fill="${pal.inkMuted}">（未定义字段）</text>`
+        : '';
+
+      return `
+        <g class="er-node ${isDimmed ? 'er-dimmed' : ''}" data-entity-id="${escapeXml(ent.id)}" transform="translate(${pos.x}, ${pos.y})">
+          <clipPath id="${clipId}">
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"/>
+          </clipPath>
+          <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
+                fill="${pal.cardBg}" filter="url(#card-shadow)"/>
+          <g clip-path="url(#${clipId})">
+            <rect x="0" y="0" width="${m.width}" height="${m.headerH}" fill="${pal.cardHeaderBg}"/>
+            <rect x="0" y="0" width="${m.width}" height="3.5" fill="${barColor}"/>
+            <line x1="0" y1="${m.headerH}" x2="${m.width}" y2="${m.headerH}" stroke="${pal.cardDivider}" stroke-width="1"/>
+          </g>
+          ${headerText}
+          ${rowsMarkup}
+          ${emptyNote}
+          <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
+                fill="none" stroke="${borderCol}" stroke-width="${borderW}"/>
+        </g>`;
+    }).join('');
+
+    return defs + `<g class="er-edges-layer">${edgesMarkup}</g><g class="er-nodes-layer">${nodesMarkup}</g><g class="er-labels-layer">${labelsMarkupList.join('')}</g>`;
+  }
+
+  function render() {
+    if (!state.model) return;
+    const root = document.getElementById('viewport-root');
+    root.innerHTML = buildDiagramSvgContent({ forExport: false });
+    applyTransform();
+    updateFocusPill();
+  }
+
+  function applyTransform() {
+    const root = document.getElementById('viewport-root');
+    root.setAttribute('transform', `translate(${state.view.x.toFixed(2)}, ${state.view.y.toFixed(2)}) scale(${state.view.scale.toFixed(4)})`);
+    document.getElementById('zoom-readout').textContent = Math.round(state.view.scale * 100) + '%';
+
+    // Sync subtle background grid with pan & zoom
+    const stage = document.getElementById('stage');
+    const gridSize = Math.max(12, 24 * state.view.scale);
+    stage.style.backgroundSize = `${gridSize}px ${gridSize}px`;
+    stage.style.backgroundPosition = `${state.view.x % gridSize}px ${state.view.y % gridSize}px`;
+  }
+
+  function recomputeMetricsAndLayout(keepPositions = false) {
+    state.metrics.clear();
+    for (const ent of state.model.entities) {
+      state.metrics.set(ent.id, computeCardMetrics(ent, state.opts));
+    }
+    if (!keepPositions || state.positions.size !== state.model.entities.length) {
+      state.positions = computeAutoLayout(state.model, state.metrics, state.direction);
+    }
+  }
+
+  function fitToScreen(animate = false) {
+    const stage = document.getElementById('stage');
+    const rect = stage.getBoundingClientRect();
+    const bounds = computeContentBounds();
+    const padTop = 78;
+    const padBottom = 68;
+    const padX = 48;
+    const availW = Math.max(200, rect.width - padX * 2);
+    const availH = Math.max(200, rect.height - padTop - padBottom);
+    const scale = Math.min(1.15, Math.max(0.25, Math.min(availW / bounds.width, availH / bounds.height)));
+    const x = (rect.width - bounds.width * scale) / 2 - bounds.minX * scale;
+    const y = padTop + (availH - bounds.height * scale) / 2 - bounds.minY * scale;
+
+    state.view = { x, y, scale };
+    state.userMovedViewport = false;
+    applyTransform();
+  }
+
+  function syncEmptyState() {
+    const hasModel = Boolean(state.model);
+    document.getElementById('empty-state').classList.toggle('hidden', hasModel);
+    document.querySelector('.bottom-right').style.display = hasModel ? 'flex' : 'none';
+    ['btn-search', 'btn-direction', 'btn-reset-layout', 'btn-export'].forEach(id => {
+      document.getElementById(id).disabled = !hasModel;
+    });
+  }
+
+  function loadDiagramObject(diagram) {
+    const model = parseMermaidER(diagram.code);
+    state.title = diagram.title || '未命名 ER 图';
+    state.source = diagram.code;
+    state.model = model;
+    state.selectedEntity = null;
+    state.hoveredEdge = null;
+
+    document.getElementById('doc-title').textContent = state.title;
+    document.getElementById('doc-stats').textContent = `${model.entities.length} 张表 · ${model.relations.length} 条关系`;
+
+    syncEmptyState();
+    recomputeMetricsAndLayout(false);
+    render();
+    fitToScreen();
+  }
+
+  function loadRawText(rawText, fallbackTitle) {
+    const diagrams = extractErDiagramsFromText(rawText, fallbackTitle);
+    state.diagrams = diagrams;
+    state.currentDiagramIdx = 0;
+
+    const sel = document.getElementById('diagram-select');
+    if (diagrams.length > 1) {
+      sel.innerHTML = diagrams.map((d, i) => `<option value="${i}">${escapeXml(d.title)}</option>`).join('');
+      sel.classList.add('visible');
+    } else {
+      sel.classList.remove('visible');
+    }
+
+    loadDiagramObject(diagrams[0]);
+  }
+
+  /* ============================================================================
+   * 7. EXPORT ENGINE (SVG / PNG 2x / 3x / Transparent / Clipboard / Print)
+   * ========================================================================== */
+  function buildStandaloneExportSvg({ transparent = false } = {}) {
+    const pal = getThemePalette();
+    const bounds = computeContentBounds();
+    const pad = 48;
+    const headerBarH = state.opts.exportHeader ? 54 : 0;
+
+    const vbX = Math.floor(bounds.minX - pad);
+    const vbY = Math.floor(bounds.minY - pad - headerBarH);
+    const vbW = Math.ceil(bounds.width + pad * 2);
+    const vbH = Math.ceil(bounds.height + pad * 2 + headerBarH);
+
+    const bgRect = transparent
+      ? ''
+      : `<rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="${pal.bgCanvas}"/>`;
+
+    let headerMarkup = '';
+    if (state.opts.exportHeader) {
+      const hx = vbX + pad;
+      const hy = vbY + 34;
+      const statsText = `${state.model.entities.length} 张表 · ${state.model.relations.length} 条关系   |   || 恰好一个   o| 零或一个   o{ 零或多个   |{ 至少一个`;
+      headerMarkup = `
+        <g class="export-header">
+          <text x="${hx}" y="${hy}" font-family='${FONT_SANS}' font-size="18" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(state.title)}</text>
+          <text x="${vbX + vbW - pad}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsText)}</text>
+          <line x1="${hx}" y1="${hy + 14}" x2="${vbX + vbW - pad}" y2="${hy + 14}" stroke="${pal.cardBorder}" stroke-width="1"/>
+        </g>`;
+    }
+
+    const inner = buildDiagramSvgContent({ forExport: true });
+
+    const svgStr = `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}">
+  ${bgRect}
+  ${headerMarkup}
+  ${inner}
+</svg>`;
+
+    return { svgStr, width: vbW, height: vbH };
+  }
+
+  function safeFilename(ext) {
+    const base = (state.title || 'er-diagram')
+      .replace(/[\\/:*?"<>|]/g, '_')
+      .replace(/\s+/g, '_')
+      .slice(0, 60);
+    return `${base}.${ext}`;
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function renderSvgToPngBlob(svgStr, width, height, scale) {
+    return new Promise((resolve, reject) => {
+      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(width * scale);
+          canvas.height = Math.round(height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.drawImage(img, 0, 0, width, height);
+          URL.revokeObjectURL(url);
+          canvas.toBlob(blob => {
+            if (blob) resolve(blob);
+            else reject(new Error('生成 PNG 失败'));
+          }, 'image/png');
+        } catch (err) {
+          URL.revokeObjectURL(url);
+          reject(err);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        reject(new Error('SVG 渲染为图片失败'));
+      };
+      img.src = url;
+    });
+  }
+
+  async function handleExport(mode) {
+    if (!state.model) {
+      showToast('请先载入 ER 图');
+      return;
+    }
+    try {
+      if (mode === 'svg') {
+        const { svgStr } = buildStandaloneExportSvg({ transparent: false });
+        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        triggerDownload(blob, safeFilename('svg'));
+        showToast('已导出 SVG 矢量图');
+        return;
+      }
+
+      if (mode === 'print') {
+        fitToScreen();
+        setTimeout(() => window.print(), 60);
+        return;
+      }
+
+      const transparent = mode === 'png-transparent';
+      const scale = mode === 'png-3x' ? 3 : 2;
+      const { svgStr, width, height } = buildStandaloneExportSvg({ transparent });
+      const pngBlob = await renderSvgToPngBlob(svgStr, width, height, scale);
+
+      if (mode === 'copy-png') {
+        if (navigator.clipboard && window.ClipboardItem) {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+          showToast('高清 ER 图已复制到剪贴板，可直接 Ctrl+V 粘贴');
+        } else {
+          triggerDownload(pngBlob, safeFilename('png'));
+          showToast('当前环境不支持剪贴板写入，已改为下载 PNG');
+        }
+        return;
+      }
+
+      const suffix = transparent ? '-transparent' : (scale === 3 ? '@3x' : '@2x');
+      triggerDownload(pngBlob, safeFilename('png').replace(/\.png$/, `${suffix}.png`));
+      showToast(`已导出 ${scale}× ${transparent ? '透明底 ' : ''}PNG 图片`);
+    } catch (err) {
+      console.error(err);
+      showToast('导出失败：' + (err.message || err));
+    }
+  }
+
+  /* ============================================================================
+   * 8. INTERACTIONS (PAN, ZOOM, NODE DRAG, FOCUS, HOVER, SEARCH, DRAG-DROP)
+   * ========================================================================== */
+  const stage = document.getElementById('stage');
+  const svgEl = document.getElementById('diagram-svg');
+
+  let dragMode = null; // 'pan' | 'node'
+  let dragStartClient = { x: 0, y: 0 };
+  let dragStartView = { x: 0, y: 0 };
+  let dragNodeId = null;
+  let dragNodeOrigPos = null;
+  let dragMoved = false;
+
+  svgEl.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    closeAllPopovers();
+
+    const nodeG = e.target.closest('.er-node');
+    dragStartClient = { x: e.clientX, y: e.clientY };
+    dragMoved = false;
+
+    if (nodeG) {
+      dragMode = 'node';
+      dragNodeId = nodeG.getAttribute('data-entity-id');
+      dragNodeOrigPos = { ...state.positions.get(dragNodeId) };
+      stage.classList.add('dragging-node');
+    } else {
+      dragMode = 'pan';
+      dragStartView = { x: state.view.x, y: state.view.y };
+      stage.classList.add('panning');
+    }
+    svgEl.setPointerCapture(e.pointerId);
+  });
+
+  svgEl.addEventListener('pointermove', (e) => {
+    if (!dragMode) return;
+    const dx = e.clientX - dragStartClient.x;
+    const dy = e.clientY - dragStartClient.y;
+    if (Math.hypot(dx, dy) > 3) dragMoved = true;
+
+    if (dragMode === 'pan') {
+      state.view.x = dragStartView.x + dx;
+      state.view.y = dragStartView.y + dy;
+      state.userMovedViewport = true;
+      applyTransform();
+    } else if (dragMode === 'node' && dragNodeId) {
+      state.positions.set(dragNodeId, {
+        x: Math.round(dragNodeOrigPos.x + dx / state.view.scale),
+        y: Math.round(dragNodeOrigPos.y + dy / state.view.scale)
+      });
+      render();
+    }
+  });
+
+  svgEl.addEventListener('pointerup', (e) => {
+    if (!dragMode) return;
+    if (!dragMoved) {
+      if (dragMode === 'node' && dragNodeId) {
+        state.selectedEntity = (state.selectedEntity === dragNodeId) ? null : dragNodeId;
+        state.hoveredEdge = null;
+        render();
+      } else if (dragMode === 'pan' && state.selectedEntity) {
+        state.selectedEntity = null;
+        render();
+      }
+    }
+    dragMode = null;
+    dragNodeId = null;
+    stage.classList.remove('panning', 'dragging-node');
+    try { svgEl.releasePointerCapture(e.pointerId); } catch (_) {}
+  });
+
+  // Edge hover highlight (only when not dragging and no locked entity)
+  svgEl.addEventListener('mouseover', (e) => {
+    if (dragMode || state.selectedEntity) return;
+    const edgeG = e.target.closest('.er-edge');
+    const id = edgeG ? edgeG.getAttribute('data-edge-id') : null;
+    if (id !== state.hoveredEdge) {
+      state.hoveredEdge = id;
+      render();
+    }
+  });
+
+  // Mouse wheel zoom centered at cursor
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.11 : 1 / 1.11;
+    zoomAt(e.clientX, e.clientY, state.view.scale * factor);
+  }, { passive: false });
+
+  stage.addEventListener('dblclick', (e) => {
+    if (!e.target.closest('.er-node')) {
+      fitToScreen();
+    }
+  });
+
+  function zoomAt(clientX, clientY, targetScale) {
+    const newScale = Math.min(2.6, Math.max(0.22, targetScale));
+    const ratio = newScale / state.view.scale;
+    state.view.x = clientX - (clientX - state.view.x) * ratio;
+    state.view.y = clientY - (clientY - state.view.y) * ratio;
+    state.view.scale = newScale;
+    state.userMovedViewport = true;
+    applyTransform();
+  }
+
+  function centerOnEntity(entityId) {
+    const pos = state.positions.get(entityId);
+    const m = state.metrics.get(entityId);
+    if (!pos || !m) return;
+    const rect = stage.getBoundingClientRect();
+    const scale = Math.max(0.95, Math.min(1.2, state.view.scale));
+    state.view.scale = scale;
+    state.view.x = rect.width / 2 - (pos.x + m.width / 2) * scale;
+    state.view.y = rect.height / 2 - (pos.y + m.height / 2) * scale;
+    state.selectedEntity = entityId;
+    render();
+  }
+
+  function updateFocusPill() {
+    const pill = document.getElementById('focus-pill');
+    const txt = document.getElementById('focus-text');
+    if (!state.selectedEntity || !state.model) {
+      pill.classList.remove('visible');
+      return;
+    }
+    const ent = state.model.entities.find(e => e.id === state.selectedEntity);
+    const relCount = state.model.relations.filter(r => r.from === state.selectedEntity || r.to === state.selectedEntity).length;
+    txt.innerHTML = `已聚焦 <code>${escapeXml(ent ? ent.displayTitle : state.selectedEntity)}</code> · ${relCount} 条关联`;
+    pill.classList.add('visible');
+  }
+
+  /* ============================================================================
+   * 9. UI CONTROLS, MODALS, SEARCH & FILE LOADING
+   * ========================================================================== */
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+  }
+
+  function closeAllPopovers() {
+    document.querySelectorAll('.dropdown-menu.open').forEach(el => el.classList.remove('open'));
+    document.getElementById('legend-panel').classList.remove('open');
+    document.getElementById('search-box').classList.remove('open');
+  }
+
+  function toggleDropdown(menuId) {
+    const menu = document.getElementById(menuId);
+    const wasOpen = menu.classList.contains('open');
+    closeAllPopovers();
+    if (!wasOpen) menu.classList.add('open');
+  }
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.dropdown-wrap') && !e.target.closest('#legend-panel') && !e.target.closest('#btn-legend') && !e.target.closest('#search-box') && !e.target.closest('#btn-search')) {
+      closeAllPopovers();
+    }
+  });
+
+  // Top bar buttons
+  document.getElementById('btn-view-opts').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown('menu-view-opts');
+  });
+  document.getElementById('btn-export').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown('menu-export');
+  });
+  document.getElementById('btn-legend').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const panel = document.getElementById('legend-panel');
+    const wasOpen = panel.classList.contains('open');
+    closeAllPopovers();
+    if (!wasOpen) panel.classList.add('open');
+  });
+
+  document.getElementById('btn-clear-focus').addEventListener('click', () => {
+    state.selectedEntity = null;
+    render();
+  });
+
+  // Layout direction toggle
+  document.getElementById('btn-direction').addEventListener('click', () => {
+    if (!state.model) return;
+    state.direction = state.direction === 'LR' ? 'TB' : 'LR';
+    document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+    recomputeMetricsAndLayout(false);
+    render();
+    fitToScreen();
+  });
+
+  document.getElementById('btn-reset-layout').addEventListener('click', () => {
+    if (!state.model) return;
+    recomputeMetricsAndLayout(false);
+    render();
+    fitToScreen();
+    showToast('已恢复自动排版');
+  });
+
+  // Zoom buttons
+  document.getElementById('btn-zoom-in').addEventListener('click', () => {
+    const r = stage.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, state.view.scale * 1.18);
+  });
+  document.getElementById('btn-zoom-out').addEventListener('click', () => {
+    const r = stage.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, state.view.scale / 1.18);
+  });
+  document.getElementById('zoom-readout').addEventListener('click', () => {
+    const r = stage.getBoundingClientRect();
+    zoomAt(r.width / 2, r.height / 2, 1);
+  });
+  document.getElementById('btn-fit').addEventListener('click', () => fitToScreen());
+
+  // Theme swatches
+  document.querySelectorAll('[data-set-theme]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-set-theme');
+      state.theme = theme;
+      document.body.setAttribute('data-theme', theme);
+      document.querySelectorAll('[data-set-theme]').forEach(b => b.classList.toggle('active', b === btn));
+      render();
+    });
+  });
+
+  // View toggles
+  document.querySelectorAll('[data-opt]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-opt');
+      state.opts[key] = !state.opts[key];
+      btn.classList.toggle('checked', state.opts[key]);
+
+      if (key === 'showGrid') {
+        stage.classList.toggle('grid-on', state.opts.showGrid);
+      } else if (state.model && (key === 'showComments' || key === 'showTypes')) {
+        recomputeMetricsAndLayout(false);
+        render();
+        fitToScreen();
+      } else if (state.model && key === 'showEdgeLabels') {
+        render();
+      }
+    });
+  });
+
+  // Export menu items
+  document.querySelectorAll('[data-export]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const mode = btn.getAttribute('data-export');
+      closeAllPopovers();
+      handleExport(mode);
+    });
+  });
+
+  // Multi-diagram selector
+  document.getElementById('diagram-select').addEventListener('change', (e) => {
+    const idx = Number(e.target.value);
+    if (state.diagrams[idx]) {
+      state.currentDiagramIdx = idx;
+      loadDiagramObject(state.diagrams[idx]);
+    }
+  });
+
+  // File Picker
+  const fileInput = document.getElementById('file-input');
+  document.getElementById('btn-open-file').addEventListener('click', () => fileInput.click());
+  fileInput.addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (file) readLocalFile(file);
+    fileInput.value = '';
+  });
+
+  function readLocalFile(file) {
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const baseName = file.name.replace(/\.(md|markdown|mmd|txt)$/i, '');
+        loadRawText(String(reader.result || ''), baseName);
+        showToast(`已载入：${file.name}`);
+      } catch (err) {
+        showToast('解析失败：' + err.message);
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  }
+
+  // Drag & Drop local file onto window
+  const dropOverlay = document.getElementById('drop-overlay');
+  let dragDepth = 0;
+  window.addEventListener('dragenter', (e) => {
+    e.preventDefault();
+    dragDepth++;
+    dropOverlay.classList.add('active');
+  });
+  window.addEventListener('dragover', (e) => e.preventDefault());
+  window.addEventListener('dragleave', (e) => {
+    e.preventDefault();
+    dragDepth = Math.max(0, dragDepth - 1);
+    if (dragDepth === 0) dropOverlay.classList.remove('active');
+  });
+  window.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dragDepth = 0;
+    dropOverlay.classList.remove('active');
+    const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (file) readLocalFile(file);
+  });
+
+  // Paste Modal
+  const pasteModal = document.getElementById('paste-modal');
+  const pasteArea = document.getElementById('paste-textarea');
+  const pasteErr = document.getElementById('paste-error');
+
+  function openPasteModal() {
+    closeAllPopovers();
+    pasteArea.value = state.source;
+    pasteErr.classList.remove('visible');
+    pasteModal.classList.add('open');
+    setTimeout(() => pasteArea.focus(), 40);
+  }
+  function closePasteModal() {
+    pasteModal.classList.remove('open');
+  }
+
+  document.getElementById('btn-paste-modal').addEventListener('click', openPasteModal);
+  document.getElementById('btn-empty-open').addEventListener('click', () => fileInput.click());
+  document.getElementById('btn-empty-paste').addEventListener('click', openPasteModal);
+  document.getElementById('btn-close-modal').addEventListener('click', closePasteModal);
+  document.getElementById('btn-cancel-modal').addEventListener('click', closePasteModal);
+  pasteModal.addEventListener('click', (e) => {
+    if (e.target === pasteModal) closePasteModal();
+  });
+
+  document.getElementById('btn-clear-paste').addEventListener('click', () => {
+    pasteArea.value = '';
+    pasteErr.classList.remove('visible');
+    pasteArea.focus();
+  });
+
+  // Global Ctrl+V paste anywhere on the page (when not inside input/textarea)
+  window.addEventListener('paste', (e) => {
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+    const text = e.clipboardData && e.clipboardData.getData('text');
+    if (!text || !/\berDiagram\b/.test(text)) return;
+    e.preventDefault();
+    try {
+      loadRawText(text, '剪贴板 ER 图');
+      showToast('已从剪贴板载入 ER 图');
+    } catch (err) {
+      showToast('解析失败：' + err.message);
+    }
+  });
+
+  document.getElementById('btn-apply-paste').addEventListener('click', () => {
+    try {
+      loadRawText(pasteArea.value, '自定义 ER 图');
+      closePasteModal();
+      showToast('已更新 ER 图预览');
+    } catch (err) {
+      pasteErr.textContent = err.message || '无法解析 Mermaid ER 图代码';
+      pasteErr.classList.add('visible');
+    }
+  });
+
+  // Quick Table Search
+  const searchBox = document.getElementById('search-box');
+  const searchInput = document.getElementById('search-input');
+  const searchResults = document.getElementById('search-results');
+
+  function openSearch() {
+    closeAllPopovers();
+    searchBox.classList.add('open');
+    searchInput.value = '';
+    renderSearchResults('');
+    setTimeout(() => searchInput.focus(), 20);
+  }
+
+  function renderSearchResults(q) {
+    if (!state.model) return;
+    const needle = q.trim().toLowerCase();
+    const matches = state.model.entities.filter(e =>
+      !needle ||
+      e.id.toLowerCase().includes(needle) ||
+      e.displayTitle.toLowerCase().includes(needle)
+    );
+    if (!matches.length) {
+      searchResults.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-muted)">没有匹配的表</div>`;
+      return;
+    }
+    searchResults.innerHTML = matches.map((e, i) => `
+      <button class="search-row ${i === 0 ? 'active' : ''}" data-jump-id="${escapeXml(e.id)}">
+        <span>${escapeXml(e.displayTitle)}</span>
+        <code>${escapeXml(e.id)}</code>
+      </button>
+    `).join('');
+
+    searchResults.querySelectorAll('[data-jump-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        centerOnEntity(btn.getAttribute('data-jump-id'));
+        searchBox.classList.remove('open');
+      });
+    });
+  }
+
+  document.getElementById('btn-search').addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (searchBox.classList.contains('open')) searchBox.classList.remove('open');
+    else openSearch();
+  });
+
+  searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const first = searchResults.querySelector('[data-jump-id]');
+      if (first) {
+        centerOnEntity(first.getAttribute('data-jump-id'));
+        searchBox.classList.remove('open');
+      }
+    } else if (e.key === 'Escape') {
+      searchBox.classList.remove('open');
+    }
+  });
+
+  // Keyboard shortcuts
+  window.addEventListener('keydown', (e) => {
+    if (pasteModal.classList.contains('open')) {
+      if (e.key === 'Escape') closePasteModal();
+      return;
+    }
+    if (document.activeElement === searchInput) return;
+
+    if (!state.model) {
+      if (e.key === 'Escape') closeAllPopovers();
+      return;
+    }
+
+    if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
+      e.preventDefault();
+      openSearch();
+    } else if (e.key.toLowerCase() === 'f') {
+      fitToScreen();
+    } else if (e.key === '0') {
+      const r = stage.getBoundingClientRect();
+      zoomAt(r.width / 2, r.height / 2, 1);
+    } else if (e.key === '=' || e.key === '+') {
+      const r = stage.getBoundingClientRect();
+      zoomAt(r.width / 2, r.height / 2, state.view.scale * 1.16);
+    } else if (e.key === '-') {
+      const r = stage.getBoundingClientRect();
+      zoomAt(r.width / 2, r.height / 2, state.view.scale / 1.16);
+    } else if (e.key === 'Escape') {
+      closeAllPopovers();
+      if (state.selectedEntity) {
+        state.selectedEntity = null;
+        render();
+      }
+    }
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.model && !state.userMovedViewport) {
+      fitToScreen();
+    }
+  });
+
+  /* ============================================================================
+   * 10. INITIALIZE
+   * ========================================================================== */
+  syncEmptyState();
+})();
+</script>
+</body>
+</html>
