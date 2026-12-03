@@ -580,7 +580,7 @@
     position: fixed;
     left: 16px;
     bottom: 60px;
-    width: 286px;
+    width: 358px;
     background: var(--bg-ui-solid);
     border: 1px solid var(--border-ui);
     border-radius: 14px;
@@ -602,29 +602,69 @@
     align-items: center;
     justify-content: space-between;
   }
+  .legend-title-hint {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--ink-muted);
+  }
   .legend-grid {
     display: grid;
-    grid-template-columns: 44px 1fr;
+    grid-template-columns: 64px 1fr;
     row-gap: 7px;
     column-gap: 10px;
     align-items: center;
     font-size: 12px;
     color: var(--ink-secondary);
   }
-  .legend-sym {
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 11.5px;
-    color: var(--ink-primary);
+  .legend-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 26px;
     background: var(--bg-ui-hover);
     border: 1px solid var(--border-ui);
-    border-radius: 5px;
-    text-align: center;
-    padding: 2px 0;
+    border-radius: 6px;
+    padding: 0 4px;
+    color: var(--ink-primary);
+  }
+  .legend-icon svg {
+    width: 56px;
+    height: 22px;
+    display: block;
+    overflow: visible;
+  }
+  .legend-desc {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .legend-desc strong {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .legend-syntax {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    background: var(--bg-ui-hover);
+    border: 1px solid var(--border-ui);
+    border-radius: 4px;
+    padding: 1px 5px;
+    white-space: nowrap;
+  }
+  .legend-rule {
+    margin-top: 10px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: var(--bg-ui-hover);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    line-height: 1.55;
   }
   .legend-sub {
-    margin-top: 12px;
-    padding-top: 10px;
+    margin-top: 10px;
+    padding-top: 9px;
     border-top: 1px solid var(--border-ui);
     font-size: 11px;
     color: var(--ink-muted);
@@ -1164,17 +1204,72 @@
   <div class="legend-panel" id="legend-panel">
     <div class="legend-title">
       <span>鸦脚记法（Crow's Foot）图例</span>
+      <span class="legend-title-hint">右侧灰块代表表边框</span>
     </div>
     <div class="legend-grid">
-      <span class="legend-sym">||</span><span>恰好一个（Mandatory One）</span>
-      <span class="legend-sym">o|</span><span>零个或一个（Optional One）</span>
-      <span class="legend-sym">o{</span><span>零个或多个（Optional Many）</span>
-      <span class="legend-sym">|{</span><span>至少一个（Mandatory Many）</span>
-      <span class="legend-sym">──</span><span>实线：强依赖 / 标识关系</span>
-      <span class="legend-sym">┄┄</span><span>虚线：业务引用 / 非标识关系</span>
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <line x1="33" y1="4.5" x2="33" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span><strong>恰好一个</strong>（1）</span><span class="legend-syntax">||</span></span>
+
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+          <circle cx="29" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span><strong>零个或一个</strong>（0..1）</span><span class="legend-syntax">o|</span></span>
+
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="26" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span><strong>零个或多个</strong>（0..N）</span><span class="legend-syntax">o{ / }o</span></span>
+
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line x1="30" y1="4.5" x2="30" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span><strong>至少一个</strong>（1..N）</span><span class="legend-syntax">|{ / }|</span></span>
+
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span>实线：强依赖 / 标识关系</span><span class="legend-syntax">--</span></span>
+
+      <span class="legend-icon" aria-hidden="true">
+        <svg viewBox="0 0 56 22" fill="none">
+          <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="legend-desc"><span>虚线：业务引用 / 非标识关系</span><span class="legend-syntax">..</span></span>
+    </div>
+    <div class="legend-rule">
+      读法：符号随连线方向自动贴近表边框；<strong>靠表侧</strong>表示上限（竖线=1，三叉=多），<strong>靠线侧</strong>表示下限（圆圈=0，竖线=1）。悬停任意连线可看中文解读。
     </div>
     <div class="legend-sub">
-      操作提示：滚轮缩放，拖动画布平移，拖动表卡片可微调导出位置，点击表卡片可聚焦关联关系。<br/>
+      操作：滚轮缩放，拖动画布平移，拖动表卡片可微调导出位置，点击表卡片聚焦关联。<br/>
       快捷键：<span class="kbd">F</span> 适应画布 · <span class="kbd">0</span> 100% · <span class="kbd">/</span> 定位表 · <span class="kbd">Esc</span> 清除选中
     </div>
   </div>
@@ -2351,12 +2446,59 @@
     if (state.opts.exportHeader) {
       const hx = vbX + pad;
       const hy = vbY + 34;
-      const statsText = `${state.model.entities.length} 张表 · ${state.model.relations.length} 条关系   |   || 恰好一个   o| 零或一个   o{ 零或多个   |{ 至少一个`;
+      const rightEdge = vbX + vbW - pad;
+      const statsLabel = `${state.model.entities.length} 张表 · ${state.model.relations.length} 条关系`;
+
+      // Build inline SVG Crow's Foot mini-legend on the right when width allows
+      const titleW = measureText(state.title, `700 18px ${FONT_SANS}`);
+      const legendItems = [
+        { type: 'ONE', label: '恰好一个' },
+        { type: 'ZERO_OR_ONE', label: '零或一个' },
+        { type: 'ZERO_OR_MORE', label: '零或多个' },
+        { type: 'ONE_OR_MORE', label: '至少一个' }
+      ];
+      const iconW = 34;
+      const itemGap = 14;
+      const itemWidths = legendItems.map(it => iconW + 5 + Math.ceil(measureText(it.label, `400 11px ${FONT_SANS}`)));
+      const legendTotalW = itemWidths.reduce((a, b) => a + b, 0) + itemGap * (legendItems.length - 1);
+      const statsW = Math.ceil(measureText(statsLabel, `400 11px ${FONT_MONO}`));
+      const showVisualLegend = (vbW - pad * 2) > (titleW + statsW + legendTotalW + 56);
+
+      let rightMarkup = '';
+      if (showVisualLegend) {
+        const legendStartX = rightEdge - legendTotalW;
+        const statsX = legendStartX - 20;
+        const cy = hy - 4;
+        let cursorX = legendStartX;
+        const iconParts = legendItems.map((it, idx) => {
+          const x0 = cursorX;
+          const borderX = x0 + iconW - 4;
+          const p = { x: borderX, y: cy };
+          const n = { x: -1, y: 0 };
+          const foot = buildCrowsFootMarkup(p, n, it.type, pal.edgeStroke, pal.bgCanvas);
+          const markup = `
+            <g>
+              <rect x="${borderX}" y="${cy - 6}" width="4" height="12" rx="1" fill="${pal.inkMuted}" fill-opacity="0.28"/>
+              <line x1="${x0 + 2}" y1="${cy}" x2="${borderX}" y2="${cy}" stroke="${pal.edgeStroke}" stroke-width="1.4" stroke-linecap="round"/>
+              ${foot}
+              <text x="${x0 + iconW + 5}" y="${hy}" font-family='${FONT_SANS}' font-size="11" fill="${pal.inkMuted}">${it.label}</text>
+            </g>`;
+          cursorX += itemWidths[idx] + itemGap;
+          return markup;
+        }).join('');
+        rightMarkup = `
+          <text x="${statsX}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>
+          <line x1="${legendStartX - 10}" y1="${cy - 6}" x2="${legendStartX - 10}" y2="${cy + 6}" stroke="${pal.cardBorder}" stroke-width="1"/>
+          ${iconParts}`;
+      } else {
+        rightMarkup = `<text x="${rightEdge}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>`;
+      }
+
       headerMarkup = `
         <g class="export-header">
           <text x="${hx}" y="${hy}" font-family='${FONT_SANS}' font-size="18" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(state.title)}</text>
-          <text x="${vbX + vbW - pad}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsText)}</text>
-          <line x1="${hx}" y1="${hy + 14}" x2="${vbX + vbW - pad}" y2="${hy + 14}" stroke="${pal.cardBorder}" stroke-width="1"/>
+          ${rightMarkup}
+          <line x1="${hx}" y1="${hy + 14}" x2="${rightEdge}" y2="${hy + 14}" stroke="${pal.cardBorder}" stroke-width="1"/>
         </g>`;
     }
 
@@ -2498,7 +2640,7 @@
       dragStartView = { x: state.view.x, y: state.view.y };
       stage.classList.add('panning');
     }
-    svgEl.setPointerCapture(e.pointerId);
+    try { svgEl.setPointerCapture(e.pointerId); } catch (_) {}
   });
 
   svgEl.addEventListener('pointermove', (e) => {
@@ -2550,6 +2692,13 @@
     }
   });
 
+  svgEl.addEventListener('mouseleave', () => {
+    if (state.hoveredEdge) {
+      state.hoveredEdge = null;
+      render();
+    }
+  });
+
   // Mouse wheel zoom centered at cursor
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
@@ -2586,17 +2735,48 @@
     render();
   }
 
+  function formatCardZh(cardType) {
+    switch (cardType) {
+      case 'ONE': return '恰好 1 个';
+      case 'ZERO_OR_ONE': return '0 或 1 个';
+      case 'ZERO_OR_MORE': return '0 或多个';
+      case 'ONE_OR_MORE': return '至少 1 个';
+      default: return cardType || '';
+    }
+  }
+
   function updateFocusPill() {
     const pill = document.getElementById('focus-pill');
     const txt = document.getElementById('focus-text');
-    if (!state.selectedEntity || !state.model) {
+    const clearBtn = document.getElementById('btn-clear-focus');
+    if (!state.model) {
       pill.classList.remove('visible');
       return;
     }
-    const ent = state.model.entities.find(e => e.id === state.selectedEntity);
-    const relCount = state.model.relations.filter(r => r.from === state.selectedEntity || r.to === state.selectedEntity).length;
-    txt.innerHTML = `已聚焦 <code>${escapeXml(ent ? ent.displayTitle : state.selectedEntity)}</code> · ${relCount} 条关联`;
-    pill.classList.add('visible');
+    if (state.selectedEntity) {
+      const ent = state.model.entities.find(e => e.id === state.selectedEntity);
+      const relCount = state.model.relations.filter(r => r.from === state.selectedEntity || r.to === state.selectedEntity).length;
+      txt.innerHTML = `已聚焦 <code>${escapeXml(ent ? ent.displayTitle : state.selectedEntity)}</code> · ${relCount} 条关联`;
+      clearBtn.style.display = '';
+      pill.classList.add('visible');
+      return;
+    }
+    if (state.hoveredEdge) {
+      const rel = state.model.relations.find(r => r.id === state.hoveredEdge);
+      if (rel) {
+        const fromEnt = state.model.entities.find(e => e.id === rel.from);
+        const toEnt = state.model.entities.find(e => e.id === rel.to);
+        const fromName = fromEnt ? fromEnt.displayTitle : rel.from;
+        const toName = toEnt ? toEnt.displayTitle : rel.to;
+        const lineSym = rel.lineStyle === 'dashed' ? '┄' : '──';
+        const midLabel = rel.label ? `${lineSym} ${escapeXml(rel.label)} ${lineSym}` : `${lineSym}${lineSym}`;
+        txt.innerHTML = `<code>${escapeXml(fromName)}</code>（${formatCardZh(rel.leftCard)}）${midLabel} <code>${escapeXml(toName)}</code>（${formatCardZh(rel.rightCard)}）`;
+        clearBtn.style.display = 'none';
+        pill.classList.add('visible');
+        return;
+      }
+    }
+    pill.classList.remove('visible');
   }
 
   /* ============================================================================
