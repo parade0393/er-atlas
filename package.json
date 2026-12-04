@@ -1,0 +1,11 @@
+{
+  "name": "er-atlas",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "纯本地、零依赖的单文件 Mermaid 图表查看与高清导出工具",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test"
+  }
+}

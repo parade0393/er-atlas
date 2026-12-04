@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid ER 图查看与高清导出工具" />
+<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid 图表（ER 图 / 状态图等）查看与高清导出工具" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2028'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='%23FCFAF6'%3EER%3C/text%3E%3C/svg%3E" />
-<title>ER Atlas — 本地 Mermaid ER 图查看与导出</title>
+<title>ER Atlas — 本地 Mermaid 图表查看与高清导出</title>
 <style>
   :root {
     --font-sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", -apple-system, BlinkMacSystemFont, sans-serif;
@@ -52,6 +52,11 @@
     --edge-label-bg: #FDFCF9;
     --edge-label-bd: #D8D3C7;
     --edge-label-fg: #3A4350;
+
+    --composite-bg: rgba(250, 248, 244, 0.72);
+    --note-bg: #FEFCE8;
+    --note-bd: #E5D48B;
+    --note-fg: #614E15;
 
     --radius-sm: 6px;
     --radius-md: 10px;
@@ -102,6 +107,11 @@
     --edge-label-bd: #314056;
     --edge-label-fg: #C5D1E0;
 
+    --composite-bg: rgba(22, 29, 39, 0.74);
+    --note-bg: #262216;
+    --note-bd: #5C4E22;
+    --note-fg: #F3DF99;
+
     --shadow-ui: 0 6px 24px rgba(0, 0, 0, 0.38), 0 1px 2px rgba(0, 0, 0, 0.25);
   }
 
@@ -146,6 +156,11 @@
     --edge-label-bg: #FFFFFF;
     --edge-label-bd: #D4DBE4;
     --edge-label-fg: #334155;
+
+    --composite-bg: rgba(248, 250, 252, 0.8);
+    --note-bg: #FFFBEB;
+    --note-bd: #FDE68A;
+    --note-fg: #78350F;
   }
 
   * {
@@ -881,22 +896,44 @@
     transform: translateX(-50%) translateY(0);
   }
 
-  /* SVG interactive styling */
-  .er-node {
+  /* SVG interactive styling (shared across all Mermaid diagram engines) */
+  .diagram-node, .er-node {
     cursor: grab;
     transition: opacity 0.18s ease;
   }
-  .er-node:active {
+  .diagram-node:active, .er-node:active {
     cursor: grabbing;
   }
-  .er-edge {
+  .diagram-edge, .er-edge {
     transition: opacity 0.18s ease;
   }
-  .er-dimmed {
+  .diagram-dimmed, .er-dimmed {
     opacity: 0.16;
   }
-  .er-edge-hit {
+  .diagram-edge-hit, .er-edge-hit {
     cursor: pointer;
+  }
+
+  .menu-item[hidden] {
+    display: none !important;
+  }
+
+  .type-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+  .type-chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-secondary);
+    background: var(--bg-ui-hover);
+    border: 1px solid var(--border-ui);
+    border-radius: 99px;
+    padding: 3px 10px;
   }
 
   /* Empty Welcome State */
@@ -1011,10 +1048,11 @@
       <div class="empty-icon">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="6" rx="1.5"/><rect x="14" y="14" width="7" height="6" rx="1.5"/><path d="M10 7h3a2 2 0 0 1 2 2v5"/></svg>
       </div>
-      <div class="empty-title">载入 Mermaid ER 图</div>
+      <div class="empty-title">载入 Mermaid 图表</div>
       <div class="empty-desc">
-        直接把本地 <code>.md</code> / <code>.mmd</code> 文件拖入页面，或粘贴 <code>erDiagram</code> 代码即可浏览并高清导出。纯本地运行，无广告、无需登录。
+        直接把本地 <code>.md</code> / <code>.mmd</code> 文件拖入页面，或粘贴 Mermaid 代码即可浏览并高清导出。纯本地运行，无广告、无需登录。
       </div>
+      <div class="type-chips" id="supported-type-chips"></div>
       <div class="empty-actions">
         <button class="btn primary" id="btn-empty-open">
           <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
@@ -1036,14 +1074,14 @@
     <!-- Left: Brand + Document Switcher + Load -->
     <div class="bar-group">
       <div class="brand">
-        <div class="brand-mark">ER</div>
+        <div class="brand-mark" id="brand-mark">ER</div>
         <div class="doc-meta">
           <div class="doc-title" id="doc-title">ER Atlas</div>
           <div class="doc-stats" id="doc-stats">拖入文件或粘贴 Mermaid 代码</div>
         </div>
       </div>
 
-      <select id="diagram-select" class="diagram-select" title="切换文档中的 ER 图"></select>
+      <select id="diagram-select" class="diagram-select" title="切换文档中的 Mermaid 图表"></select>
 
       <div class="sep"></div>
 
@@ -1053,7 +1091,7 @@
       </button>
       <input type="file" id="file-input" accept=".md,.markdown,.mmd,.txt" hidden />
 
-      <button class="btn" id="btn-paste-modal" title="粘贴 Mermaid erDiagram 代码快速查看">
+      <button class="btn" id="btn-paste-modal" title="粘贴 Mermaid 代码或 Markdown 快速查看">
         <svg viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 14h6"/><path d="M9 10h6"/></svg>
         粘贴代码
       </button>
@@ -1061,7 +1099,7 @@
 
     <!-- Right: Layout, View Options, Export -->
     <div class="bar-group">
-      <button class="btn" id="btn-search" title="快速定位表 (/)">
+      <button class="btn" id="btn-search" title="快速定位节点 (/)">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         定位
       </button>
@@ -1102,16 +1140,24 @@
           </div>
           <div class="menu-divider"></div>
           <div class="menu-section-label">图面信息</div>
-          <button class="menu-item checked" data-opt="showComments">
+          <button class="menu-item checked" data-opt="showComments" data-engines="er">
             <span class="menu-item-left">字段注释</span>
             <span class="toggle-pill"></span>
           </button>
-          <button class="menu-item checked" data-opt="showTypes">
+          <button class="menu-item checked" data-opt="showTypes" data-engines="er">
             <span class="menu-item-left">字段类型</span>
             <span class="toggle-pill"></span>
           </button>
+          <button class="menu-item checked" data-opt="showStateDescriptions" data-engines="state">
+            <span class="menu-item-left">状态说明</span>
+            <span class="toggle-pill"></span>
+          </button>
+          <button class="menu-item checked" data-opt="showNotes" data-engines="state">
+            <span class="menu-item-left">状态备注</span>
+            <span class="toggle-pill"></span>
+          </button>
           <button class="menu-item checked" data-opt="showEdgeLabels">
-            <span class="menu-item-left">关系说明标签</span>
+            <span class="menu-item-left" id="opt-edge-labels-text">连线说明标签</span>
             <span class="toggle-pill"></span>
           </button>
           <button class="menu-item checked" data-opt="showGrid">
@@ -1200,79 +1246,8 @@
     </div>
   </div>
 
-  <!-- Legend Popover -->
-  <div class="legend-panel" id="legend-panel">
-    <div class="legend-title">
-      <span>鸦脚记法（Crow's Foot）图例</span>
-      <span class="legend-title-hint">右侧灰块代表表边框</span>
-    </div>
-    <div class="legend-grid">
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
-          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
-          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-          <line x1="33" y1="4.5" x2="33" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span><strong>恰好一个</strong>（1）</span><span class="legend-syntax">||</span></span>
-
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
-          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
-          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-          <circle cx="29" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span><strong>零个或一个</strong>（0..1）</span><span class="legend-syntax">o|</span></span>
-
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
-          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
-          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-          <circle cx="26" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span><strong>零个或多个</strong>（0..N）</span><span class="legend-syntax">o{ / }o</span></span>
-
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
-          <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
-          <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-          <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-          <line x1="30" y1="4.5" x2="30" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span><strong>至少一个</strong>（1..N）</span><span class="legend-syntax">|{ / }|</span></span>
-
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span>实线：强依赖 / 标识关系</span><span class="legend-syntax">--</span></span>
-
-      <span class="legend-icon" aria-hidden="true">
-        <svg viewBox="0 0 56 22" fill="none">
-          <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>
-        </svg>
-      </span>
-      <span class="legend-desc"><span>虚线：业务引用 / 非标识关系</span><span class="legend-syntax">..</span></span>
-    </div>
-    <div class="legend-rule">
-      读法：符号随连线方向自动贴近表边框；<strong>靠表侧</strong>表示上限（竖线=1，三叉=多），<strong>靠线侧</strong>表示下限（圆圈=0，竖线=1）。悬停任意连线可看中文解读。
-    </div>
-    <div class="legend-sub">
-      操作：滚轮缩放，拖动画布平移，拖动表卡片可微调导出位置，点击表卡片聚焦关联。<br/>
-      快捷键：<span class="kbd">F</span> 适应画布 · <span class="kbd">0</span> 100% · <span class="kbd">/</span> 定位表 · <span class="kbd">Esc</span> 清除选中
-    </div>
-  </div>
+  <!-- Legend Popover (rendered dynamically by active diagram engine) -->
+  <div class="legend-panel" id="legend-panel"></div>
 
   <!-- Bottom Right: Zoom Controls -->
   <div class="bottom-right">
@@ -1291,9 +1266,9 @@
     </div>
   </div>
 
-  <!-- Quick Table Search -->
+  <!-- Quick Node Search -->
   <div class="search-box" id="search-box">
-    <input class="search-input" id="search-input" type="text" placeholder="输入表名或中文名快速定位..." autocomplete="off" />
+    <input class="search-input" id="search-input" type="text" placeholder="输入名称快速定位..." autocomplete="off" />
     <div class="search-results" id="search-results"></div>
   </div>
 
@@ -1301,16 +1276,16 @@
   <div class="modal-backdrop" id="paste-modal">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title">粘贴 Mermaid ER 图或 Markdown 全文</div>
+        <div class="modal-title">粘贴 Mermaid 图表或 Markdown 全文</div>
         <button class="btn icon-only" id="btn-close-modal" title="关闭">
           <svg viewBox="0 0 24 24"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
         </button>
       </div>
       <div class="modal-body">
-        <div class="modal-desc">
-          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> erDiagram 代码块），或直接粘贴 <code>erDiagram</code> 片段。纯本地解析，不上传任何数据。
+        <div class="modal-desc" id="paste-modal-desc">
+          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> 代码块），或直接粘贴 <code>erDiagram</code> / <code>stateDiagram-v2</code> 片段。纯本地解析，不上传任何数据。
         </div>
-        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="erDiagram&#10;    entity_a ||--o{ entity_b : &quot;关系说明&quot;&#10;    entity_a {&#10;        bigint id PK&#10;        varchar name &quot;名称&quot;&#10;    }"></textarea>
+        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="stateDiagram-v2&#10;    [*] --> CREATED: 下单，逐条扣减库存&#10;    CREATED --> COMPLETED: 完成，记录完成时间&#10;    CREATED --> CANCELLED: 取消，逐条等量回补&#10;&#10;或粘贴 erDiagram / 包含 mermaid 代码块的 Markdown 全文"></textarea>
         <div class="modal-error" id="paste-error"></div>
       </div>
       <div class="modal-footer">
@@ -1326,8 +1301,8 @@
   <!-- Drag & Drop Overlay -->
   <div class="drop-overlay" id="drop-overlay">
     <div class="drop-card">
-      <h3>松开鼠标以载入 ER 图</h3>
-      <p>支持包含 Mermaid <code>erDiagram</code> 的 .md / .mmd / .txt 文件</p>
+      <h3>松开鼠标以载入 Mermaid 图表</h3>
+      <p id="drop-overlay-desc">支持包含 <code>erDiagram</code> / <code>stateDiagram</code> 的 .md / .mmd / .txt 文件</p>
     </div>
   </div>
 
@@ -1338,27 +1313,612 @@
 (() => {
   'use strict';
 
+  /* --- core/utils.js --- */
+  let measureCtx = null;
+  if (typeof document !== 'undefined') {
+    const measureCanvas = document.createElement('canvas');
+    measureCtx = measureCanvas.getContext('2d');
+  }
+  const widthCache = new Map();
+
+  function measureText(text, font) {
+    if (!text) return 0;
+    const key = font + '||' + text;
+    if (widthCache.has(key)) return widthCache.get(key);
+    let w;
+    if (measureCtx) {
+      measureCtx.font = font;
+      w = measureCtx.measureText(text).width;
+    } else {
+      // Fallback width estimate for Node unit tests without DOM Canvas
+      w = [...text].reduce((acc, ch) => acc + (ch.charCodeAt(0) > 255 ? 13 : 7.5), 0);
+    }
+    widthCache.set(key, w);
+    return w;
+  }
+
+  const FONT_SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
+  const FONT_MONO = '"JetBrains Mono", "Cascadia Code", Consolas, monospace';
+
+  // Subtle architectural accent palette (harmonious, muted editorial tones)
+  const ACCENT_PALETTE = [
+    '#2B6CB0', // slate blue
+    '#0F766E', // deep teal
+    '#B45309', // ochre amber
+    '#4338CA', // indigo
+    '#9D174D', // plum rose
+    '#1D4ED8', // cobalt
+    '#047857', // pine emerald
+    '#C2410C', // vermilion
+  ];
+
+  function escapeXml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function evalCubic(p0, p1, p2, p3, t) {
+    const mt = 1 - t;
+    return {
+      x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
+      y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
+    };
+  }
+
+  function sideNormal(side) {
+    if (side === 'right') return { x: 1, y: 0 };
+    if (side === 'left') return { x: -1, y: 0 };
+    if (side === 'bottom') return { x: 0, y: 1 };
+    return { x: 0, y: -1 };
+  }
+
+  function getNodeRect(id, positions, metricsMap) {
+    const pos = positions.get(id);
+    const m = metricsMap.get(id);
+    return {
+      x: pos.x,
+      y: pos.y,
+      w: m.width,
+      h: m.height,
+      cx: pos.x + m.width / 2,
+      cy: pos.y + m.height / 2
+    };
+  }
+
+  /* --- core/layout.js --- */
+  /**
+   * Reusable Sugiyama-style layered DAG auto-layout (LR / TB / RL / BT).
+   * Shared across erDiagram, stateDiagram, and future graph-based Mermaid types.
+   */
+  function layoutLayeredGraph({
+    nodeIds,
+    directedEdges,
+    undirectedPairs,
+    metricsMap,
+    direction = 'LR',
+    colGapLR = 155,
+    rowGapLR = 54,
+    rowGapTB = 132,
+    colGapTB = 96,
+    originX = 60,
+    originY = 60,
+    startIds = null,
+    endIds = null,
+    leafBias = -0.12
+  }) {
+    const ids = [...nodeIds];
+    const idSet = new Set(ids);
+    const adj = new Map(ids.map(id => [id, []]));
+    const inDeg = new Map(ids.map(id => [id, 0]));
+
+    const validEdges = directedEdges.filter(([u, v]) => u !== v && idSet.has(u) && idSet.has(v));
+
+    // Break cycles via DFS
+    const visitState = new Map(); // 0 unvisited, 1 visiting, 2 done
+    const tempAdj = new Map(ids.map(id => [id, []]));
+    for (const [u, v] of validEdges) tempAdj.get(u).push(v);
+
+    const backSet = new Set();
+    function dfs(u) {
+      visitState.set(u, 1);
+      for (const v of tempAdj.get(u)) {
+        const st = visitState.get(v) || 0;
+        if (st === 1) {
+          backSet.add(`${u}->${v}`);
+        } else if (st === 0) {
+          dfs(v);
+        }
+      }
+      visitState.set(u, 2);
+    }
+    // Start DFS from explicit start nodes first so forward flow stays intact
+    const orderedIds = startIds && startIds.size
+      ? [...ids.filter(id => startIds.has(id)), ...ids.filter(id => !startIds.has(id))]
+      : ids;
+    for (const id of orderedIds) {
+      if (!visitState.get(id)) dfs(id);
+    }
+
+    for (const [u, v] of validEdges) {
+      if (backSet.has(`${u}->${v}`)) continue;
+      if (!adj.get(u).includes(v)) {
+        adj.get(u).push(v);
+        inDeg.set(v, inDeg.get(v) + 1);
+      }
+    }
+
+    // Topological longest-path layer assignment
+    const layer = new Map(ids.map(id => [id, 0]));
+    const queue = orderedIds.filter(id => inDeg.get(id) === 0);
+    const degCopy = new Map(inDeg);
+    while (queue.length) {
+      const u = queue.shift();
+      for (const v of adj.get(u)) {
+        layer.set(v, Math.max(layer.get(v), layer.get(u) + 1));
+        degCopy.set(v, degCopy.get(v) - 1);
+        if (degCopy.get(v) === 0) queue.push(v);
+      }
+    }
+
+    // Pull non-start source nodes closer to their earliest child to avoid long jumps
+    for (const id of ids) {
+      if (startIds && startIds.has(id)) continue;
+      if (inDeg.get(id) === 0 && adj.get(id).length > 0) {
+        const minChildLayer = Math.min(...adj.get(id).map(c => layer.get(c)));
+        if (minChildLayer - 1 > layer.get(id)) {
+          layer.set(id, minChildLayer - 1);
+        }
+      }
+    }
+
+    // Pin explicit end pseudostates to the final layer when they have incoming edges
+    let maxLayer = Math.max(0, ...layer.values());
+    if (endIds && endIds.size) {
+      for (const id of endIds) {
+        if (idSet.has(id) && inDeg.get(id) > 0) {
+          layer.set(id, maxLayer);
+        }
+      }
+      maxLayer = Math.max(0, ...layer.values());
+    }
+
+    const layers = Array.from({ length: maxLayer + 1 }, () => []);
+    for (const id of ids) {
+      layers[layer.get(id)].push(id);
+    }
+
+    // Undirected neighbor lookup for barycenter crossing minimization
+    const neighbors = new Map(ids.map(id => [id, new Set()]));
+    for (const [u, v] of undirectedPairs) {
+      if (u === v || !idSet.has(u) || !idSet.has(v)) continue;
+      neighbors.get(u).add(v);
+      neighbors.get(v).add(u);
+    }
+
+    const getNormPos = (layerArr) => {
+      const map = new Map();
+      const denom = Math.max(1, layerArr.length - 1);
+      layerArr.forEach((id, idx) => map.set(id, layerArr.length === 1 ? 0.5 : idx / denom));
+      return map;
+    };
+
+    for (let pass = 0; pass < 8; pass++) {
+      for (let l = 1; l < layers.length; l++) {
+        const curNorm = getNormPos(layers[l]);
+        const prevCoords = new Map();
+        for (let pl = 0; pl < l; pl++) {
+          const nm = getNormPos(layers[pl]);
+          nm.forEach((v, k) => prevCoords.set(k, v));
+        }
+        layers[l].sort((a, b) => {
+          const score = (id) => {
+            const arr = [...neighbors.get(id)].filter(n => prevCoords.has(n)).map(n => prevCoords.get(n));
+            if (!arr.length) return curNorm.get(id);
+            const avg = arr.reduce((s, x) => s + x, 0) / arr.length;
+            const hasForward = [...neighbors.get(id)].some(n => layer.get(n) > l);
+            return hasForward ? avg : avg + leafBias;
+          };
+          return score(a) - score(b);
+        });
+      }
+      for (let l = layers.length - 2; l >= 0; l--) {
+        const curNorm = getNormPos(layers[l]);
+        const nextCoords = new Map();
+        for (let nl = l + 1; nl < layers.length; nl++) {
+          const nm = getNormPos(layers[nl]);
+          nm.forEach((v, k) => nextCoords.set(k, v));
+        }
+        layers[l].sort((a, b) => {
+          const score = (id) => {
+            const arr = [...neighbors.get(id)].filter(n => nextCoords.has(n)).map(n => nextCoords.get(n));
+            if (!arr.length) return curNorm.get(id);
+            return arr.reduce((s, x) => s + x, 0) / arr.length;
+          };
+          return score(a) - score(b);
+        });
+      }
+    }
+
+    const orderedLayers = (direction === 'RL' || direction === 'BT') ? [...layers].reverse() : layers;
+    const isHorizontal = direction === 'LR' || direction === 'RL';
+    const positions = new Map();
+
+    if (isHorizontal) {
+      const colWidths = orderedLayers.map(col =>
+        col.length ? Math.max(...col.map(id => metricsMap.get(id).width)) : 0
+      );
+      const colHeights = orderedLayers.map(col =>
+        col.reduce((sum, id) => sum + metricsMap.get(id).height, 0) + Math.max(0, col.length - 1) * rowGapLR
+      );
+      const maxColH = Math.max(...colHeights, 1);
+
+      let curX = originX;
+      orderedLayers.forEach((col, cIdx) => {
+        if (!col.length) return;
+        let curY = originY + (maxColH - colHeights[cIdx]) / 2;
+        for (const id of col) {
+          const m = metricsMap.get(id);
+          const xOffset = (colWidths[cIdx] - m.width) / 2;
+          positions.set(id, { x: Math.round(curX + xOffset), y: Math.round(curY) });
+          curY += m.height + rowGapLR;
+        }
+        curX += colWidths[cIdx] + colGapLR;
+      });
+    } else {
+      const rowHeights = orderedLayers.map(row =>
+        row.length ? Math.max(...row.map(id => metricsMap.get(id).height)) : 0
+      );
+      const rowWidths = orderedLayers.map(row =>
+        row.reduce((sum, id) => sum + metricsMap.get(id).width, 0) + Math.max(0, row.length - 1) * colGapTB
+      );
+      const maxRowW = Math.max(...rowWidths, 1);
+
+      let curY = originY;
+      orderedLayers.forEach((row, rIdx) => {
+        if (!row.length) return;
+        let curX = originX + (maxRowW - rowWidths[rIdx]) / 2;
+        for (const id of row) {
+          const m = metricsMap.get(id);
+          const yOffset = (rowHeights[rIdx] - m.height) / 2;
+          positions.set(id, { x: Math.round(curX), y: Math.round(curY + yOffset) });
+          curX += m.width + colGapTB;
+        }
+        curY += rowHeights[rIdx] + rowGapTB;
+      });
+    }
+
+    return positions;
+  }
+
+  /* --- core/router.js --- */
+  /**
+   * Reusable graph edge router:
+   * - Spreads ports evenly along card faces
+   * - Separates parallel / bidirectional edges cleanly
+   * - Draws crisp top-arched self-loops
+   * - Avoids intermediate node collisions and de-overlaps labels
+   */
+  function routeGraphEdges({
+    nodeIds,
+    edges,
+    positions,
+    metricsMap,
+    direction = 'LR',
+    stubLength = 24,
+    obstacleIds = null,
+    selfLoopMode = 'top' // 'top' | 'corner'
+  }) {
+    const portBuckets = new Map();
+    const edgeMeta = [];
+    const pairCounts = new Map();
+    const pairIndexMap = new Map();
+
+    // Group non-self edges by unordered endpoint pair to bow parallel/bidirectional edges apart
+    for (const edge of edges) {
+      if (edge.from === edge.to) continue;
+      const pairKey = edge.from < edge.to ? `${edge.from}||${edge.to}` : `${edge.to}||${edge.from}`;
+      const idx = pairCounts.get(pairKey) || 0;
+      pairIndexMap.set(edge.id, { pairKey, idx });
+      pairCounts.set(pairKey, idx + 1);
+    }
+
+    function addPort(nodeId, side, edgeId, end, otherCoord) {
+      const key = `${nodeId}:${side}`;
+      if (!portBuckets.has(key)) portBuckets.set(key, []);
+      portBuckets.get(key).push({ edgeId, end, otherCoord });
+    }
+
+    const isHorizontal = direction === 'LR' || direction === 'RL';
+    for (const edge of edges) {
+      if (!positions.has(edge.from) || !positions.has(edge.to)) continue;
+      const a = getNodeRect(edge.from, positions, metricsMap);
+      const b = getNodeRect(edge.to, positions, metricsMap);
+
+      let fromSide, toSide;
+      const isSelf = edge.from === edge.to;
+      if (isSelf) {
+        if (selfLoopMode === 'top') {
+          fromSide = 'top';
+          toSide = 'top';
+        } else {
+          fromSide = 'right';
+          toSide = 'bottom';
+        }
+      } else {
+        const dx = b.cx - a.cx;
+        const dy = b.cy - a.cy;
+        const horizontalBias = isHorizontal ? 0.55 : 1.35;
+        if (Math.abs(dx) >= Math.abs(dy) * horizontalBias) {
+          fromSide = dx >= 0 ? 'right' : 'left';
+          toSide = dx >= 0 ? 'left' : 'right';
+        } else {
+          fromSide = dy >= 0 ? 'bottom' : 'top';
+          toSide = dy >= 0 ? 'top' : 'bottom';
+        }
+      }
+
+      if (!isSelf || selfLoopMode !== 'top') {
+        const fromOther = (fromSide === 'left' || fromSide === 'right') ? b.cy : b.cx;
+        const toOther = (toSide === 'left' || toSide === 'right') ? a.cy : a.cx;
+        addPort(edge.from, fromSide, edge.id, 'from', fromOther);
+        addPort(edge.to, toSide, edge.id, 'to', toOther);
+      }
+      edgeMeta.push({ edge, fromSide, toSide, isSelf });
+    }
+
+    const portCoords = new Map();
+    for (const [key, items] of portBuckets.entries()) {
+      const sepIdx = key.lastIndexOf(':');
+      const nodeId = key.slice(0, sepIdx);
+      const side = key.slice(sepIdx + 1);
+      const rect = getNodeRect(nodeId, positions, metricsMap);
+      items.sort((p, q) => p.otherCoord - q.otherCoord);
+      const n = items.length;
+      items.forEach((item, idx) => {
+        const frac = n === 1 ? 0.5 : 0.24 + (0.52 * idx) / (n - 1);
+        let x, y;
+        if (side === 'right') {
+          x = rect.x + rect.w;
+          y = rect.y + rect.h * frac;
+        } else if (side === 'left') {
+          x = rect.x;
+          y = rect.y + rect.h * frac;
+        } else if (side === 'bottom') {
+          x = rect.x + rect.w * frac;
+          y = rect.y + rect.h;
+        } else {
+          x = rect.x + rect.w * frac;
+          y = rect.y;
+        }
+        portCoords.set(`${item.edgeId}:${item.end}`, { x, y });
+      });
+    }
+
+    const routes = [];
+    const obsList = (obstacleIds || nodeIds)
+      .filter(id => positions.has(id) && metricsMap.has(id))
+      .map(id => ({ id, ...getNodeRect(id, positions, metricsMap) }));
+
+    for (const em of edgeMeta) {
+      const edge = em.edge;
+      if (em.isSelf && selfLoopMode === 'top') {
+        const rect = getNodeRect(edge.from, positions, metricsMap);
+        const span = Math.min(28, Math.max(12, rect.w * 0.2));
+        const p1 = { x: rect.cx + span, y: rect.y };
+        const p2 = { x: rect.cx - span, y: rect.y };
+        const n1 = { x: 0, y: -1 };
+        const n2 = { x: 0, y: -1 };
+        const loopStub = Math.min(14, stubLength);
+        const s1 = { x: p1.x, y: p1.y - loopStub };
+        const s2 = { x: p2.x, y: p2.y - loopStub };
+        const archH = 54;
+        const c1 = { x: p1.x + 26, y: p1.y - archH };
+        const c2 = { x: p2.x - 26, y: p2.y - archH };
+        const mid = evalCubic(s1, c1, c2, s2, 0.5);
+        const curveD = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`;
+        const fullD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+        routes.push({
+          edge, rel: edge,
+          p1, p2, n1, n2, s1, s2, c1, c2,
+          d: fullD, curveD,
+          labelPos: { x: mid.x, y: mid.y - 6 }
+        });
+        continue;
+      }
+
+      const p1 = portCoords.get(`${edge.id}:from`);
+      const p2 = portCoords.get(`${edge.id}:to`);
+      const n1 = sideNormal(em.fromSide);
+      const n2 = sideNormal(em.toSide);
+
+      const s1 = { x: p1.x + n1.x * stubLength, y: p1.y + n1.y * stubLength };
+      const s2 = { x: p2.x + n2.x * stubLength, y: p2.y + n2.y * stubLength };
+
+      const dist = Math.hypot(s2.x - s1.x, s2.y - s1.y);
+      const handle = Math.max(36, Math.min(136, dist * 0.42));
+
+      let c1 = { x: s1.x + n1.x * handle, y: s1.y + n1.y * handle };
+      let c2 = { x: s2.x + n2.x * handle, y: s2.y + n2.y * handle };
+
+      // Bow parallel / bidirectional edges apart in canonical pair space
+      const pairInfo = pairIndexMap.get(edge.id);
+      if (pairInfo) {
+        const total = pairCounts.get(pairInfo.pairKey);
+        if (total > 1) {
+          const offsetStep = pairInfo.idx - (total - 1) / 2;
+          const [idA, idB] = pairInfo.pairKey.split('||');
+          const rA = getNodeRect(idA, positions, metricsMap);
+          const rB = getNodeRect(idB, positions, metricsMap);
+          const vx = rB.cx - rA.cx;
+          const vy = rB.cy - rA.cy;
+          const len = Math.hypot(vx, vy) || 1;
+          const perpX = -vy / len;
+          const perpY = vx / len;
+          const bow = offsetStep * 54;
+          c1.x += perpX * bow;
+          c1.y += perpY * bow;
+          c2.x += perpX * bow;
+          c2.y += perpY * bow;
+        }
+      }
+
+      // Check if curve midpoint passes directly through another node; arch around cleanly
+      let mid = evalCubic(s1, c1, c2, s2, 0.5);
+      for (const r of obsList) {
+        if (r.id === edge.from || r.id === edge.to) continue;
+        const pad = 16;
+        if (mid.x > r.x - pad && mid.x < r.x + r.w + pad && mid.y > r.y - pad && mid.y < r.y + r.h + pad) {
+          if (em.fromSide === 'left' || em.fromSide === 'right') {
+            const goUp = mid.y < r.cy;
+            const shift = goUp ? (r.y - 34 - mid.y) * 1.45 : (r.y + r.h + 34 - mid.y) * 1.45;
+            c1.y += shift;
+            c2.y += shift;
+          } else {
+            const goLeft = mid.x < r.cx;
+            const shift = goLeft ? (r.x - 42 - mid.x) * 1.45 : (r.x + r.w + 42 - mid.x) * 1.45;
+            c1.x += shift;
+            c2.x += shift;
+          }
+          mid = evalCubic(s1, c1, c2, s2, 0.5);
+          break;
+        }
+      }
+
+      const curveD = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
+                     `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`;
+      const fullD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
+                    `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} ` +
+                    `L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+
+      routes.push({
+        edge, rel: edge,
+        p1, p2, n1, n2, s1, s2, c1, c2,
+        d: fullD,
+        curveD,
+        labelPos: { x: mid.x, y: mid.y }
+      });
+    }
+
+    // Gentle label collision de-overlap
+    for (let iter = 0; iter < 5; iter++) {
+      for (let i = 0; i < routes.length; i++) {
+        for (let j = i + 1; j < routes.length; j++) {
+          const a = routes[i].labelPos;
+          const b = routes[j].labelPos;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          if (Math.abs(dx) < 92 && Math.abs(dy) < 28) {
+            const push = (30 - Math.abs(dy)) / 2;
+            if (dy >= 0) {
+              a.y -= push;
+              b.y += push;
+            } else {
+              a.y += push;
+              b.y -= push;
+            }
+          }
+        }
+      }
+    }
+
+    return routes;
+  }
+
+  /**
+   * Builds a crisp architectural filled arrowhead pointing INTO port `p`
+   * (where `n` is the outward unit normal from the target node border).
+   */
+  function buildArrowheadMarkup(p, n, fillColor, size = 10, halfW = 4.8) {
+    const tx = -n.y;
+    const ty = n.x;
+    const tipX = p.x + n.x * 1;
+    const tipY = p.y + n.y * 1;
+    const base1X = p.x + n.x * size + tx * halfW;
+    const base1Y = p.y + n.y * size + ty * halfW;
+    const notchX = p.x + n.x * (size * 0.78);
+    const notchY = p.y + n.y * (size * 0.78);
+    const base2X = p.x + n.x * size - tx * halfW;
+    const base2Y = p.y + n.y * size - ty * halfW;
+    return `<path d="M ${tipX.toFixed(1)} ${tipY.toFixed(1)} L ${base1X.toFixed(1)} ${base1Y.toFixed(1)} L ${notchX.toFixed(1)} ${notchY.toFixed(1)} L ${base2X.toFixed(1)} ${base2Y.toFixed(1)} Z" fill="${fillColor}"/>`;
+  }
+
+  /* --- core/registry.js --- */
   /* ============================================================================
-   * 1. MERMAID erDiagram EXTRACTOR & PARSER
+   * 2. EXTENSIBLE MERMAID DIAGRAM ENGINE REGISTRY
+   *
+   * To add a new Mermaid diagram type (e.g. flowchart / sequenceDiagram /
+   * classDiagram / mindmap / gantt), implement the engine contract below and
+   * call registerDiagramEngine(engine):
+   *   - type, badge, label, keywords, syntaxHint
+   *   - supportsDirection, defaultDirection, edgeLabelOptionText, searchPlaceholder
+   *   - match(code), findRawStart(text), detectDirection(code)
+   *   - parse(code), computeMetrics(model, opts), computeLayout(model, metrics, dir, opts)
+   *   - computeBounds(model, positions, metrics, dir, opts)
+   *   - renderSvg({ model, positions, metrics, direction, opts, palette, focusNode, focusEdge, forExport })
+   *   - getStatsText(model), getSearchItems(model)
+   *   - getNodeFocusText(model, nodeId), getEdgeHoverText(model, edgeId)
+   *   - renderLegendHtml(), renderExportHeaderRight(ctx)
+   *   - optional: onNodeDrag(model, nodeId, newPos, prevPos, positions)
    * ========================================================================== */
-  function extractErDiagramsFromText(rawText, fallbackTitle = '未命名 ER 图') {
+  const DIAGRAM_ENGINES = [];
+
+  function registerDiagramEngine(engine) {
+    DIAGRAM_ENGINES.push(engine);
+  }
+
+  function findEngineForCode(code) {
+    const clean = code.replace(/^﻿/, '');
+    for (const engine of DIAGRAM_ENGINES) {
+      if (engine.match(clean)) return engine;
+    }
+    return null;
+  }
+
+  function getSupportedTypesSummary() {
+    return DIAGRAM_ENGINES.map(e => e.syntaxHint || e.keywords[0]).join(' / ');
+  }
+
+  function canHandleClipboardText(text) {
+    if (!text) return false;
+    const fenceRegex = /```mermaid[^\n]*\n([\s\S]*?)```/gi;
+    let m;
+    while ((m = fenceRegex.exec(text)) !== null) {
+      if (findEngineForCode(m[1].trim())) return true;
+    }
+    return DIAGRAM_ENGINES.some(e => e.findRawStart(text) >= 0);
+  }
+
+  function extractDiagramsFromText(rawText, fallbackTitle = '未命名图表') {
     const text = rawText.replace(/\r\n/g, '\n').trim();
     const headingMatch = text.match(/^#\s+(.+)$/m);
     const docHeading = headingMatch ? headingMatch[1].trim() : fallbackTitle;
 
     const diagrams = [];
+    const unsupportedHeaders = new Set();
     const fenceRegex = /```mermaid[^\n]*\n([\s\S]*?)```/gi;
     let m;
     let idx = 1;
     while ((m = fenceRegex.exec(text)) !== null) {
       const code = m[1].trim();
-      if (/^\s*erDiagram\b/m.test(code)) {
-        // Look for nearest preceding heading for multi-diagram docs
+      const engine = findEngineForCode(code);
+      if (engine) {
         const before = text.slice(0, m.index);
         const headings = [...before.matchAll(/^#{1,4}\s+(.+)$/gm)];
         const localTitle = headings.length ? headings[headings.length - 1][1].trim() : `${docHeading} #${idx}`;
-        diagrams.push({ title: idx === 1 && !headings.length ? docHeading : localTitle, code });
+        diagrams.push({
+          type: engine.type,
+          engine,
+          title: idx === 1 && !headings.length ? docHeading : localTitle,
+          code
+        });
         idx++;
+      } else {
+        const firstLine = (code.split('\n').map(l => l.trim()).find(l => l && !l.startsWith('%%')) || '').split(/\s+/)[0];
+        if (firstLine) unsupportedHeaders.add(firstLine);
       }
     }
 
@@ -1369,14 +1929,33 @@
       return diagrams;
     }
 
-    // Raw erDiagram text without markdown fences
-    if (/\berDiagram\b/.test(text)) {
-      const start = text.indexOf('erDiagram');
-      return [{ title: docHeading, code: text.slice(start) }];
+    // Raw Mermaid snippet without markdown fences: pick earliest matched engine
+    let best = null;
+    for (const engine of DIAGRAM_ENGINES) {
+      const start = engine.findRawStart(text);
+      if (start >= 0 && (!best || start < best.start)) {
+        best = { engine, start };
+      }
+    }
+    if (best) {
+      return [{
+        type: best.engine.type,
+        engine: best.engine,
+        title: docHeading,
+        code: text.slice(best.start)
+      }];
     }
 
-    throw new Error('未检测到 Mermaid erDiagram 定义，请确认文本包含 erDiagram 关键字。');
+    if (unsupportedHeaders.size > 0) {
+      throw new Error(`检测到暂未支持的 Mermaid 图表类型（${[...unsupportedHeaders].join('、')}），当前支持：${getSupportedTypesSummary()}。`);
+    }
+    throw new Error(`未检测到受支持的 Mermaid 图表定义，当前支持：${getSupportedTypesSummary()}。`);
   }
+
+  /* --- engines/er.js --- */
+  /* ============================================================================
+   * 3. ENGINE 1: MERMAID erDiagram
+   * ========================================================================== */
 
   function normalizeCard(token) {
     const t = token.trim().toLowerCase();
@@ -1542,39 +2121,7 @@
     return { entities, relations };
   }
 
-  /* ============================================================================
-   * 3. TEXT MEASUREMENT & CARD METRICS
-   * ========================================================================== */
-  const measureCanvas = document.createElement('canvas');
-  const measureCtx = measureCanvas.getContext('2d');
-  const widthCache = new Map();
-
-  function measureText(text, font) {
-    if (!text) return 0;
-    const key = font + '||' + text;
-    if (widthCache.has(key)) return widthCache.get(key);
-    measureCtx.font = font;
-    const w = measureCtx.measureText(text).width;
-    widthCache.set(key, w);
-    return w;
-  }
-
-  const FONT_SANS = '"PingFang SC", "Microsoft YaHei UI", "Noto Sans SC", sans-serif';
-  const FONT_MONO = '"JetBrains Mono", "Cascadia Code", Consolas, monospace';
-
-  // Subtle architectural accent palette for entity top bars (harmonious, muted editorial tones)
-  const ACCENT_PALETTE = [
-    '#2B6CB0', // slate blue
-    '#0F766E', // deep teal
-    '#B45309', // ochre amber
-    '#4338CA', // indigo
-    '#9D174D', // plum rose
-    '#1D4ED8', // cobalt
-    '#047857', // pine emerald
-    '#C2410C', // vermilion
-  ];
-
-  function computeCardMetrics(entity, opts) {
+  function computeErCardMetrics(entity, opts) {
     const padX = 16;
     const headerH = entity.displaySub ? 46 : 38;
     const rowH = 29;
@@ -1626,9 +2173,6 @@
     };
   }
 
-  /* ============================================================================
-   * 4. SMART LAYERED AUTO-LAYOUT (LR / TB) WITH CROSSING MINIMIZATION
-   * ========================================================================== */
   function isMany(card) {
     return card === 'ZERO_OR_MORE' || card === 'ONE_OR_MORE';
   }
@@ -1636,13 +2180,10 @@
     return card === 'ONE' || card === 'ZERO_OR_ONE';
   }
 
-  function computeAutoLayout(model, metricsMap, direction) {
-    const ids = model.entities.map(e => e.id);
-    const adj = new Map(ids.map(id => [id, []]));
-    const inDeg = new Map(ids.map(id => [id, 0]));
-
-    // Build directed parent->child edges for hierarchical layering
-    const dirEdges = [];
+  function computeErAutoLayout(model, metricsMap, direction) {
+    const nodeIds = model.entities.map(e => e.id);
+    const directedEdges = [];
+    const undirectedPairs = [];
     for (const r of model.relations) {
       if (r.from === r.to) continue;
       let u = r.from;
@@ -1651,365 +2192,32 @@
         u = r.to;
         v = r.from;
       }
-      dirEdges.push([u, v]);
+      directedEdges.push([u, v]);
+      undirectedPairs.push([r.from, r.to]);
     }
-
-    // Break cycles via DFS
-    const state = new Map(); // 0 unvisited, 1 visiting, 2 done
-    const dagEdges = [];
-    const tempAdj = new Map(ids.map(id => [id, []]));
-    for (const [u, v] of dirEdges) tempAdj.get(u).push(v);
-
-    const backSet = new Set();
-    function dfs(u) {
-      state.set(u, 1);
-      for (const v of tempAdj.get(u)) {
-        const st = state.get(v) || 0;
-        if (st === 1) {
-          backSet.add(`${u}->${v}`);
-        } else if (st === 0) {
-          dfs(v);
-        }
-      }
-      state.set(u, 2);
-    }
-    for (const id of ids) {
-      if (!state.get(id)) dfs(id);
-    }
-
-    for (const [u, v] of dirEdges) {
-      if (backSet.has(`${u}->${v}`)) continue;
-      if (!adj.get(u).includes(v)) {
-        adj.get(u).push(v);
-        inDeg.set(v, inDeg.get(v) + 1);
-        dagEdges.push([u, v]);
-      }
-    }
-
-    // Topological longest-path layer assignment
-    const layer = new Map(ids.map(id => [id, 0]));
-    const queue = ids.filter(id => inDeg.get(id) === 0);
-    const degCopy = new Map(inDeg);
-    const topo = [];
-    while (queue.length) {
-      const u = queue.shift();
-      topo.push(u);
-      for (const v of adj.get(u)) {
-        layer.set(v, Math.max(layer.get(v), layer.get(u) + 1));
-        degCopy.set(v, degCopy.get(v) - 1);
-        if (degCopy.get(v) === 0) queue.push(v);
-      }
-    }
-
-    // Pull source nodes closer to their earliest child to prevent unnecessary long jumps
-    for (const id of ids) {
-      if (inDeg.get(id) === 0 && adj.get(id).length > 0) {
-        const minChildLayer = Math.min(...adj.get(id).map(c => layer.get(c)));
-        if (minChildLayer - 1 > layer.get(id)) {
-          layer.set(id, minChildLayer - 1);
-        }
-      }
-    }
-
-    // Group into layers
-    const maxLayer = Math.max(0, ...layer.values());
-    const layers = Array.from({ length: maxLayer + 1 }, () => []);
-    for (const id of ids) {
-      layers[layer.get(id)].push(id);
-    }
-
-    // Undirected neighbor lookup for barycenter ordering
-    const neighbors = new Map(ids.map(id => [id, new Set()]));
-    for (const r of model.relations) {
-      if (r.from === r.to) continue;
-      neighbors.get(r.from).add(r.to);
-      neighbors.get(r.to).add(r.from);
-    }
-
-    // Barycenter sweeps to minimize edge crossings
-    // Uses normalized coordinates across all earlier/later layers and preserves position for leaves
-    const getNormPos = (layerArr) => {
-      const map = new Map();
-      const denom = Math.max(1, layerArr.length - 1);
-      layerArr.forEach((id, idx) => map.set(id, layerArr.length === 1 ? 0.5 : idx / denom));
-      return map;
-    };
-
-    for (let pass = 0; pass < 8; pass++) {
-      // Forward sweep (consider all preceding layers)
-      for (let l = 1; l < layers.length; l++) {
-        const curNorm = getNormPos(layers[l]);
-        const prevCoords = new Map();
-        for (let pl = 0; pl < l; pl++) {
-          const nm = getNormPos(layers[pl]);
-          nm.forEach((v, k) => prevCoords.set(k, v));
-        }
-        layers[l].sort((a, b) => {
-          const score = (id) => {
-            const arr = [...neighbors.get(id)].filter(n => prevCoords.has(n)).map(n => prevCoords.get(n));
-            if (!arr.length) return curNorm.get(id);
-            const avg = arr.reduce((s, x) => s + x, 0) / arr.length;
-            // Slightly bias pure leaves toward outer edge so they don't block pass-through edges
-            const hasForward = [...neighbors.get(id)].some(n => layer.get(n) > l);
-            return hasForward ? avg : avg - 0.12;
-          };
-          return score(a) - score(b);
-        });
-      }
-      // Backward sweep (consider all succeeding layers; keep leaves anchored at current position)
-      for (let l = layers.length - 2; l >= 0; l--) {
-        const curNorm = getNormPos(layers[l]);
-        const nextCoords = new Map();
-        for (let nl = l + 1; nl < layers.length; nl++) {
-          const nm = getNormPos(layers[nl]);
-          nm.forEach((v, k) => nextCoords.set(k, v));
-        }
-        layers[l].sort((a, b) => {
-          const score = (id) => {
-            const arr = [...neighbors.get(id)].filter(n => nextCoords.has(n)).map(n => nextCoords.get(n));
-            if (!arr.length) return curNorm.get(id);
-            return arr.reduce((s, x) => s + x, 0) / arr.length;
-          };
-          return score(a) - score(b);
-        });
-      }
-    }
-
-    // Assign pixel coordinates
-    const positions = new Map();
-    if (direction === 'LR') {
-      const colGap = 155;
-      const rowGap = 54;
-
-      const colWidths = layers.map(col =>
-        col.length ? Math.max(...col.map(id => metricsMap.get(id).width)) : 0
-      );
-      const colHeights = layers.map(col =>
-        col.reduce((sum, id) => sum + metricsMap.get(id).height, 0) + Math.max(0, col.length - 1) * rowGap
-      );
-      const maxColH = Math.max(...colHeights, 1);
-
-      let curX = 60;
-      layers.forEach((col, cIdx) => {
-        if (!col.length) return;
-        let curY = 60 + (maxColH - colHeights[cIdx]) / 2;
-        for (const id of col) {
-          const m = metricsMap.get(id);
-          // Center narrower cards horizontally inside their column
-          const xOffset = (colWidths[cIdx] - m.width) / 2;
-          positions.set(id, { x: Math.round(curX + xOffset), y: Math.round(curY) });
-          curY += m.height + rowGap;
-        }
-        curX += colWidths[cIdx] + colGap;
-      });
-    } else {
-      // TB (Top-to-Bottom)
-      const rowGap = 132;
-      const colGap = 96;
-
-      const rowHeights = layers.map(row =>
-        row.length ? Math.max(...row.map(id => metricsMap.get(id).height)) : 0
-      );
-      const rowWidths = layers.map(row =>
-        row.reduce((sum, id) => sum + metricsMap.get(id).width, 0) + Math.max(0, row.length - 1) * colGap
-      );
-      const maxRowW = Math.max(...rowWidths, 1);
-
-      let curY = 60;
-      layers.forEach((row, rIdx) => {
-        if (!row.length) return;
-        let curX = 60 + (maxRowW - rowWidths[rIdx]) / 2;
-        for (const id of row) {
-          const m = metricsMap.get(id);
-          const yOffset = (rowHeights[rIdx] - m.height) / 2;
-          positions.set(id, { x: Math.round(curX), y: Math.round(curY + yOffset) });
-          curX += m.width + colGap;
-        }
-        curY += rowHeights[rIdx] + rowGap;
-      });
-    }
-
-    return positions;
+    return layoutLayeredGraph({
+      nodeIds,
+      directedEdges,
+      undirectedPairs,
+      metricsMap,
+      direction,
+      colGapLR: 155,
+      rowGapLR: 54,
+      rowGapTB: 132,
+      colGapTB: 96
+    });
   }
 
-  /* ============================================================================
-   * 5. EDGE ROUTING, PORT SPREADING & CROW'S FOOT MARKER GEOMETRY
-   * ========================================================================== */
-  function getNodeRect(id, positions, metricsMap) {
-    const pos = positions.get(id);
-    const m = metricsMap.get(id);
-    return {
-      x: pos.x,
-      y: pos.y,
-      w: m.width,
-      h: m.height,
-      cx: pos.x + m.width / 2,
-      cy: pos.y + m.height / 2
-    };
-  }
-
-  function sideNormal(side) {
-    if (side === 'right') return { x: 1, y: 0 };
-    if (side === 'left') return { x: -1, y: 0 };
-    if (side === 'bottom') return { x: 0, y: 1 };
-    return { x: 0, y: -1 };
-  }
-
-  function computeEdgeRoutes(model, positions, metricsMap, direction) {
-    const portBuckets = new Map(); // key: `${nodeId}:${side}` -> list of items
-    const edgeMeta = [];
-
-    function addPort(nodeId, side, relId, end, otherCoord) {
-      const key = `${nodeId}:${side}`;
-      if (!portBuckets.has(key)) portBuckets.set(key, []);
-      portBuckets.get(key).push({ relId, end, otherCoord });
-    }
-
-    for (const rel of model.relations) {
-      const a = getNodeRect(rel.from, positions, metricsMap);
-      const b = getNodeRect(rel.to, positions, metricsMap);
-
-      let fromSide, toSide;
-      if (rel.from === rel.to) {
-        fromSide = 'right';
-        toSide = 'bottom';
-      } else {
-        const dx = b.cx - a.cx;
-        const dy = b.cy - a.cy;
-        const horizontalBias = direction === 'LR' ? 0.55 : 1.35;
-        if (Math.abs(dx) >= Math.abs(dy) * horizontalBias) {
-          fromSide = dx >= 0 ? 'right' : 'left';
-          toSide = dx >= 0 ? 'left' : 'right';
-        } else {
-          fromSide = dy >= 0 ? 'bottom' : 'top';
-          toSide = dy >= 0 ? 'top' : 'bottom';
-        }
-      }
-
-      const fromOther = (fromSide === 'left' || fromSide === 'right') ? b.cy : b.cx;
-      const toOther = (toSide === 'left' || toSide === 'right') ? a.cy : a.cx;
-
-      addPort(rel.from, fromSide, rel.id, 'from', fromOther);
-      addPort(rel.to, toSide, rel.id, 'to', toOther);
-
-      edgeMeta.push({ rel, fromSide, toSide });
-    }
-
-    // Spread ports evenly along each card face sorted by target coordinate
-    const portCoords = new Map(); // `${relId}:${end}` -> {x, y}
-    for (const [key, items] of portBuckets.entries()) {
-      const [nodeId, side] = key.split(':');
-      const rect = getNodeRect(nodeId, positions, metricsMap);
-      items.sort((p, q) => p.otherCoord - q.otherCoord);
-      const n = items.length;
-      items.forEach((item, idx) => {
-        const frac = n === 1 ? 0.5 : 0.24 + (0.52 * idx) / (n - 1);
-        let x, y;
-        if (side === 'right') {
-          x = rect.x + rect.w;
-          y = rect.y + rect.h * frac;
-        } else if (side === 'left') {
-          x = rect.x;
-          y = rect.y + rect.h * frac;
-        } else if (side === 'bottom') {
-          x = rect.x + rect.w * frac;
-          y = rect.y + rect.h;
-        } else {
-          x = rect.x + rect.w * frac;
-          y = rect.y;
-        }
-        portCoords.set(`${item.relId}:${item.end}`, { x, y });
-      });
-    }
-
-    // Build smooth curves with straight 24px orthogonal stubs for crisp Crow's Foot markers
-    const STUB = 24;
-    const routes = [];
-    const allRects = model.entities.map(e => ({ id: e.id, ...getNodeRect(e.id, positions, metricsMap) }));
-
-    for (const em of edgeMeta) {
-      const p1 = portCoords.get(`${em.rel.id}:from`);
-      const p2 = portCoords.get(`${em.rel.id}:to`);
-      const n1 = sideNormal(em.fromSide);
-      const n2 = sideNormal(em.toSide);
-
-      const s1 = { x: p1.x + n1.x * STUB, y: p1.y + n1.y * STUB };
-      const s2 = { x: p2.x + n2.x * STUB, y: p2.y + n2.y * STUB };
-
-      const dist = Math.hypot(s2.x - s1.x, s2.y - s1.y);
-      const handle = Math.max(38, Math.min(140, dist * 0.42));
-
-      let c1 = { x: s1.x + n1.x * handle, y: s1.y + n1.y * handle };
-      let c2 = { x: s2.x + n2.x * handle, y: s2.y + n2.y * handle };
-
-      // Check if curve midpoint passes directly through another card; if so, arch cleanly around it
-      let mid = evalCubic(s1, c1, c2, s2, 0.5);
-      for (const r of allRects) {
-        if (r.id === em.rel.from || r.id === em.rel.to) continue;
-        const pad = 16;
-        if (mid.x > r.x - pad && mid.x < r.x + r.w + pad && mid.y > r.y - pad && mid.y < r.y + r.h + pad) {
-          if (em.fromSide === 'left' || em.fromSide === 'right') {
-            const goUp = mid.y < r.cy;
-            const shift = goUp ? (r.y - 34 - mid.y) * 1.45 : (r.y + r.h + 34 - mid.y) * 1.45;
-            c1.y += shift;
-            c2.y += shift;
-          } else {
-            const goLeft = mid.x < r.cx;
-            const shift = goLeft ? (r.x - 42 - mid.x) * 1.45 : (r.x + r.w + 42 - mid.x) * 1.45;
-            c1.x += shift;
-            c2.x += shift;
-          }
-          mid = evalCubic(s1, c1, c2, s2, 0.5);
-          break;
-        }
-      }
-
-      const curveD = `M ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
-                     `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)}`;
-      const fullD = `M ${p1.x.toFixed(1)} ${p1.y.toFixed(1)} L ${s1.x.toFixed(1)} ${s1.y.toFixed(1)} ` +
-                    `C ${c1.x.toFixed(1)} ${c1.y.toFixed(1)}, ${c2.x.toFixed(1)} ${c2.y.toFixed(1)}, ${s2.x.toFixed(1)} ${s2.y.toFixed(1)} ` +
-                    `L ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
-
-      routes.push({
-        rel: em.rel,
-        p1, p2, n1, n2, s1, s2, c1, c2,
-        d: fullD,
-        curveD,
-        labelPos: { x: mid.x, y: mid.y }
-      });
-    }
-
-    // Gentle label collision de-overlap
-    for (let iter = 0; iter < 4; iter++) {
-      for (let i = 0; i < routes.length; i++) {
-        for (let j = i + 1; j < routes.length; j++) {
-          const a = routes[i].labelPos;
-          const b = routes[j].labelPos;
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          if (Math.abs(dx) < 86 && Math.abs(dy) < 26) {
-            const push = (28 - Math.abs(dy)) / 2;
-            if (dy >= 0) {
-              a.y -= push;
-              b.y += push;
-            } else {
-              a.y += push;
-              b.y -= push;
-            }
-          }
-        }
-      }
-    }
-
-    return routes;
-  }
-
-  function evalCubic(p0, p1, p2, p3, t) {
-    const mt = 1 - t;
-    return {
-      x: mt*mt*mt*p0.x + 3*mt*mt*t*p1.x + 3*mt*t*t*p2.x + t*t*t*p3.x,
-      y: mt*mt*mt*p0.y + 3*mt*mt*t*p1.y + 3*mt*t*t*p2.y + t*t*t*p3.y
-    };
+  function computeErEdgeRoutes(model, positions, metricsMap, direction) {
+    return routeGraphEdges({
+      nodeIds: model.entities.map(e => e.id),
+      edges: model.relations,
+      positions,
+      metricsMap,
+      direction,
+      stubLength: 24,
+      selfLoopMode: 'corner'
+    });
   }
 
   /**
@@ -2057,12 +2265,1624 @@
     return parts.join('');
   }
 
+  function formatCardZh(cardType) {
+    switch (cardType) {
+      case 'ONE': return '恰好 1 个';
+      case 'ZERO_OR_ONE': return '0 或 1 个';
+      case 'ZERO_OR_MORE': return '0 或多个';
+      case 'ONE_OR_MORE': return '至少 1 个';
+      default: return cardType || '';
+    }
+  }
+
+  registerDiagramEngine({
+    type: 'er',
+    badge: 'ER',
+    label: 'ER 图',
+    keywords: ['erDiagram'],
+    syntaxHint: 'erDiagram',
+    supportsDirection: true,
+    defaultDirection: 'LR',
+    edgeLabelOptionText: '关系说明标签',
+    searchPlaceholder: '输入表名或中文名快速定位...',
+    emptySearchText: '没有匹配的表',
+    relayoutOpts: ['showComments', 'showTypes'],
+
+    match(code) {
+      return /^\s*erDiagram\b/m.test(code);
+    },
+    findRawStart(text) {
+      const m = text.match(/\berDiagram\b/);
+      return m ? m.index : -1;
+    },
+    detectDirection(code) {
+      const m = code.match(/^\s*direction\s+(LR|RL|TB|TD|BT)\b/im);
+      if (!m) return null;
+      const d = m[1].toUpperCase();
+      return (d === 'TB' || d === 'TD' || d === 'BT') ? 'TB' : 'LR';
+    },
+    parse(code) {
+      return parseMermaidER(code);
+    },
+    computeMetrics(model, opts) {
+      const map = new Map();
+      for (const ent of model.entities) {
+        map.set(ent.id, computeErCardMetrics(ent, opts));
+      }
+      return map;
+    },
+    computeLayout(model, metricsMap, direction) {
+      return computeErAutoLayout(model, metricsMap, direction);
+    },
+    computeBounds(model, positions, metricsMap, direction) {
+      if (!model || !model.entities.length) {
+        return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const ent of model.entities) {
+        const p = positions.get(ent.id);
+        const m = metricsMap.get(ent.id);
+        if (!p || !m) continue;
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + m.width);
+        maxY = Math.max(maxY, p.y + m.height);
+      }
+      const routes = computeErEdgeRoutes(model, positions, metricsMap, direction);
+      for (const r of routes) {
+        const pts = [r.p1, r.p2, r.s1, r.s2, r.c1, r.c2, r.labelPos];
+        for (const pt of pts) {
+          minX = Math.min(minX, pt.x - 60);
+          maxX = Math.max(maxX, pt.x + 60);
+          minY = Math.min(minY, pt.y - 24);
+          maxY = Math.max(maxY, pt.y + 24);
+        }
+      }
+      return {
+        minX, minY, maxX, maxY,
+        width: Math.max(200, maxX - minX),
+        height: Math.max(200, maxY - minY)
+      };
+    },
+    renderSvg({ model, positions, metrics, direction, opts, palette: pal, focusNode, focusEdge, forExport }) {
+      const routes = computeErEdgeRoutes(model, positions, metrics, direction);
+      const relatedEntities = new Set();
+      const relatedEdges = new Set();
+
+      if (focusNode) {
+        relatedEntities.add(focusNode);
+        for (const r of model.relations) {
+          if (r.from === focusNode || r.to === focusNode) {
+            relatedEdges.add(r.id);
+            relatedEntities.add(r.from);
+            relatedEntities.add(r.to);
+          }
+        }
+      } else if (focusEdge) {
+        relatedEdges.add(focusEdge);
+        const rel = model.relations.find(r => r.id === focusEdge);
+        if (rel) {
+          relatedEntities.add(rel.from);
+          relatedEntities.add(rel.to);
+        }
+      }
+      const hasFocus = Boolean(focusNode || focusEdge);
+
+      const defs = `
+        <defs>
+          <filter id="card-shadow" x="-8%" y="-8%" width="118%" height="122%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${pal.cardShadow}" flood-opacity="1"/>
+          </filter>
+        </defs>`;
+
+      const labelsMarkupList = [];
+      const edgesMarkup = routes.map(route => {
+        const rel = route.rel;
+        const isActive = relatedEdges.has(rel.id);
+        const isDimmed = hasFocus && !isActive;
+        const stroke = isActive ? pal.edgeHighlight : pal.edgeStroke;
+        const strokeWidth = isActive ? 2.1 : 1.5;
+        const dash = rel.lineStyle === 'dashed' ? 'stroke-dasharray="5.5 4.5"' : '';
+        const labelBg = isActive ? pal.accent : pal.edgeLabelBg;
+        const labelBd = isActive ? pal.accent : pal.edgeLabelBd;
+        const labelFg = isActive ? '#FFFFFF' : pal.edgeLabelFg;
+
+        const leftFoot = buildCrowsFootMarkup(route.p1, route.n1, rel.leftCard, stroke, pal.bgCanvas);
+        const rightFoot = buildCrowsFootMarkup(route.p2, route.n2, rel.rightCard, stroke, pal.bgCanvas);
+
+        if (opts.showEdgeLabels && rel.label) {
+          const tw = measureText(rel.label, `500 11.5px ${FONT_SANS}`);
+          const bw = Math.ceil(tw + 18);
+          const bh = 22;
+          const lx = route.labelPos.x - bw / 2;
+          const ly = route.labelPos.y - bh / 2;
+          labelsMarkupList.push(`
+            <g class="diagram-edge er-edge er-edge-label ${isDimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
+              <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${bw}" height="${bh}" rx="11"
+                    fill="${labelBg}" stroke="${labelBd}" stroke-width="1"/>
+              <text x="${route.labelPos.x.toFixed(1)}" y="${(route.labelPos.y + 4).toFixed(1)}"
+                    text-anchor="middle" font-family='${FONT_SANS}' font-size="11.5" font-weight="500"
+                    fill="${labelFg}">${escapeXml(rel.label)}</text>
+            </g>`);
+        }
+
+        return `
+          <g class="diagram-edge er-edge ${isDimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
+            ${forExport ? '' : `<path class="diagram-edge-hit er-edge-hit" d="${route.d}" fill="none" stroke="transparent" stroke-width="14"/>`}
+            <line x1="${route.p1.x.toFixed(1)}" y1="${route.p1.y.toFixed(1)}" x2="${route.s1.x.toFixed(1)}" y2="${route.s1.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+            <line x1="${route.p2.x.toFixed(1)}" y1="${route.p2.y.toFixed(1)}" x2="${route.s2.x.toFixed(1)}" y2="${route.s2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+            <path d="${route.curveD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} stroke-linecap="round"/>
+            ${leftFoot}
+            ${rightFoot}
+          </g>`;
+      }).join('');
+
+      const nodesMarkup = model.entities.map(ent => {
+        const pos = positions.get(ent.id);
+        const m = metrics.get(ent.id);
+        const isSelected = !forExport && focusNode === ent.id;
+        const isDimmed = hasFocus && !relatedEntities.has(ent.id);
+        const barColor = ACCENT_PALETTE[ent.index % ACCENT_PALETTE.length];
+        const borderCol = isSelected ? pal.cardSelected : pal.cardBorder;
+        const borderW = isSelected ? 2 : 1.1;
+        const clipId = `clip-er-${ent.index}`;
+
+        let headerText = '';
+        if (ent.displaySub) {
+          headerText = `
+            <text x="${m.padX}" y="22" font-family='${FONT_SANS}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>
+            <text x="${m.padX}" y="37" font-family='${FONT_MONO}' font-size="10.8" font-weight="500" fill="${pal.inkMuted}">${escapeXml(ent.displaySub)}</text>`;
+        } else {
+          headerText = `
+            <text x="${m.padX}" y="24.5" font-family='${FONT_MONO}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>`;
+        }
+
+        const rowsMarkup = ent.fields.map((f, fIdx) => {
+          const yTop = m.headerH + fIdx * m.rowH;
+          const yMid = yTop + m.rowH / 2;
+          const yText = yMid + 4;
+          const divider = fIdx > 0
+            ? `<line x1="12" y1="${yTop}" x2="${m.width - 12}" y2="${yTop}" stroke="${pal.cardDivider}" stroke-width="0.9"/>`
+            : '';
+
+          let curX = m.padX;
+          let rowContent = '';
+          const isPk = f.keys.includes('PK');
+          rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="12.2" font-weight="${isPk ? '600' : '500'}" fill="${pal.inkPrimary}">${escapeXml(f.name)}</text>`;
+          curX += m.maxNameW + 10;
+
+          if (m.maxBadgeW > 0) {
+            let bx = curX;
+            for (const k of f.keys) {
+              let bBg = pal.badgeFkBg, bFg = pal.badgeFkFg, bBd = pal.badgeFkBd;
+              if (k === 'PK') { bBg = pal.badgePkBg; bFg = pal.badgePkFg; bBd = pal.badgePkBd; }
+              else if (k === 'UK') { bBg = pal.badgeUkBg; bFg = pal.badgeUkFg; bBd = pal.badgeUkBd; }
+              rowContent += `
+                <rect x="${bx}" y="${(yMid - 8.5).toFixed(1)}" width="26" height="17" rx="4" fill="${bBg}" stroke="${bBd}" stroke-width="0.8"/>
+                <text x="${bx + 13}" y="${(yMid + 3.5).toFixed(1)}" text-anchor="middle" font-family='${FONT_MONO}' font-size="9.5" font-weight="700" fill="${bFg}">${k}</text>`;
+              bx += 30;
+            }
+            curX += m.maxBadgeW + 10;
+          }
+
+          if (opts.showTypes && m.maxTypeW > 0) {
+            rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="11.2" font-weight="400" fill="${pal.inkMuted}">${escapeXml(f.type)}</text>`;
+            curX += m.maxTypeW + 12;
+          }
+
+          if (opts.showComments && f.comment) {
+            rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_SANS}' font-size="11.2" fill="${pal.inkSecondary}">${escapeXml(f.comment)}</text>`;
+          }
+
+          return divider + rowContent;
+        }).join('');
+
+        const emptyNote = ent.fields.length === 0
+          ? `<text x="${m.padX}" y="${m.headerH + 20}" font-family='${FONT_SANS}' font-size="11.5" fill="${pal.inkMuted}">（未定义字段）</text>`
+          : '';
+
+        return `
+          <g class="diagram-node er-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(ent.id)}" transform="translate(${pos.x}, ${pos.y})">
+            <clipPath id="${clipId}">
+              <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"/>
+            </clipPath>
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
+                  fill="${pal.cardBg}" filter="url(#card-shadow)"/>
+            <g clip-path="url(#${clipId})">
+              <rect x="0" y="0" width="${m.width}" height="${m.headerH}" fill="${pal.cardHeaderBg}"/>
+              <rect x="0" y="0" width="${m.width}" height="3.5" fill="${barColor}"/>
+              <line x1="0" y1="${m.headerH}" x2="${m.width}" y2="${m.headerH}" stroke="${pal.cardDivider}" stroke-width="1"/>
+            </g>
+            ${headerText}
+            ${rowsMarkup}
+            ${emptyNote}
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
+                  fill="none" stroke="${borderCol}" stroke-width="${borderW}"/>
+          </g>`;
+      }).join('');
+
+      return defs + `<g class="er-edges-layer">${edgesMarkup}</g><g class="er-nodes-layer">${nodesMarkup}</g><g class="er-labels-layer">${labelsMarkupList.join('')}</g>`;
+    },
+    getStatsText(model) {
+      return `${model.entities.length} 张表 · ${model.relations.length} 条关系`;
+    },
+    getSearchItems(model) {
+      return model.entities.map(e => ({ id: e.id, title: e.displayTitle, subtitle: e.id }));
+    },
+    getNodeFocusText(model, nodeId) {
+      const ent = model.entities.find(e => e.id === nodeId);
+      const relCount = model.relations.filter(r => r.from === nodeId || r.to === nodeId).length;
+      return `已聚焦 <code>${escapeXml(ent ? ent.displayTitle : nodeId)}</code> · ${relCount} 条关联`;
+    },
+    getEdgeHoverText(model, edgeId) {
+      const rel = model.relations.find(r => r.id === edgeId);
+      if (!rel) return '';
+      const fromEnt = model.entities.find(e => e.id === rel.from);
+      const toEnt = model.entities.find(e => e.id === rel.to);
+      const fromName = fromEnt ? fromEnt.displayTitle : rel.from;
+      const toName = toEnt ? toEnt.displayTitle : rel.to;
+      const lineSym = rel.lineStyle === 'dashed' ? '┄' : '──';
+      const midLabel = rel.label ? `${lineSym} ${escapeXml(rel.label)} ${lineSym}` : `${lineSym}${lineSym}`;
+      return `<code>${escapeXml(fromName)}</code>（${formatCardZh(rel.leftCard)}）${midLabel} <code>${escapeXml(toName)}</code>（${formatCardZh(rel.rightCard)}）`;
+    },
+    renderLegendHtml() {
+      return `
+        <div class="legend-title">
+          <span>鸦脚记法（Crow's Foot）图例</span>
+          <span class="legend-title-hint">右侧灰块代表表边框</span>
+        </div>
+        <div class="legend-grid">
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+              <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+              <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <line x1="33" y1="4.5" x2="33" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>恰好一个</strong>（1）</span><span class="legend-syntax">||</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+              <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+              <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <line x1="39" y1="4.5" x2="39" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+              <circle cx="29" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>零个或一个</strong>（0..1）</span><span class="legend-syntax">o|</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+              <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+              <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="26" cy="11" r="4" fill="var(--bg-ui-hover)" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>零个或多个</strong>（0..N）</span><span class="legend-syntax">o{ / }o</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="46" y="2" width="8" height="18" rx="2" fill="currentColor" fill-opacity="0.14"/>
+              <line x1="46" y1="2" x2="46" y2="20" stroke="currentColor" stroke-opacity="0.45" stroke-width="1.4"/>
+              <line x1="4" y1="11" x2="46" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M 44.5 4 L 33 11 L 44.5 18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="30" y1="4.5" x2="30" y2="17.5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>至少一个</strong>（1..N）</span><span class="legend-syntax">|{ / }|</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span>实线：强依赖 / 标识关系</span><span class="legend-syntax">--</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <line x1="5" y1="11" x2="51" y2="11" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span>虚线：业务引用 / 非标识关系</span><span class="legend-syntax">..</span></span>
+        </div>
+        <div class="legend-rule">
+          读法：符号随连线方向自动贴近表边框；<strong>靠表侧</strong>表示上限（竖线=1，三叉=多），<strong>靠线侧</strong>表示下限（圆圈=0，竖线=1）。悬停任意连线可看中文解读。
+        </div>
+        <div class="legend-sub">
+          操作：滚轮缩放，拖动画布平移，拖动表卡片可微调导出位置，点击表卡片聚焦关联。<br/>
+          快捷键：<span class="kbd">F</span> 适应画布 · <span class="kbd">0</span> 100% · <span class="kbd">/</span> 定位表 · <span class="kbd">Esc</span> 清除选中
+        </div>`;
+    },
+    renderExportHeaderRight({ palette: pal, rightEdge, hy, titleW, statsLabel, statsW, vbW, pad }) {
+      const legendItems = [
+        { type: 'ONE', label: '恰好一个' },
+        { type: 'ZERO_OR_ONE', label: '零或一个' },
+        { type: 'ZERO_OR_MORE', label: '零或多个' },
+        { type: 'ONE_OR_MORE', label: '至少一个' }
+      ];
+      const iconW = 34;
+      const itemGap = 14;
+      const itemWidths = legendItems.map(it => iconW + 5 + Math.ceil(measureText(it.label, `400 11px ${FONT_SANS}`)));
+      const legendTotalW = itemWidths.reduce((a, b) => a + b, 0) + itemGap * (legendItems.length - 1);
+      const showVisualLegend = (vbW - pad * 2) > (titleW + statsW + legendTotalW + 56);
+      if (!showVisualLegend) {
+        return `<text x="${rightEdge}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>`;
+      }
+      const legendStartX = rightEdge - legendTotalW;
+      const statsX = legendStartX - 20;
+      const cy = hy - 4;
+      let cursorX = legendStartX;
+      const iconParts = legendItems.map((it, idx) => {
+        const x0 = cursorX;
+        const borderX = x0 + iconW - 4;
+        const p = { x: borderX, y: cy };
+        const n = { x: -1, y: 0 };
+        const foot = buildCrowsFootMarkup(p, n, it.type, pal.edgeStroke, pal.bgCanvas);
+        const markup = `
+          <g>
+            <rect x="${borderX}" y="${cy - 6}" width="4" height="12" rx="1" fill="${pal.inkMuted}" fill-opacity="0.28"/>
+            <line x1="${x0 + 2}" y1="${cy}" x2="${borderX}" y2="${cy}" stroke="${pal.edgeStroke}" stroke-width="1.4" stroke-linecap="round"/>
+            ${foot}
+            <text x="${x0 + iconW + 5}" y="${hy}" font-family='${FONT_SANS}' font-size="11" fill="${pal.inkMuted}">${it.label}</text>
+          </g>`;
+        cursorX += itemWidths[idx] + itemGap;
+        return markup;
+      }).join('');
+      return `
+        <text x="${statsX}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>
+        <line x1="${legendStartX - 10}" y1="${cy - 6}" x2="${legendStartX - 10}" y2="${cy + 6}" stroke="${pal.cardBorder}" stroke-width="1"/>
+        ${iconParts}`;
+    }
+  });
+
+  /* --- engines/state.js --- */
   /* ============================================================================
-   * 6. APPLICATION STATE & RENDERER
+   * 4. ENGINE 2: MERMAID stateDiagram / stateDiagram-v2
+   * ========================================================================== */
+  function stripStateClassSuffix(token) {
+    return token.replace(/:::[^\s]+$/, '').replace(/^"|"$/g, '').trim();
+  }
+
+  function parseMermaidState(source) {
+    const lines = source.replace(/\r\n/g, '\n').split('\n');
+    const nodeMap = new Map();
+    const transitions = [];
+    const notes = [];
+
+    const scopeStack = [{ id: null, regionIndex: 0 }];
+    let activeNote = null;
+
+    function currentScope() {
+      return scopeStack[scopeStack.length - 1];
+    }
+
+    function ensureNode(rawToken, opts = {}) {
+      const { kind = 'state', alias = null, scopeId = null, regionIndex = 0, isComposite = false } = opts;
+      const cleanId = rawToken;
+      if (!nodeMap.has(cleanId)) {
+        nodeMap.set(cleanId, {
+          id: cleanId,
+          rawId: cleanId,
+          kind, // 'start' | 'end' | 'state' | 'choice' | 'fork' | 'join'
+          alias: alias || '',
+          displayTitle: kind === 'start' ? '起始' : (kind === 'end' ? '结束' : cleanId),
+          displaySub: '',
+          descriptions: [],
+          parentId: scopeId,
+          regionIndex,
+          isComposite: Boolean(isComposite),
+          children: [],
+          inDeg: 0,
+          outDeg: 0,
+          isTerminal: false,
+          colorIndex: 0
+        });
+      }
+      const node = nodeMap.get(cleanId);
+      if (alias) node.alias = alias;
+      if (kind !== 'state' && node.kind === 'state') node.kind = kind;
+      if (isComposite) node.isComposite = true;
+      if (scopeId && !node.parentId && cleanId !== scopeId) {
+        node.parentId = scopeId;
+        node.regionIndex = regionIndex;
+      }
+      return node;
+    }
+
+    function resolveEndpoint(token, role) {
+      const scope = currentScope();
+      if (token === '[*]') {
+        const prefix = scope.id ? `${scope.id}::` : '';
+        const id = role === 'from' ? `${prefix}__start__` : `${prefix}__end__`;
+        return ensureNode(id, {
+          kind: role === 'from' ? 'start' : 'end',
+          scopeId: scope.id,
+          regionIndex: scope.regionIndex
+        });
+      }
+      const clean = stripStateClassSuffix(token);
+      return ensureNode(clean, { scopeId: scope.id, regionIndex: scope.regionIndex });
+    }
+
+    const transRegex = /^(\[\*\]|"[^"]+"|[^\s:\->]+(?::::[^\s:\->]+)?)\s*(-->|->)\s*(\[\*\]|"[^"]+"|[^\s:\->]+(?::::[^\s:\->]+)?)(?:\s*:\s*(.*))?$/;
+    const compositeAliasRegex = /^state\s+"([^"]*)"\s+as\s+([^\s{]+)\s*\{\s*$/i;
+    const compositeSimpleRegex = /^state\s+("[^"]+"|[^\s{]+)\s*\{\s*$/i;
+    const stereoRegex = /^state\s+("[^"]+"|[^\s]+)\s*(?:<<|\[\[)\s*(choice|fork|join)\s*(?:>>|\]\])\s*$/i;
+    const aliasRegex = /^state\s+"([^"]*)"\s+as\s+([^\s]+)\s*$/i;
+    const noteSingleRegex = /^note\s+(left|right)\s+of\s+("[^"]+"|[^\s:]+)\s*:\s*(.+)$/i;
+    const noteStartRegex = /^note\s+(left|right)\s+of\s+("[^"]+"|[^\s]+)\s*$/i;
+    const descRegex = /^("[^"]+"|[^\s:]+)\s*:\s*(.+)$/;
+
+    for (let i = 0; i < lines.length; i++) {
+      const rawLine = lines[i].replace(/%%.*$/, '');
+      const trimmed = rawLine.trim();
+
+      if (activeNote) {
+        if (/^end\s+note\b/i.test(trimmed)) {
+          notes.push(activeNote);
+          activeNote = null;
+        } else if (trimmed) {
+          activeNote.lines.push(trimmed);
+        }
+        continue;
+      }
+
+      if (!trimmed) continue;
+      if (/^stateDiagram(?:-v2)?\b/i.test(trimmed)) continue;
+      if (/^(direction|title|accTitle|accDescr|classDef|class|style|linkStyle|click)\b/i.test(trimmed)) continue;
+
+      if (trimmed === '}') {
+        if (scopeStack.length > 1) scopeStack.pop();
+        continue;
+      }
+
+      if (trimmed === '--' && scopeStack.length > 1) {
+        currentScope().regionIndex += 1;
+        continue;
+      }
+
+      // Notes
+      const noteSingle = trimmed.match(noteSingleRegex);
+      if (noteSingle) {
+        const targetId = stripStateClassSuffix(noteSingle[2]);
+        ensureNode(targetId, { scopeId: currentScope().id, regionIndex: currentScope().regionIndex });
+        notes.push({
+          id: `note-${notes.length}`,
+          side: noteSingle[1].toLowerCase(),
+          targetId,
+          lines: noteSingle[3].trim().split(/\\n|<br\s*\/?>/i).map(s => s.trim()).filter(Boolean)
+        });
+        continue;
+      }
+      const noteStart = trimmed.match(noteStartRegex);
+      if (noteStart) {
+        const targetId = stripStateClassSuffix(noteStart[2]);
+        ensureNode(targetId, { scopeId: currentScope().id, regionIndex: currentScope().regionIndex });
+        activeNote = {
+          id: `note-${notes.length}`,
+          side: noteStart[1].toLowerCase(),
+          targetId,
+          lines: []
+        };
+        continue;
+      }
+
+      // Composite state start
+      const compAlias = trimmed.match(compositeAliasRegex);
+      if (compAlias) {
+        const scope = currentScope();
+        const id = stripStateClassSuffix(compAlias[2]);
+        ensureNode(id, { alias: compAlias[1].trim(), scopeId: scope.id, regionIndex: scope.regionIndex, isComposite: true });
+        scopeStack.push({ id, regionIndex: 0 });
+        continue;
+      }
+      const compSimple = trimmed.match(compositeSimpleRegex);
+      if (compSimple) {
+        const scope = currentScope();
+        const id = stripStateClassSuffix(compSimple[1]);
+        ensureNode(id, { scopeId: scope.id, regionIndex: scope.regionIndex, isComposite: true });
+        scopeStack.push({ id, regionIndex: 0 });
+        continue;
+      }
+
+      // Stereotypes: <<choice>>, <<fork>>, <<join>>
+      const stereo = trimmed.match(stereoRegex);
+      if (stereo) {
+        const scope = currentScope();
+        const id = stripStateClassSuffix(stereo[1]);
+        ensureNode(id, { kind: stereo[2].toLowerCase(), scopeId: scope.id, regionIndex: scope.regionIndex });
+        continue;
+      }
+
+      // State alias declaration
+      const aliasM = trimmed.match(aliasRegex);
+      if (aliasM) {
+        const scope = currentScope();
+        const id = stripStateClassSuffix(aliasM[2]);
+        ensureNode(id, { alias: aliasM[1].trim(), scopeId: scope.id, regionIndex: scope.regionIndex });
+        continue;
+      }
+
+      // Transition
+      const transM = trimmed.match(transRegex);
+      if (transM) {
+        const fromNode = resolveEndpoint(transM[1], 'from');
+        const toNode = resolveEndpoint(transM[3], 'to');
+        let label = (transM[4] || '').trim();
+        if ((label.startsWith('"') && label.endsWith('"')) || (label.startsWith("'") && label.endsWith("'"))) {
+          label = label.slice(1, -1);
+        }
+        transitions.push({
+          id: `st-edge-${transitions.length}`,
+          from: fromNode.id,
+          to: toNode.id,
+          label,
+          scopeId: currentScope().id
+        });
+        continue;
+      }
+
+      // State description: s1 : some description
+      const descM = trimmed.match(descRegex);
+      if (descM && !/^state\b/i.test(descM[1])) {
+        const scope = currentScope();
+        const id = stripStateClassSuffix(descM[1]);
+        const node = ensureNode(id, { scopeId: scope.id, regionIndex: scope.regionIndex });
+        const descText = descM[2].trim();
+        if (descText) {
+          descText.split(/\\n|<br\s*\/?>/i).forEach(part => {
+            const p = part.trim();
+            if (p) node.descriptions.push(p);
+          });
+        }
+      }
+    }
+
+    if (activeNote && activeNote.lines.length) {
+      notes.push(activeNote);
+    }
+
+    // Link children to composite parents & compute degrees
+    const nodes = [...nodeMap.values()];
+    for (const node of nodes) {
+      if (node.parentId && nodeMap.has(node.parentId)) {
+        const parent = nodeMap.get(node.parentId);
+        parent.isComposite = true;
+        if (!parent.children.includes(node.id)) {
+          parent.children.push(node.id);
+        }
+      }
+    }
+    for (const tr of transitions) {
+      const fn = nodeMap.get(tr.from);
+      const tn = nodeMap.get(tr.to);
+      if (fn) fn.outDeg += 1;
+      if (tn) tn.inDeg += 1;
+    }
+
+    let colorCounter = 0;
+    nodes.forEach((node, idx) => {
+      node.index = idx;
+      if (node.kind === 'state') {
+        node.colorIndex = colorCounter++;
+        node.isTerminal = !node.isComposite && node.inDeg > 0 && node.outDeg === 0;
+        if (node.alias) {
+          const m = node.alias.match(/^(.+?)\s*[（(]\s*([\w\-\.]+)\s*[)）]$/);
+          if (m && m[2].toLowerCase() === node.id.toLowerCase()) {
+            node.displayTitle = m[1].trim();
+            node.displaySub = node.id;
+          } else if (node.alias !== node.id) {
+            node.displayTitle = node.alias;
+            node.displaySub = node.id;
+          } else {
+            node.displayTitle = node.id;
+            node.displaySub = '';
+          }
+        } else {
+          node.displayTitle = node.id;
+          node.displaySub = '';
+        }
+      } else if (node.kind === 'choice') {
+        node.displayTitle = node.alias || node.id;
+      } else if (node.kind === 'fork' || node.kind === 'join') {
+        node.displayTitle = node.alias || node.id;
+      }
+    });
+
+    if (nodes.length === 0) {
+      throw new Error('未能解析出任何状态节点，请检查 Mermaid stateDiagram 语法。');
+    }
+
+    return { nodes, nodeMap, transitions, notes };
+  }
+
+  function computeStateNodeMetric(node, opts, direction) {
+    if (node.kind === 'start') {
+      return { width: 30, height: 30, kind: 'start' };
+    }
+    if (node.kind === 'end') {
+      return { width: 34, height: 34, kind: 'end' };
+    }
+    if (node.kind === 'choice') {
+      return { width: 44, height: 44, kind: 'choice' };
+    }
+    if (node.kind === 'fork' || node.kind === 'join') {
+      const isHorizontal = direction === 'LR' || direction === 'RL';
+      return isHorizontal
+        ? { width: 12, height: 74, kind: node.kind }
+        : { width: 74, height: 12, kind: node.kind };
+    }
+
+    const padX = 18;
+    const glyphW = 20; // status dot / terminal bullseye on left
+    const showDesc = Boolean(opts.showStateDescriptions && node.descriptions.length > 0);
+    const titleFont = node.displaySub ? `600 14px ${FONT_SANS}` : `600 13.5px ${FONT_MONO}`;
+    const titleW = measureText(node.displayTitle, titleFont);
+    const subW = node.displaySub ? measureText(node.displaySub, `500 11px ${FONT_MONO}`) : 0;
+    const headerNeed = padX * 2 + glyphW + Math.max(titleW, subW) + 8;
+
+    let maxDescW = 0;
+    if (showDesc) {
+      for (const line of node.descriptions) {
+        maxDescW = Math.max(maxDescW, measureText(line, `400 12px ${FONT_SANS}`));
+      }
+    }
+    const bodyNeed = showDesc ? padX * 2 + maxDescW + 10 : 0;
+    const width = Math.ceil(Math.max(134, headerNeed, bodyNeed));
+
+    if (!showDesc) {
+      const height = node.displaySub ? 56 : 48;
+      return { width, height, headerH: height, rowH: 24, padX, glyphW, showDesc: false, kind: 'state' };
+    }
+
+    const headerH = node.displaySub ? 46 : 38;
+    const rowH = 24;
+    const height = headerH + node.descriptions.length * rowH + 12;
+    return { width, height, headerH, rowH, padX, glyphW, showDesc: true, kind: 'state' };
+  }
+
+  function getStateMaxLabelWidth(transitions, opts) {
+    if (!opts.showEdgeLabels) return 0;
+    let maxW = 0;
+    for (const tr of transitions) {
+      if (tr.label) {
+        maxW = Math.max(maxW, measureText(tr.label, `500 11.5px ${FONT_SANS}`) + 20);
+      }
+    }
+    return maxW;
+  }
+
+  function computeStateNoteMetrics(note) {
+    const padX = 12;
+    const padY = 9;
+    const lineH = 18;
+    const lines = note.lines.length ? note.lines : [''];
+    const maxW = Math.max(...lines.map(l => measureText(l, `400 11.5px ${FONT_SANS}`)), 60);
+    return {
+      width: Math.ceil(maxW + padX * 2 + 10),
+      height: Math.ceil(lines.length * lineH + padY * 2),
+      padX,
+      padY,
+      lineH
+    };
+  }
+
+  function computeStateNotePositions(model, positions, metricsMap, opts, direction = 'LR') {
+    const noteLayout = new Map();
+    if (!opts.showNotes || !model.notes.length) return noteLayout;
+    const isHorizontal = direction === 'LR' || direction === 'RL';
+    const perTargetCount = new Map();
+    for (const note of model.notes) {
+      const tPos = positions.get(note.targetId);
+      const tMet = metricsMap.get(note.targetId);
+      if (!tPos || !tMet) continue;
+      const nm = computeStateNoteMetrics(note);
+      const idx = perTargetCount.get(note.targetId) || 0;
+      perTargetCount.set(note.targetId, idx + 1);
+      if (isHorizontal) {
+        // Place notes above/below target in LR mode so they never cover horizontal transition arrows
+        const placeAbove = idx % 2 === 0;
+        const x = Math.round(tPos.x + (tMet.width - nm.width) / 2);
+        const y = placeAbove
+          ? Math.round(tPos.y - nm.height - 28)
+          : Math.round(tPos.y + tMet.height + 28);
+        noteLayout.set(note.id, { note, x, y, placement: placeAbove ? 'top' : 'bottom', ...nm });
+      } else {
+        const gap = 36;
+        const x = note.side === 'left' ? Math.round(tPos.x - nm.width - gap) : Math.round(tPos.x + tMet.width + gap);
+        const y = Math.round(tPos.y + (tMet.height - nm.height) / 2 + idx * (nm.height + 12));
+        noteLayout.set(note.id, { note, x, y, placement: note.side, ...nm });
+      }
+    }
+    return noteLayout;
+  }
+
+  function computeStateLayoutAndMetrics(model, direction, opts) {
+    const metricsMap = new Map();
+    for (const node of model.nodes) {
+      if (!node.isComposite) {
+        metricsMap.set(node.id, computeStateNodeMetric(node, opts, direction));
+      }
+    }
+
+    // Compute depth for each composite state so we lay out innermost composites first
+    function getDepth(node) {
+      let d = 0;
+      let cur = node;
+      const seen = new Set();
+      while (cur && cur.parentId && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        d++;
+        cur = model.nodeMap.get(cur.parentId);
+      }
+      return d;
+    }
+
+    const composites = model.nodes
+      .filter(n => n.isComposite)
+      .sort((a, b) => getDepth(b) - getDepth(a));
+
+    function layoutScope(childIds, scopeTransitions, isNested) {
+      const childSet = new Set(childIds);
+      const dirEdges = [];
+      const undirPairs = [];
+      const startIds = new Set();
+      const endIds = new Set();
+
+      for (const id of childIds) {
+        const n = model.nodeMap.get(id);
+        if (n && n.kind === 'start') startIds.add(id);
+        if (n && n.kind === 'end') endIds.add(id);
+      }
+      for (const tr of scopeTransitions) {
+        if (childSet.has(tr.from) && childSet.has(tr.to)) {
+          dirEdges.push([tr.from, tr.to]);
+          undirPairs.push([tr.from, tr.to]);
+        }
+      }
+
+      const maxLabelW = getStateMaxLabelWidth(
+        scopeTransitions.filter(tr => childSet.has(tr.from) && childSet.has(tr.to)),
+        opts
+      );
+      const colGapLR = isNested
+        ? Math.max(105, Math.min(200, Math.ceil(maxLabelW) + 56))
+        : Math.max(150, Math.min(265, Math.ceil(maxLabelW) + 86));
+      const rowGapLR = isNested ? 46 : 64;
+      const rowGapTB = isNested ? 92 : 118;
+      const colGapTB = isNested
+        ? Math.max(88, Math.min(180, Math.ceil(maxLabelW * 0.65) + 34))
+        : Math.max(116, Math.min(220, Math.ceil(maxLabelW * 0.72) + 46));
+
+      return layoutLayeredGraph({
+        nodeIds: childIds,
+        directedEdges: dirEdges,
+        undirectedPairs: undirPairs,
+        metricsMap,
+        direction,
+        colGapLR,
+        rowGapLR,
+        rowGapTB,
+        colGapTB,
+        originX: isNested ? 0 : 60,
+        originY: isNested ? 0 : 60,
+        startIds,
+        endIds,
+        leafBias: 0
+      });
+    }
+
+    // Bottom-up composite sizing
+    for (const comp of composites) {
+      const headerH = comp.displaySub ? 44 : 36;
+      const padX = 28;
+      const padTop = headerH + 22;
+      const padBottom = 24;
+      const regionGap = 32;
+
+      const byRegion = new Map();
+      for (const cid of comp.children) {
+        const cn = model.nodeMap.get(cid);
+        const rIdx = cn ? cn.regionIndex : 0;
+        if (!byRegion.has(rIdx)) byRegion.set(rIdx, []);
+        byRegion.get(rIdx).push(cid);
+      }
+      const regionKeys = [...byRegion.keys()].sort((a, b) => a - b);
+      const childOffsets = new Map();
+      const regionDividers = [];
+
+      let contentW = 160;
+      let curY = padTop;
+
+      regionKeys.forEach((rKey, idx) => {
+        const rIds = byRegion.get(rKey);
+        const rPos = layoutScope(rIds, model.transitions, true);
+        let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+        for (const id of rIds) {
+          const p = rPos.get(id);
+          const m = metricsMap.get(id);
+          minX = Math.min(minX, p.x);
+          minY = Math.min(minY, p.y);
+          maxX = Math.max(maxX, p.x + m.width);
+          maxY = Math.max(maxY, p.y + m.height);
+        }
+        if (!isFinite(minX)) { minX = 0; minY = 0; maxX = 120; maxY = 48; }
+        const rW = maxX - minX;
+        const rH = maxY - minY;
+        contentW = Math.max(contentW, rW);
+
+        if (idx > 0) {
+          regionDividers.push(curY - regionGap / 2);
+        }
+        const hasSelfLoop = rIds.some(id => model.transitions.some(t => t.from === id && t.to === id));
+        const loopTopHeadroom = hasSelfLoop ? 54 : 0;
+        for (const id of rIds) {
+          const p = rPos.get(id);
+          childOffsets.set(id, {
+            dx: Math.round(padX + (p.x - minX)),
+            dy: Math.round(curY + loopTopHeadroom + (p.y - minY))
+          });
+        }
+        curY += loopTopHeadroom + rH + (idx < regionKeys.length - 1 ? regionGap : 0);
+      });
+
+      const titleW = measureText(comp.displayTitle, `600 13.5px ${FONT_SANS}`) + 48;
+      const width = Math.ceil(Math.max(contentW + padX * 2, titleW));
+      const height = Math.ceil(Math.max(100, curY + padBottom));
+      metricsMap.set(comp.id, {
+        width,
+        height,
+        headerH,
+        padX: 16,
+        isComposite: true,
+        childOffsets,
+        regionDividers,
+        kind: 'composite'
+      });
+    }
+
+    // Map any transition endpoint inside a composite to its top-level ancestor for top-level layering
+    function topAncestor(id) {
+      let cur = model.nodeMap.get(id);
+      const seen = new Set();
+      while (cur && cur.parentId && model.nodeMap.has(cur.parentId) && !seen.has(cur.id)) {
+        seen.add(cur.id);
+        cur = model.nodeMap.get(cur.parentId);
+      }
+      return cur ? cur.id : id;
+    }
+
+    const topIds = model.nodes.filter(n => !n.parentId).map(n => n.id);
+    const topTransitions = model.transitions.map(tr => ({
+      ...tr,
+      from: topAncestor(tr.from),
+      to: topAncestor(tr.to)
+    })).filter(tr => tr.from !== tr.to);
+
+    const positions = layoutScope(topIds, topTransitions, false);
+
+    // Propagate positions top-down to composite children
+    const topDownComposites = [...composites].reverse();
+    for (const comp of topDownComposites) {
+      const cPos = positions.get(comp.id);
+      const cMet = metricsMap.get(comp.id);
+      if (!cPos || !cMet || !cMet.childOffsets) continue;
+      for (const [cid, off] of cMet.childOffsets.entries()) {
+        positions.set(cid, { x: cPos.x + off.dx, y: cPos.y + off.dy });
+      }
+    }
+
+    return { metricsMap, positions };
+  }
+
+  function computeStateRoutes(model, positions, metricsMap, direction) {
+    // Exclude composite containers from obstacle dodging so internal/crossing edges route cleanly
+    const leafObstacleIds = model.nodes.filter(n => !n.isComposite).map(n => n.id);
+    return routeGraphEdges({
+      nodeIds: model.nodes.map(n => n.id),
+      edges: model.transitions,
+      positions,
+      metricsMap,
+      direction,
+      stubLength: 18,
+      obstacleIds: leafObstacleIds,
+      selfLoopMode: 'top'
+    });
+  }
+
+  registerDiagramEngine({
+    type: 'state',
+    badge: 'ST',
+    label: '状态图',
+    keywords: ['stateDiagram-v2', 'stateDiagram'],
+    syntaxHint: 'stateDiagram-v2',
+    supportsDirection: true,
+    defaultDirection: 'LR',
+    edgeLabelOptionText: '流转说明标签',
+    searchPlaceholder: '输入状态名或说明快速定位...',
+    emptySearchText: '没有匹配的状态',
+    relayoutOpts: ['showStateDescriptions', 'showNotes'],
+
+    match(code) {
+      return /^\s*stateDiagram(?:-v2)?\b/m.test(code);
+    },
+    findRawStart(text) {
+      const m = text.match(/\bstateDiagram(?:-v2)?\b/);
+      return m ? m.index : -1;
+    },
+    detectDirection(code) {
+      const m = code.match(/^\s*direction\s+(LR|RL|TB|TD|BT)\b/im);
+      if (!m) return null;
+      const d = m[1].toUpperCase();
+      return (d === 'TB' || d === 'TD' || d === 'BT') ? 'TB' : 'LR';
+    },
+    parse(code) {
+      return parseMermaidState(code);
+    },
+    computeMetrics(model, opts, direction = 'LR') {
+      return computeStateLayoutAndMetrics(model, direction, opts).metricsMap;
+    },
+    computeLayout(model, metricsMap, direction, opts) {
+      const res = computeStateLayoutAndMetrics(model, direction, opts);
+      metricsMap.clear();
+      res.metricsMap.forEach((v, k) => metricsMap.set(k, v));
+      return res.positions;
+    },
+    onNodeDrag(model, nodeId, newPos, prevPos, positions) {
+      const node = model.nodeMap.get(nodeId);
+      if (!node || !node.isComposite) return;
+      const dx = newPos.x - prevPos.x;
+      const dy = newPos.y - prevPos.y;
+      const shiftChildren = (parentId) => {
+        const parent = model.nodeMap.get(parentId);
+        if (!parent || !parent.children.length) return;
+        for (const cid of parent.children) {
+          const cp = positions.get(cid);
+          if (cp) {
+            positions.set(cid, { x: cp.x + dx, y: cp.y + dy });
+          }
+          shiftChildren(cid);
+        }
+      };
+      shiftChildren(nodeId);
+    },
+    computeBounds(model, positions, metricsMap, direction, opts) {
+      if (!model || !model.nodes.length) {
+        return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
+      }
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      for (const node of model.nodes) {
+        const p = positions.get(node.id);
+        const m = metricsMap.get(node.id);
+        if (!p || !m) continue;
+        minX = Math.min(minX, p.x);
+        minY = Math.min(minY, p.y);
+        maxX = Math.max(maxX, p.x + m.width);
+        maxY = Math.max(maxY, p.y + m.height);
+      }
+      const routes = computeStateRoutes(model, positions, metricsMap, direction);
+      for (const r of routes) {
+        const labelHalfW = (opts.showEdgeLabels && r.edge.label)
+          ? Math.ceil(measureText(r.edge.label, `500 11.5px ${FONT_SANS}`) / 2 + 16)
+          : 24;
+        const pts = [r.p1, r.p2, r.s1, r.s2, r.c1, r.c2];
+        for (const pt of pts) {
+          minX = Math.min(minX, pt.x - 24);
+          maxX = Math.max(maxX, pt.x + 24);
+          minY = Math.min(minY, pt.y - 24);
+          maxY = Math.max(maxY, pt.y + 24);
+        }
+        minX = Math.min(minX, r.labelPos.x - labelHalfW);
+        maxX = Math.max(maxX, r.labelPos.x + labelHalfW);
+        minY = Math.min(minY, r.labelPos.y - 20);
+        maxY = Math.max(maxY, r.labelPos.y + 20);
+      }
+      const noteLayout = computeStateNotePositions(model, positions, metricsMap, opts, direction);
+      for (const nl of noteLayout.values()) {
+        minX = Math.min(minX, nl.x);
+        minY = Math.min(minY, nl.y);
+        maxX = Math.max(maxX, nl.x + nl.width);
+        maxY = Math.max(maxY, nl.y + nl.height);
+      }
+      return {
+        minX, minY, maxX, maxY,
+        width: Math.max(200, maxX - minX),
+        height: Math.max(160, maxY - minY)
+      };
+    },
+    renderSvg({ model, positions, metrics, direction, opts, palette: pal, focusNode, focusEdge, forExport }) {
+      const routes = computeStateRoutes(model, positions, metrics, direction);
+      const noteLayout = computeStateNotePositions(model, positions, metrics, opts, direction);
+
+      const relatedNodes = new Set();
+      const relatedEdges = new Set();
+      if (focusNode) {
+        relatedNodes.add(focusNode);
+        const fn = model.nodeMap.get(focusNode);
+        if (fn && fn.isComposite) {
+          const addDesc = (id) => {
+            const cur = model.nodeMap.get(id);
+            if (!cur) return;
+            for (const cid of cur.children) {
+              relatedNodes.add(cid);
+              addDesc(cid);
+            }
+          };
+          addDesc(focusNode);
+        }
+        for (const tr of model.transitions) {
+          if (relatedNodes.has(tr.from) || relatedNodes.has(tr.to)) {
+            relatedEdges.add(tr.id);
+            relatedNodes.add(tr.from);
+            relatedNodes.add(tr.to);
+          }
+        }
+      } else if (focusEdge) {
+        relatedEdges.add(focusEdge);
+        const tr = model.transitions.find(t => t.id === focusEdge);
+        if (tr) {
+          relatedNodes.add(tr.from);
+          relatedNodes.add(tr.to);
+        }
+      }
+      const hasFocus = Boolean(focusNode || focusEdge);
+
+      const defs = `
+        <defs>
+          <filter id="card-shadow" x="-12%" y="-12%" width="128%" height="132%">
+            <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${pal.cardShadow}" flood-opacity="1"/>
+          </filter>
+        </defs>`;
+
+      // 1. Composite containers rendered beneath edges & leaf nodes
+      const compositeNodes = model.nodes.filter(n => n.isComposite);
+      const compositesMarkup = compositeNodes.map(node => {
+        const pos = positions.get(node.id);
+        const m = metrics.get(node.id);
+        if (!pos || !m) return '';
+        const isSelected = !forExport && focusNode === node.id;
+        const isDimmed = hasFocus && !relatedNodes.has(node.id);
+        const borderCol = isSelected ? pal.cardSelected : pal.cardBorder;
+        const borderW = isSelected ? 2 : 1.2;
+        const clipId = `clip-st-comp-${node.index}`;
+        const dividers = (m.regionDividers || []).map(y =>
+          `<line x1="12" y1="${y}" x2="${m.width - 12}" y2="${y}" stroke="${pal.cardBorder}" stroke-width="1.2" stroke-dasharray="6 5"/>`
+        ).join('');
+        const headerText = node.displaySub
+          ? `<text x="16" y="20" font-family='${FONT_SANS}' font-size="13" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(node.displayTitle)}</text>
+             <text x="16" y="35" font-family='${FONT_MONO}' font-size="10.5" font-weight="500" fill="${pal.inkMuted}">${escapeXml(node.displaySub)}</text>`
+          : `<text x="16" y="23" font-family='${FONT_MONO}' font-size="13" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(node.displayTitle)}</text>`;
+        return `
+          <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+            <clipPath id="${clipId}">
+              <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="14"/>
+            </clipPath>
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="14" fill="${pal.compositeBg}" filter="url(#card-shadow)"/>
+            <g clip-path="url(#${clipId})">
+              <rect x="0" y="0" width="${m.width}" height="${m.headerH}" fill="${pal.cardHeaderBg}"/>
+              <line x1="0" y1="${m.headerH}" x2="${m.width}" y2="${m.headerH}" stroke="${pal.cardDivider}" stroke-width="1"/>
+            </g>
+            ${headerText}
+            ${dividers}
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="14" fill="none" stroke="${borderCol}" stroke-width="${borderW}"/>
+          </g>`;
+      }).join('');
+
+      // 2. Notes & dashed tethers
+      const notesMarkup = [...noteLayout.values()].map(nl => {
+        const tPos = positions.get(nl.note.targetId);
+        const tMet = metrics.get(nl.note.targetId);
+        const isDimmed = hasFocus && !relatedNodes.has(nl.note.targetId);
+        let tx, ty, nx, ny;
+        if (nl.placement === 'top') {
+          tx = tPos.x + tMet.width / 2; ty = tPos.y;
+          nx = nl.x + nl.width / 2; ny = nl.y + nl.height;
+        } else if (nl.placement === 'bottom') {
+          tx = tPos.x + tMet.width / 2; ty = tPos.y + tMet.height;
+          nx = nl.x + nl.width / 2; ny = nl.y;
+        } else if (nl.placement === 'left') {
+          tx = tPos.x; ty = tPos.y + tMet.height / 2;
+          nx = nl.x + nl.width; ny = nl.y + nl.height / 2;
+        } else {
+          tx = tPos.x + tMet.width; ty = tPos.y + tMet.height / 2;
+          nx = nl.x; ny = nl.y + nl.height / 2;
+        }
+        const fold = 10;
+        const foldPath = `M 0 0 L ${nl.width - fold} 0 L ${nl.width} ${fold} L ${nl.width} ${nl.height} L 0 ${nl.height} Z`;
+        const creasePath = `M ${nl.width - fold} 0 L ${nl.width - fold} ${fold} L ${nl.width} ${fold}`;
+        const textLines = nl.note.lines.map((line, i) =>
+          `<text x="${nl.padX}" y="${nl.padY + 12 + i * nl.lineH}" font-family='${FONT_SANS}' font-size="11.5" fill="${pal.noteFg}">${escapeXml(line)}</text>`
+        ).join('');
+        return `
+          <g class="diagram-edge ${isDimmed ? 'diagram-dimmed' : ''}">
+            <line x1="${tx.toFixed(1)}" y1="${ty.toFixed(1)}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}"
+                  stroke="${pal.noteBd}" stroke-width="1.3" stroke-dasharray="4 3.5"/>
+            <g transform="translate(${nl.x}, ${nl.y})">
+              <path d="${foldPath}" fill="${pal.noteBg}" stroke="${pal.noteBd}" stroke-width="1.1" filter="url(#card-shadow)"/>
+              <path d="${creasePath}" fill="none" stroke="${pal.noteBd}" stroke-width="1"/>
+              ${textLines}
+            </g>
+          </g>`;
+      }).join('');
+
+      // 3. Transitions (arrows + label pills collected for top layer)
+      const labelsMarkupList = [];
+      const edgesMarkup = routes.map(route => {
+        const tr = route.edge;
+        const isActive = relatedEdges.has(tr.id);
+        const isDimmed = hasFocus && !isActive;
+        const stroke = isActive ? pal.edgeHighlight : pal.edgeStroke;
+        const strokeWidth = isActive ? 2.15 : 1.6;
+        const labelBg = isActive ? pal.accent : pal.edgeLabelBg;
+        const labelBd = isActive ? pal.accent : pal.edgeLabelBd;
+        const labelFg = isActive ? '#FFFFFF' : pal.edgeLabelFg;
+
+        // End the incoming stub slightly behind the arrowhead tip so linecap never pokes through
+        const stubEnd2 = {
+          x: route.p2.x + route.n2.x * 8,
+          y: route.p2.y + route.n2.y * 8
+        };
+        const arrow = buildArrowheadMarkup(route.p2, route.n2, stroke, 10.5, 4.8);
+
+        if (opts.showEdgeLabels && tr.label) {
+          const tw = measureText(tr.label, `500 11.5px ${FONT_SANS}`);
+          const bw = Math.ceil(tw + 20);
+          const bh = 23;
+          const lx = route.labelPos.x - bw / 2;
+          const ly = route.labelPos.y - bh / 2;
+          labelsMarkupList.push(`
+            <g class="diagram-edge ${isDimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(tr.id)}">
+              <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${bw}" height="${bh}" rx="11.5"
+                    fill="${labelBg}" stroke="${labelBd}" stroke-width="1"/>
+              <text x="${route.labelPos.x.toFixed(1)}" y="${(route.labelPos.y + 4).toFixed(1)}"
+                    text-anchor="middle" font-family='${FONT_SANS}' font-size="11.5" font-weight="500"
+                    fill="${labelFg}">${escapeXml(tr.label)}</text>
+            </g>`);
+        }
+
+        return `
+          <g class="diagram-edge ${isDimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(tr.id)}">
+            ${forExport ? '' : `<path class="diagram-edge-hit" d="${route.d}" fill="none" stroke="transparent" stroke-width="15"/>`}
+            <line x1="${route.p1.x.toFixed(1)}" y1="${route.p1.y.toFixed(1)}" x2="${route.s1.x.toFixed(1)}" y2="${route.s1.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+            <line x1="${route.s2.x.toFixed(1)}" y1="${route.s2.y.toFixed(1)}" x2="${stubEnd2.x.toFixed(1)}" y2="${stubEnd2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+            <path d="${route.curveD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
+            ${arrow}
+          </g>`;
+      }).join('');
+
+      // 4. Leaf state nodes
+      const leafNodes = model.nodes.filter(n => !n.isComposite);
+      const nodesMarkup = leafNodes.map(node => {
+        const pos = positions.get(node.id);
+        const m = metrics.get(node.id);
+        if (!pos || !m) return '';
+        const isSelected = !forExport && focusNode === node.id;
+        const isDimmed = hasFocus && !relatedNodes.has(node.id);
+        const borderCol = isSelected ? pal.cardSelected : pal.cardBorder;
+
+        if (node.kind === 'start') {
+          const cx = m.width / 2, cy = m.height / 2;
+          return `
+            <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+              <circle cx="${cx}" cy="${cy}" r="14" fill="${pal.cardBg}" stroke="${isSelected ? pal.cardSelected : pal.cardBorder}" stroke-width="${isSelected ? 2 : 1.2}" filter="url(#card-shadow)"/>
+              <circle cx="${cx}" cy="${cy}" r="8.2" fill="${isSelected ? pal.accent : pal.inkPrimary}"/>
+            </g>`;
+        }
+
+        if (node.kind === 'end') {
+          const cx = m.width / 2, cy = m.height / 2;
+          return `
+            <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+              <circle cx="${cx}" cy="${cy}" r="15" fill="${pal.cardBg}" stroke="${isSelected ? pal.cardSelected : pal.inkPrimary}" stroke-width="2" filter="url(#card-shadow)"/>
+              <circle cx="${cx}" cy="${cy}" r="8.2" fill="${isSelected ? pal.accent : pal.inkPrimary}"/>
+            </g>`;
+        }
+
+        if (node.kind === 'choice') {
+          const cx = m.width / 2, cy = m.height / 2;
+          const pts = `${cx},2 ${m.width - 2},${cy} ${cx},${m.height - 2} 2,${cy}`;
+          return `
+            <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+              <polygon points="${pts}" fill="${pal.cardBg}" stroke="${isSelected ? pal.cardSelected : pal.accent}" stroke-width="${isSelected ? 2.2 : 1.6}" stroke-linejoin="round" filter="url(#card-shadow)"/>
+              <circle cx="${cx}" cy="${cy}" r="3.2" fill="${pal.accent}"/>
+            </g>`;
+        }
+
+        if (node.kind === 'fork' || node.kind === 'join') {
+          return `
+            <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+              <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="5" fill="${isSelected ? pal.accent : pal.inkPrimary}" filter="url(#card-shadow)"/>
+            </g>`;
+        }
+
+        // Regular state card
+        const barColor = ACCENT_PALETTE[node.colorIndex % ACCENT_PALETTE.length];
+        const borderW = isSelected ? 2 : 1.15;
+        const clipId = `clip-st-${node.index}`;
+        const glyphX = m.padX + 6;
+        const glyphY = m.showDesc ? (m.headerH / 2 + 1) : (m.height / 2 + 1);
+        const textX = m.padX + m.glyphW;
+
+        const statusGlyph = node.isTerminal
+          ? `<circle cx="${glyphX}" cy="${glyphY}" r="5.4" fill="none" stroke="${barColor}" stroke-width="1.4"/>
+             <circle cx="${glyphX}" cy="${glyphY}" r="2.7" fill="${barColor}"/>`
+          : `<circle cx="${glyphX}" cy="${glyphY}" r="4.5" fill="${pal.cardBg}" stroke="${barColor}" stroke-width="2"/>`;
+
+        let titleMarkup = '';
+        if (node.displaySub) {
+          const y1 = m.showDesc ? 21 : 24;
+          const y2 = m.showDesc ? 36 : 41;
+          titleMarkup = `
+            <text x="${textX}" y="${y1}" font-family='${FONT_SANS}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(node.displayTitle)}</text>
+            <text x="${textX}" y="${y2}" font-family='${FONT_MONO}' font-size="10.8" font-weight="500" fill="${pal.inkMuted}">${escapeXml(node.displaySub)}</text>`;
+        } else {
+          const ty = m.showDesc ? (m.headerH / 2 + 5) : (m.height / 2 + 5);
+          titleMarkup = `
+            <text x="${textX}" y="${ty}" font-family='${FONT_MONO}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(node.displayTitle)}</text>`;
+        }
+
+        const descMarkup = m.showDesc
+          ? node.descriptions.map((line, i) => {
+              const ly = m.headerH + 18 + i * m.rowH;
+              return `<text x="${m.padX}" y="${ly}" font-family='${FONT_SANS}' font-size="11.8" fill="${pal.inkSecondary}">${escapeXml(line)}</text>`;
+            }).join('')
+          : '';
+
+        const headerBand = m.showDesc
+          ? `<rect x="0" y="0" width="${m.width}" height="${m.headerH}" fill="${pal.cardHeaderBg}"/>
+             <line x1="0" y1="${m.headerH}" x2="${m.width}" y2="${m.headerH}" stroke="${pal.cardDivider}" stroke-width="1"/>`
+          : '';
+
+        // Subtle inner double-frame hint for terminal states (no outgoing transitions)
+        const terminalInner = node.isTerminal
+          ? `<rect x="3.5" y="3.5" width="${m.width - 7}" height="${m.height - 7}" rx="9" fill="none" stroke="${barColor}" stroke-opacity="0.28" stroke-width="1"/>`
+          : '';
+
+        return `
+          <g class="diagram-node ${isDimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" transform="translate(${pos.x}, ${pos.y})">
+            <clipPath id="${clipId}">
+              <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="12"/>
+            </clipPath>
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="12" fill="${pal.cardBg}" filter="url(#card-shadow)"/>
+            <g clip-path="url(#${clipId})">
+              ${headerBand}
+              <rect x="0" y="0" width="${m.width}" height="3.5" fill="${barColor}"/>
+            </g>
+            ${terminalInner}
+            ${statusGlyph}
+            ${titleMarkup}
+            ${descMarkup}
+            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="12" fill="none" stroke="${borderCol}" stroke-width="${borderW}"/>
+          </g>`;
+      }).join('');
+
+      return defs +
+        `<g class="st-composites-layer">${compositesMarkup}</g>` +
+        `<g class="st-notes-layer">${notesMarkup}</g>` +
+        `<g class="st-edges-layer">${edgesMarkup}</g>` +
+        `<g class="st-nodes-layer">${nodesMarkup}</g>` +
+        `<g class="st-labels-layer">${labelsMarkupList.join('')}</g>`;
+    },
+    getStatsText(model) {
+      const stateCount = model.nodes.filter(n => n.kind === 'state').length;
+      return `${stateCount} 个状态 · ${model.transitions.length} 条流转`;
+    },
+    getSearchItems(model) {
+      return model.nodes
+        .filter(n => n.kind !== 'start' && n.kind !== 'end')
+        .map(n => ({
+          id: n.id,
+          title: n.displayTitle,
+          subtitle: n.isTerminal ? `${n.id} · 终态` : n.id
+        }));
+    },
+    getNodeFocusText(model, nodeId) {
+      const node = model.nodeMap.get(nodeId);
+      if (!node) return '';
+      const inCount = model.transitions.filter(t => t.to === nodeId).length;
+      const outCount = model.transitions.filter(t => t.from === nodeId).length;
+      const tag = node.isTerminal ? '（终态）' : (node.kind === 'start' ? '（起始）' : (node.kind === 'end' ? '（结束）' : ''));
+      return `已聚焦 <code>${escapeXml(node.displayTitle)}</code>${tag} · ${inCount} 条入边 · ${outCount} 条出边`;
+    },
+    getEdgeHoverText(model, edgeId) {
+      const tr = model.transitions.find(t => t.id === edgeId);
+      if (!tr) return '';
+      const fn = model.nodeMap.get(tr.from);
+      const tn = model.nodeMap.get(tr.to);
+      const fromName = fn ? fn.displayTitle : tr.from;
+      const toName = tn ? tn.displayTitle : tr.to;
+      const mid = tr.label ? `── ${escapeXml(tr.label)} ──▶` : '────▶';
+      return `<code>${escapeXml(fromName)}</code> ${mid} <code>${escapeXml(toName)}</code>`;
+    },
+    renderLegendHtml() {
+      return `
+        <div class="legend-title">
+          <span>状态图（State Diagram）图例</span>
+          <span class="legend-title-hint">与画布图形 1:1 对应</span>
+        </div>
+        <div class="legend-grid">
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <circle cx="28" cy="11" r="8" fill="var(--card-bg)" stroke="currentColor" stroke-opacity="0.4" stroke-width="1.2"/>
+              <circle cx="28" cy="11" r="5" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>起始状态</strong>（流程入口）</span><span class="legend-syntax">[*] --&gt;</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="7" y="3" width="42" height="16" rx="5" fill="var(--card-bg)" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3"/>
+              <circle cx="15" cy="11" r="2.7" fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+              <line x1="22" y1="11" x2="42" y2="11" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>普通状态</strong>（含后续流转）</span><span class="legend-syntax">STATE</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <rect x="7" y="3" width="42" height="16" rx="5" fill="var(--card-bg)" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.3"/>
+              <rect x="9.5" y="5.5" width="37" height="11" rx="3" fill="none" stroke="var(--accent)" stroke-opacity="0.45" stroke-width="1"/>
+              <circle cx="16" cy="11" r="3" fill="none" stroke="var(--accent)" stroke-width="1.2"/>
+              <circle cx="16" cy="11" r="1.4" fill="var(--accent)"/>
+              <line x1="23" y1="11" x2="41" y2="11" stroke="currentColor" stroke-opacity="0.55" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>终态</strong>（无后续出边）</span><span class="legend-syntax">终态</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <circle cx="28" cy="11" r="8" fill="var(--card-bg)" stroke="currentColor" stroke-width="1.8"/>
+              <circle cx="28" cy="11" r="4.5" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>结束伪状态</strong>（显式终止）</span><span class="legend-syntax">--&gt; [*]</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <polygon points="28,3 36,11 28,19 20,11" fill="var(--card-bg)" stroke="var(--accent)" stroke-width="1.4"/>
+              <circle cx="28" cy="11" r="1.8" fill="var(--accent)"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>条件分支</strong>（Choice）</span><span class="legend-syntax">&lt;&lt;choice&gt;&gt;</span></span>
+
+          <span class="legend-icon" aria-hidden="true">
+            <svg viewBox="0 0 56 22" fill="none">
+              <line x1="6" y1="11" x2="44" y2="11" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M 50 11 L 41 6.5 L 43 11 L 41 15.5 Z" fill="currentColor"/>
+            </svg>
+          </span>
+          <span class="legend-desc"><span><strong>状态流转</strong>（触发事件/条件）</span><span class="legend-syntax">--&gt;</span></span>
+        </div>
+        <div class="legend-rule">
+          支持 <code>stateDiagram</code> / <code>stateDiagram-v2</code>、中文流转说明、状态别名、复合嵌套状态、并发区域、条件分支与备注。悬停任意连线可在左下角查看中文流转解读。
+        </div>
+        <div class="legend-sub">
+          操作：滚轮缩放，拖动画布平移，拖动状态卡片可微调导出位置，点击状态卡片聚焦上下游。<br/>
+          快捷键：<span class="kbd">F</span> 适应画布 · <span class="kbd">0</span> 100% · <span class="kbd">/</span> 定位状态 · <span class="kbd">Esc</span> 清除选中
+        </div>`;
+    },
+    renderExportHeaderRight({ palette: pal, rightEdge, hy, titleW, statsLabel, statsW, vbW, pad }) {
+      const cy = hy - 4;
+      const items = [
+        {
+          label: '起始',
+          iconW: 16,
+          draw: (x0) => `
+            <circle cx="${x0 + 8}" cy="${cy}" r="6.5" fill="${pal.cardBg}" stroke="${pal.cardBorder}" stroke-width="1"/>
+            <circle cx="${x0 + 8}" cy="${cy}" r="3.8" fill="${pal.inkPrimary}"/>`
+        },
+        {
+          label: '终态',
+          iconW: 16,
+          draw: (x0) => `
+            <circle cx="${x0 + 8}" cy="${cy}" r="6" fill="none" stroke="${pal.accent}" stroke-width="1.3"/>
+            <circle cx="${x0 + 8}" cy="${cy}" r="2.8" fill="${pal.accent}"/>`
+        },
+        {
+          label: '流转',
+          iconW: 24,
+          draw: (x0) => `
+            <line x1="${x0 + 1}" y1="${cy}" x2="${x0 + 18}" y2="${cy}" stroke="${pal.edgeStroke}" stroke-width="1.5" stroke-linecap="round"/>
+            <path d="M ${x0 + 23} ${cy} L ${x0 + 16} ${cy - 3.6} L ${x0 + 17.5} ${cy} L ${x0 + 16} ${cy + 3.6} Z" fill="${pal.edgeStroke}"/>`
+        }
+      ];
+      const itemGap = 14;
+      const itemWidths = items.map(it => it.iconW + 5 + Math.ceil(measureText(it.label, `400 11px ${FONT_SANS}`)));
+      const legendTotalW = itemWidths.reduce((a, b) => a + b, 0) + itemGap * (items.length - 1);
+      const showVisualLegend = (vbW - pad * 2) > (titleW + statsW + legendTotalW + 56);
+      if (!showVisualLegend) {
+        return `<text x="${rightEdge}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>`;
+      }
+      const legendStartX = rightEdge - legendTotalW;
+      const statsX = legendStartX - 20;
+      let cursorX = legendStartX;
+      const parts = items.map((it, idx) => {
+        const x0 = cursorX;
+        const markup = `<g>${it.draw(x0)}<text x="${x0 + it.iconW + 5}" y="${hy}" font-family='${FONT_SANS}' font-size="11" fill="${pal.inkMuted}">${it.label}</text></g>`;
+        cursorX += itemWidths[idx] + itemGap;
+        return markup;
+      }).join('');
+      return `
+        <text x="${statsX}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>
+        <line x1="${legendStartX - 10}" y1="${cy - 6}" x2="${legendStartX - 10}" y2="${cy + 6}" stroke="${pal.cardBorder}" stroke-width="1"/>
+        ${parts}`;
+    }
+  });
+
+  /* --- core/export.js --- */
+  /**
+   * Creates the full-canvas export controller (SVG / PNG 2x / PNG 3x / Transparent / Clipboard / Print).
+   */
+  function createExportController({
+    state,
+    getThemePalette,
+    computeContentBounds,
+    buildDiagramSvgContent,
+    fitToScreen,
+    showToast
+  }) {
+    function buildStandaloneExportSvg({ transparent = false } = {}) {
+      const pal = getThemePalette();
+      const bounds = computeContentBounds();
+      const pad = 48;
+      const headerBarH = state.opts.exportHeader ? 54 : 0;
+
+      const vbX = Math.floor(bounds.minX - pad);
+      const vbY = Math.floor(bounds.minY - pad - headerBarH);
+      const vbW = Math.ceil(bounds.width + pad * 2);
+      const vbH = Math.ceil(bounds.height + pad * 2 + headerBarH);
+
+      const bgRect = transparent
+        ? ''
+        : `<rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="${pal.bgCanvas}"/>`;
+
+      let headerMarkup = '';
+      if (state.opts.exportHeader) {
+        const hx = vbX + pad;
+        const hy = vbY + 34;
+        const rightEdge = vbX + vbW - pad;
+        const statsLabel = state.engine.getStatsText(state.model);
+        const titleW = measureText(state.title, `700 18px ${FONT_SANS}`);
+        const statsW = Math.ceil(measureText(statsLabel, `400 11px ${FONT_MONO}`));
+
+        const rightMarkup = state.engine.renderExportHeaderRight
+          ? state.engine.renderExportHeaderRight({
+              palette: pal, rightEdge, hy, titleW, statsLabel, statsW, vbW, pad
+            })
+          : `<text x="${rightEdge}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>`;
+
+        headerMarkup = `
+          <g class="export-header">
+            <text x="${hx}" y="${hy}" font-family='${FONT_SANS}' font-size="18" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(state.title)}</text>
+            ${rightMarkup}
+            <line x1="${hx}" y1="${hy + 14}" x2="${rightEdge}" y2="${hy + 14}" stroke="${pal.cardBorder}" stroke-width="1"/>
+          </g>`;
+      }
+
+      const inner = buildDiagramSvgContent({ forExport: true });
+
+      const svgStr = `<?xml version="1.0" encoding="UTF-8"?>
+  <svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}">
+    ${bgRect}
+    ${headerMarkup}
+    ${inner}
+  </svg>`;
+
+      return { svgStr, width: vbW, height: vbH };
+    }
+
+    function safeFilename(ext) {
+      const fallback = state.engine ? `${state.engine.type}-diagram` : 'mermaid-diagram';
+      const base = (state.title || fallback)
+        .replace(/[\\/:*?"<>|]/g, '_')
+        .replace(/\s+/g, '_')
+        .slice(0, 60);
+      return `${base}.${ext}`;
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function renderSvgToPngBlob(svgStr, width, height, scale) {
+      return new Promise((resolve, reject) => {
+        const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+          try {
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(width * scale);
+            canvas.height = Math.round(height * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 0, 0, width, height);
+            URL.revokeObjectURL(url);
+            canvas.toBlob(blob => {
+              if (blob) resolve(blob);
+              else reject(new Error('生成 PNG 失败'));
+            }, 'image/png');
+          } catch (err) {
+            URL.revokeObjectURL(url);
+            reject(err);
+          }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          reject(new Error('SVG 渲染为图片失败'));
+        };
+        img.src = url;
+      });
+    }
+
+    async function handleExport(mode) {
+      if (!state.model || !state.engine) {
+        showToast('请先载入 Mermaid 图表');
+        return;
+      }
+      try {
+        if (mode === 'svg') {
+          const { svgStr } = buildStandaloneExportSvg({ transparent: false });
+          const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+          triggerDownload(blob, safeFilename('svg'));
+          showToast('已导出 SVG 矢量图');
+          return;
+        }
+
+        if (mode === 'print') {
+          fitToScreen();
+          setTimeout(() => window.print(), 60);
+          return;
+        }
+
+        const transparent = mode === 'png-transparent';
+        const scale = mode === 'png-3x' ? 3 : 2;
+        const { svgStr, width, height } = buildStandaloneExportSvg({ transparent });
+        const pngBlob = await renderSvgToPngBlob(svgStr, width, height, scale);
+
+        if (mode === 'copy-png') {
+          if (navigator.clipboard && window.ClipboardItem) {
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
+            showToast(`高清${state.engine.label}已复制到剪贴板，可直接 Ctrl+V 粘贴`);
+          } else {
+            triggerDownload(pngBlob, safeFilename('png'));
+            showToast('当前环境不支持剪贴板写入，已改为下载 PNG');
+          }
+          return;
+        }
+
+        const suffix = transparent ? '-transparent' : (scale === 3 ? '@3x' : '@2x');
+        triggerDownload(pngBlob, safeFilename('png').replace(/\.png$/, `${suffix}.png`));
+        showToast(`已导出 ${scale}× ${transparent ? '透明底 ' : ''}PNG 图片`);
+      } catch (err) {
+        console.error(err);
+        showToast('导出失败：' + (err.message || err));
+      }
+    }
+
+    return { buildStandaloneExportSvg, renderSvgToPngBlob, handleExport };
+  }
+
+  /* --- core/app.js --- */
+  /* ============================================================================
+   * APPLICATION STATE, ENGINE-AGNOSTIC SHELL & RENDERER
    * ========================================================================== */
   const state = {
     diagrams: [],
     currentDiagramIdx: 0,
+    engine: null,
     title: 'ER Atlas',
     source: '',
     model: null,
@@ -2073,13 +3893,15 @@
     opts: {
       showComments: true,
       showTypes: true,
+      showStateDescriptions: true,
+      showNotes: true,
       showEdgeLabels: true,
       showGrid: true,
       exportHeader: true
     },
     view: { x: 0, y: 0, scale: 1 },
     userMovedViewport: false,
-    selectedEntity: null,
+    selectedNode: null,
     hoveredEdge: null
   };
 
@@ -2111,231 +3933,38 @@
       edgeHighlight: v('--edge-highlight'),
       edgeLabelBg: v('--edge-label-bg'),
       edgeLabelBd: v('--edge-label-bd'),
-      edgeLabelFg: v('--edge-label-fg')
+      edgeLabelFg: v('--edge-label-fg'),
+      compositeBg: v('--composite-bg'),
+      noteBg: v('--note-bg'),
+      noteBd: v('--note-bd'),
+      noteFg: v('--note-fg')
     };
-  }
-
-  function escapeXml(str) {
-    return String(str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&apos;');
   }
 
   function computeContentBounds() {
-    if (!state.model || !state.model.entities.length) {
+    if (!state.model || !state.engine) {
       return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
     }
-    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-    for (const ent of state.model.entities) {
-      const p = state.positions.get(ent.id);
-      const m = state.metrics.get(ent.id);
-      if (!p || !m) continue;
-      minX = Math.min(minX, p.x);
-      minY = Math.min(minY, p.y);
-      maxX = Math.max(maxX, p.x + m.width);
-      maxY = Math.max(maxY, p.y + m.height);
-    }
-    // Include edge curve extents & label pills
-    const routes = computeEdgeRoutes(state.model, state.positions, state.metrics, state.direction);
-    for (const r of routes) {
-      const pts = [r.p1, r.p2, r.s1, r.s2, r.c1, r.c2, r.labelPos];
-      for (const pt of pts) {
-        minX = Math.min(minX, pt.x - 60);
-        maxX = Math.max(maxX, pt.x + 60);
-        minY = Math.min(minY, pt.y - 24);
-        maxY = Math.max(maxY, pt.y + 24);
-      }
-    }
-    return {
-      minX,
-      minY,
-      maxX,
-      maxY,
-      width: Math.max(200, maxX - minX),
-      height: Math.max(200, maxY - minY)
-    };
+    return state.engine.computeBounds(state.model, state.positions, state.metrics, state.direction, state.opts);
   }
 
   function buildDiagramSvgContent({ forExport = false } = {}) {
-    const pal = getThemePalette();
-    const routes = computeEdgeRoutes(state.model, state.positions, state.metrics, state.direction);
-
-    // Determine focus set if interactive
-    const focusEntity = forExport ? null : state.selectedEntity;
-    const focusEdge = forExport ? null : state.hoveredEdge;
-    const relatedEntities = new Set();
-    const relatedEdges = new Set();
-
-    if (focusEntity) {
-      relatedEntities.add(focusEntity);
-      for (const r of state.model.relations) {
-        if (r.from === focusEntity || r.to === focusEntity) {
-          relatedEdges.add(r.id);
-          relatedEntities.add(r.from);
-          relatedEntities.add(r.to);
-        }
-      }
-    } else if (focusEdge) {
-      relatedEdges.add(focusEdge);
-      const rel = state.model.relations.find(r => r.id === focusEdge);
-      if (rel) {
-        relatedEntities.add(rel.from);
-        relatedEntities.add(rel.to);
-      }
-    }
-    const hasFocus = Boolean(focusEntity || focusEdge);
-
-    const defs = `
-      <defs>
-        <filter id="card-shadow" x="-8%" y="-8%" width="118%" height="122%">
-          <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="${pal.cardShadow}" flood-opacity="1"/>
-        </filter>
-      </defs>`;
-
-    // 1. Render Edges (paths + Crow's Foot markers) and collect labels for top layer
-    const labelsMarkupList = [];
-    const edgesMarkup = routes.map(route => {
-      const rel = route.rel;
-      const isActive = relatedEdges.has(rel.id);
-      const isDimmed = hasFocus && !isActive;
-      const stroke = isActive ? pal.edgeHighlight : pal.edgeStroke;
-      const strokeWidth = isActive ? 2.1 : 1.5;
-      const dash = rel.lineStyle === 'dashed' ? 'stroke-dasharray="5.5 4.5"' : '';
-      const labelBg = isActive ? pal.accent : pal.edgeLabelBg;
-      const labelBd = isActive ? pal.accent : pal.edgeLabelBd;
-      const labelFg = isActive ? '#FFFFFF' : pal.edgeLabelFg;
-
-      const leftFoot = buildCrowsFootMarkup(route.p1, route.n1, rel.leftCard, stroke, pal.bgCanvas);
-      const rightFoot = buildCrowsFootMarkup(route.p2, route.n2, rel.rightCard, stroke, pal.bgCanvas);
-
-      if (state.opts.showEdgeLabels && rel.label) {
-        const tw = measureText(rel.label, `500 11.5px ${FONT_SANS}`);
-        const bw = Math.ceil(tw + 18);
-        const bh = 22;
-        const lx = route.labelPos.x - bw / 2;
-        const ly = route.labelPos.y - bh / 2;
-        labelsMarkupList.push(`
-          <g class="er-edge er-edge-label ${isDimmed ? 'er-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
-            <rect x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" width="${bw}" height="${bh}" rx="11"
-                  fill="${labelBg}" stroke="${labelBd}" stroke-width="1"/>
-            <text x="${route.labelPos.x.toFixed(1)}" y="${(route.labelPos.y + 4).toFixed(1)}"
-                  text-anchor="middle" font-family='${FONT_SANS}' font-size="11.5" font-weight="500"
-                  fill="${labelFg}">${escapeXml(rel.label)}</text>
-          </g>`);
-      }
-
-      return `
-        <g class="er-edge ${isDimmed ? 'er-dimmed' : ''}" data-edge-id="${escapeXml(rel.id)}">
-          ${forExport ? '' : `<path class="er-edge-hit" d="${route.d}" fill="none" stroke="transparent" stroke-width="14"/>`}
-          <line x1="${route.p1.x.toFixed(1)}" y1="${route.p1.y.toFixed(1)}" x2="${route.s1.x.toFixed(1)}" y2="${route.s1.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
-          <line x1="${route.p2.x.toFixed(1)}" y1="${route.p2.y.toFixed(1)}" x2="${route.s2.x.toFixed(1)}" y2="${route.s2.y.toFixed(1)}" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round"/>
-          <path d="${route.curveD}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" ${dash} stroke-linecap="round"/>
-          ${leftFoot}
-          ${rightFoot}
-        </g>`;
-    }).join('');
-
-    // 2. Render Entity Cards
-    const nodesMarkup = state.model.entities.map(ent => {
-      const pos = state.positions.get(ent.id);
-      const m = state.metrics.get(ent.id);
-      const isSelected = !forExport && state.selectedEntity === ent.id;
-      const isDimmed = hasFocus && !relatedEntities.has(ent.id);
-      const barColor = ACCENT_PALETTE[ent.index % ACCENT_PALETTE.length];
-      const borderCol = isSelected ? pal.cardSelected : pal.cardBorder;
-      const borderW = isSelected ? 2 : 1.1;
-
-      const clipId = `clip-${ent.index}`;
-
-      // Header text
-      let headerText = '';
-      if (ent.displaySub) {
-        headerText = `
-          <text x="${m.padX}" y="22" font-family='${FONT_SANS}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>
-          <text x="${m.padX}" y="37" font-family='${FONT_MONO}' font-size="10.8" font-weight="500" fill="${pal.inkMuted}">${escapeXml(ent.displaySub)}</text>`;
-      } else {
-        headerText = `
-          <text x="${m.padX}" y="24.5" font-family='${FONT_MONO}' font-size="13.5" font-weight="600" fill="${pal.inkPrimary}">${escapeXml(ent.displayTitle)}</text>`;
-      }
-
-      // Field rows
-      const rowsMarkup = ent.fields.map((f, fIdx) => {
-        const yTop = m.headerH + fIdx * m.rowH;
-        const yMid = yTop + m.rowH / 2;
-        const yText = yMid + 4;
-        const divider = fIdx > 0
-          ? `<line x1="12" y1="${yTop}" x2="${m.width - 12}" y2="${yTop}" stroke="${pal.cardDivider}" stroke-width="0.9"/>`
-          : '';
-
-        let curX = m.padX;
-        let rowContent = '';
-
-        // Column 1: Field Name
-        const isPk = f.keys.includes('PK');
-        rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="12.2" font-weight="${isPk ? '600' : '500'}" fill="${pal.inkPrimary}">${escapeXml(f.name)}</text>`;
-        curX += m.maxNameW + 10;
-
-        // Column 2: Key Badges (PK / UK / FK)
-        if (m.maxBadgeW > 0) {
-          let bx = curX;
-          for (const k of f.keys) {
-            let bBg = pal.badgeFkBg, bFg = pal.badgeFkFg, bBd = pal.badgeFkBd;
-            if (k === 'PK') { bBg = pal.badgePkBg; bFg = pal.badgePkFg; bBd = pal.badgePkBd; }
-            else if (k === 'UK') { bBg = pal.badgeUkBg; bFg = pal.badgeUkFg; bBd = pal.badgeUkBd; }
-            rowContent += `
-              <rect x="${bx}" y="${(yMid - 8.5).toFixed(1)}" width="26" height="17" rx="4" fill="${bBg}" stroke="${bBd}" stroke-width="0.8"/>
-              <text x="${bx + 13}" y="${(yMid + 3.5).toFixed(1)}" text-anchor="middle" font-family='${FONT_MONO}' font-size="9.5" font-weight="700" fill="${bFg}">${k}</text>`;
-            bx += 30;
-          }
-          curX += m.maxBadgeW + 10;
-        }
-
-        // Column 3: Field Type
-        if (state.opts.showTypes && m.maxTypeW > 0) {
-          rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_MONO}' font-size="11.2" font-weight="400" fill="${pal.inkMuted}">${escapeXml(f.type)}</text>`;
-          curX += m.maxTypeW + 12;
-        }
-
-        // Column 4: Comment (right-aligned or flowing cleanly)
-        if (state.opts.showComments && f.comment) {
-          rowContent += `<text x="${curX}" y="${yText}" font-family='${FONT_SANS}' font-size="11.2" fill="${pal.inkSecondary}">${escapeXml(f.comment)}</text>`;
-        }
-
-        return divider + rowContent;
-      }).join('');
-
-      const emptyNote = ent.fields.length === 0
-        ? `<text x="${m.padX}" y="${m.headerH + 20}" font-family='${FONT_SANS}' font-size="11.5" fill="${pal.inkMuted}">（未定义字段）</text>`
-        : '';
-
-      return `
-        <g class="er-node ${isDimmed ? 'er-dimmed' : ''}" data-entity-id="${escapeXml(ent.id)}" transform="translate(${pos.x}, ${pos.y})">
-          <clipPath id="${clipId}">
-            <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"/>
-          </clipPath>
-          <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
-                fill="${pal.cardBg}" filter="url(#card-shadow)"/>
-          <g clip-path="url(#${clipId})">
-            <rect x="0" y="0" width="${m.width}" height="${m.headerH}" fill="${pal.cardHeaderBg}"/>
-            <rect x="0" y="0" width="${m.width}" height="3.5" fill="${barColor}"/>
-            <line x1="0" y1="${m.headerH}" x2="${m.width}" y2="${m.headerH}" stroke="${pal.cardDivider}" stroke-width="1"/>
-          </g>
-          ${headerText}
-          ${rowsMarkup}
-          ${emptyNote}
-          <rect x="0" y="0" width="${m.width}" height="${m.height}" rx="10"
-                fill="none" stroke="${borderCol}" stroke-width="${borderW}"/>
-        </g>`;
-    }).join('');
-
-    return defs + `<g class="er-edges-layer">${edgesMarkup}</g><g class="er-nodes-layer">${nodesMarkup}</g><g class="er-labels-layer">${labelsMarkupList.join('')}</g>`;
+    if (!state.model || !state.engine) return '';
+    return state.engine.renderSvg({
+      model: state.model,
+      positions: state.positions,
+      metrics: state.metrics,
+      direction: state.direction,
+      opts: state.opts,
+      palette: getThemePalette(),
+      focusNode: forExport ? null : state.selectedNode,
+      focusEdge: forExport ? null : state.hoveredEdge,
+      forExport
+    });
   }
 
   function render() {
-    if (!state.model) return;
+    if (!state.model || !state.engine) return;
     const root = document.getElementById('viewport-root');
     root.innerHTML = buildDiagramSvgContent({ forExport: false });
     applyTransform();
@@ -2355,16 +3984,14 @@
   }
 
   function recomputeMetricsAndLayout(keepPositions = false) {
-    state.metrics.clear();
-    for (const ent of state.model.entities) {
-      state.metrics.set(ent.id, computeCardMetrics(ent, state.opts));
-    }
-    if (!keepPositions || state.positions.size !== state.model.entities.length) {
-      state.positions = computeAutoLayout(state.model, state.metrics, state.direction);
+    if (!state.model || !state.engine) return;
+    state.metrics = state.engine.computeMetrics(state.model, state.opts, state.direction);
+    if (!keepPositions || state.positions.size !== state.metrics.size) {
+      state.positions = state.engine.computeLayout(state.model, state.metrics, state.direction, state.opts);
     }
   }
 
-  function fitToScreen(animate = false) {
+  function fitToScreen() {
     const stage = document.getElementById('stage');
     const rect = stage.getBoundingClientRect();
     const bounds = computeContentBounds();
@@ -2382,6 +4009,26 @@
     applyTransform();
   }
 
+  function syncEngineUi() {
+    const activeEngine = state.engine || DIAGRAM_ENGINES[0];
+    if (!activeEngine) return;
+
+    document.getElementById('brand-mark').textContent = state.engine ? activeEngine.badge : 'ER';
+    document.getElementById('legend-panel').innerHTML = activeEngine.renderLegendHtml();
+    document.getElementById('search-input').placeholder = activeEngine.searchPlaceholder || '输入名称快速定位...';
+    document.getElementById('opt-edge-labels-text').textContent = activeEngine.edgeLabelOptionText || '连线说明标签';
+
+    const dirBtn = document.getElementById('btn-direction');
+    dirBtn.style.display = activeEngine.supportsDirection === false ? 'none' : '';
+    document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+
+    // Show only toggles applicable to the current diagram engine
+    document.querySelectorAll('[data-opt][data-engines]').forEach(btn => {
+      const allowed = btn.getAttribute('data-engines').split(',').map(s => s.trim());
+      btn.hidden = !allowed.includes(activeEngine.type);
+    });
+  }
+
   function syncEmptyState() {
     const hasModel = Boolean(state.model);
     document.getElementById('empty-state').classList.toggle('hidden', hasModel);
@@ -2389,18 +4036,25 @@
     ['btn-search', 'btn-direction', 'btn-reset-layout', 'btn-export'].forEach(id => {
       document.getElementById(id).disabled = !hasModel;
     });
+    syncEngineUi();
   }
 
   function loadDiagramObject(diagram) {
-    const model = parseMermaidER(diagram.code);
-    state.title = diagram.title || '未命名 ER 图';
+    const engine = diagram.engine || findEngineForCode(diagram.code);
+    if (!engine) {
+      throw new Error(`未找到匹配的图表引擎，当前支持：${getSupportedTypesSummary()}`);
+    }
+    const model = engine.parse(diagram.code);
+    state.engine = engine;
+    state.title = diagram.title || `未命名${engine.label}`;
     state.source = diagram.code;
     state.model = model;
-    state.selectedEntity = null;
+    state.selectedNode = null;
     state.hoveredEdge = null;
+    state.direction = engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
 
     document.getElementById('doc-title').textContent = state.title;
-    document.getElementById('doc-stats').textContent = `${model.entities.length} 张表 · ${model.relations.length} 条关系`;
+    document.getElementById('doc-stats').textContent = `${engine.label} · ${engine.getStatsText(model)}`;
 
     syncEmptyState();
     recomputeMetricsAndLayout(false);
@@ -2409,13 +4063,17 @@
   }
 
   function loadRawText(rawText, fallbackTitle) {
-    const diagrams = extractErDiagramsFromText(rawText, fallbackTitle);
+    const diagrams = extractDiagramsFromText(rawText, fallbackTitle);
     state.diagrams = diagrams;
     state.currentDiagramIdx = 0;
 
     const sel = document.getElementById('diagram-select');
     if (diagrams.length > 1) {
-      sel.innerHTML = diagrams.map((d, i) => `<option value="${i}">${escapeXml(d.title)}</option>`).join('');
+      const multiTypes = new Set(diagrams.map(d => d.type)).size > 1;
+      sel.innerHTML = diagrams.map((d, i) => {
+        const prefix = multiTypes ? `[${d.engine.label}] ` : '';
+        return `<option value="${i}">${escapeXml(prefix + d.title)}</option>`;
+      }).join('');
       sel.classList.add('visible');
     } else {
       sel.classList.remove('visible');
@@ -2425,192 +4083,7 @@
   }
 
   /* ============================================================================
-   * 7. EXPORT ENGINE (SVG / PNG 2x / 3x / Transparent / Clipboard / Print)
-   * ========================================================================== */
-  function buildStandaloneExportSvg({ transparent = false } = {}) {
-    const pal = getThemePalette();
-    const bounds = computeContentBounds();
-    const pad = 48;
-    const headerBarH = state.opts.exportHeader ? 54 : 0;
-
-    const vbX = Math.floor(bounds.minX - pad);
-    const vbY = Math.floor(bounds.minY - pad - headerBarH);
-    const vbW = Math.ceil(bounds.width + pad * 2);
-    const vbH = Math.ceil(bounds.height + pad * 2 + headerBarH);
-
-    const bgRect = transparent
-      ? ''
-      : `<rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="${pal.bgCanvas}"/>`;
-
-    let headerMarkup = '';
-    if (state.opts.exportHeader) {
-      const hx = vbX + pad;
-      const hy = vbY + 34;
-      const rightEdge = vbX + vbW - pad;
-      const statsLabel = `${state.model.entities.length} 张表 · ${state.model.relations.length} 条关系`;
-
-      // Build inline SVG Crow's Foot mini-legend on the right when width allows
-      const titleW = measureText(state.title, `700 18px ${FONT_SANS}`);
-      const legendItems = [
-        { type: 'ONE', label: '恰好一个' },
-        { type: 'ZERO_OR_ONE', label: '零或一个' },
-        { type: 'ZERO_OR_MORE', label: '零或多个' },
-        { type: 'ONE_OR_MORE', label: '至少一个' }
-      ];
-      const iconW = 34;
-      const itemGap = 14;
-      const itemWidths = legendItems.map(it => iconW + 5 + Math.ceil(measureText(it.label, `400 11px ${FONT_SANS}`)));
-      const legendTotalW = itemWidths.reduce((a, b) => a + b, 0) + itemGap * (legendItems.length - 1);
-      const statsW = Math.ceil(measureText(statsLabel, `400 11px ${FONT_MONO}`));
-      const showVisualLegend = (vbW - pad * 2) > (titleW + statsW + legendTotalW + 56);
-
-      let rightMarkup = '';
-      if (showVisualLegend) {
-        const legendStartX = rightEdge - legendTotalW;
-        const statsX = legendStartX - 20;
-        const cy = hy - 4;
-        let cursorX = legendStartX;
-        const iconParts = legendItems.map((it, idx) => {
-          const x0 = cursorX;
-          const borderX = x0 + iconW - 4;
-          const p = { x: borderX, y: cy };
-          const n = { x: -1, y: 0 };
-          const foot = buildCrowsFootMarkup(p, n, it.type, pal.edgeStroke, pal.bgCanvas);
-          const markup = `
-            <g>
-              <rect x="${borderX}" y="${cy - 6}" width="4" height="12" rx="1" fill="${pal.inkMuted}" fill-opacity="0.28"/>
-              <line x1="${x0 + 2}" y1="${cy}" x2="${borderX}" y2="${cy}" stroke="${pal.edgeStroke}" stroke-width="1.4" stroke-linecap="round"/>
-              ${foot}
-              <text x="${x0 + iconW + 5}" y="${hy}" font-family='${FONT_SANS}' font-size="11" fill="${pal.inkMuted}">${it.label}</text>
-            </g>`;
-          cursorX += itemWidths[idx] + itemGap;
-          return markup;
-        }).join('');
-        rightMarkup = `
-          <text x="${statsX}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>
-          <line x1="${legendStartX - 10}" y1="${cy - 6}" x2="${legendStartX - 10}" y2="${cy + 6}" stroke="${pal.cardBorder}" stroke-width="1"/>
-          ${iconParts}`;
-      } else {
-        rightMarkup = `<text x="${rightEdge}" y="${hy}" text-anchor="end" font-family='${FONT_MONO}' font-size="11" fill="${pal.inkMuted}">${escapeXml(statsLabel)}</text>`;
-      }
-
-      headerMarkup = `
-        <g class="export-header">
-          <text x="${hx}" y="${hy}" font-family='${FONT_SANS}' font-size="18" font-weight="700" fill="${pal.inkPrimary}">${escapeXml(state.title)}</text>
-          ${rightMarkup}
-          <line x1="${hx}" y1="${hy + 14}" x2="${rightEdge}" y2="${hy + 14}" stroke="${pal.cardBorder}" stroke-width="1"/>
-        </g>`;
-    }
-
-    const inner = buildDiagramSvgContent({ forExport: true });
-
-    const svgStr = `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${vbW}" height="${vbH}" viewBox="${vbX} ${vbY} ${vbW} ${vbH}">
-  ${bgRect}
-  ${headerMarkup}
-  ${inner}
-</svg>`;
-
-    return { svgStr, width: vbW, height: vbH };
-  }
-
-  function safeFilename(ext) {
-    const base = (state.title || 'er-diagram')
-      .replace(/[\\/:*?"<>|]/g, '_')
-      .replace(/\s+/g, '_')
-      .slice(0, 60);
-    return `${base}.${ext}`;
-  }
-
-  function triggerDownload(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-  }
-
-  function renderSvgToPngBlob(svgStr, width, height, scale) {
-    return new Promise((resolve, reject) => {
-      const svgBlob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-      const img = new Image();
-      img.onload = () => {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = Math.round(width * scale);
-          canvas.height = Math.round(height * scale);
-          const ctx = canvas.getContext('2d');
-          ctx.scale(scale, scale);
-          ctx.drawImage(img, 0, 0, width, height);
-          URL.revokeObjectURL(url);
-          canvas.toBlob(blob => {
-            if (blob) resolve(blob);
-            else reject(new Error('生成 PNG 失败'));
-          }, 'image/png');
-        } catch (err) {
-          URL.revokeObjectURL(url);
-          reject(err);
-        }
-      };
-      img.onerror = () => {
-        URL.revokeObjectURL(url);
-        reject(new Error('SVG 渲染为图片失败'));
-      };
-      img.src = url;
-    });
-  }
-
-  async function handleExport(mode) {
-    if (!state.model) {
-      showToast('请先载入 ER 图');
-      return;
-    }
-    try {
-      if (mode === 'svg') {
-        const { svgStr } = buildStandaloneExportSvg({ transparent: false });
-        const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
-        triggerDownload(blob, safeFilename('svg'));
-        showToast('已导出 SVG 矢量图');
-        return;
-      }
-
-      if (mode === 'print') {
-        fitToScreen();
-        setTimeout(() => window.print(), 60);
-        return;
-      }
-
-      const transparent = mode === 'png-transparent';
-      const scale = mode === 'png-3x' ? 3 : 2;
-      const { svgStr, width, height } = buildStandaloneExportSvg({ transparent });
-      const pngBlob = await renderSvgToPngBlob(svgStr, width, height, scale);
-
-      if (mode === 'copy-png') {
-        if (navigator.clipboard && window.ClipboardItem) {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': pngBlob })]);
-          showToast('高清 ER 图已复制到剪贴板，可直接 Ctrl+V 粘贴');
-        } else {
-          triggerDownload(pngBlob, safeFilename('png'));
-          showToast('当前环境不支持剪贴板写入，已改为下载 PNG');
-        }
-        return;
-      }
-
-      const suffix = transparent ? '-transparent' : (scale === 3 ? '@3x' : '@2x');
-      triggerDownload(pngBlob, safeFilename('png').replace(/\.png$/, `${suffix}.png`));
-      showToast(`已导出 ${scale}× ${transparent ? '透明底 ' : ''}PNG 图片`);
-    } catch (err) {
-      console.error(err);
-      showToast('导出失败：' + (err.message || err));
-    }
-  }
-
-  /* ============================================================================
-   * 8. INTERACTIONS (PAN, ZOOM, NODE DRAG, FOCUS, HOVER, SEARCH, DRAG-DROP)
+   * 7. INTERACTIONS (PAN, ZOOM, NODE DRAG, FOCUS, HOVER, SEARCH, DRAG-DROP)
    * ========================================================================== */
   const stage = document.getElementById('stage');
   const svgEl = document.getElementById('diagram-svg');
@@ -2626,13 +4099,13 @@
     if (e.button !== 0) return;
     closeAllPopovers();
 
-    const nodeG = e.target.closest('.er-node');
+    const nodeG = e.target.closest('.diagram-node');
     dragStartClient = { x: e.clientX, y: e.clientY };
     dragMoved = false;
 
     if (nodeG) {
       dragMode = 'node';
-      dragNodeId = nodeG.getAttribute('data-entity-id');
+      dragNodeId = nodeG.getAttribute('data-node-id');
       dragNodeOrigPos = { ...state.positions.get(dragNodeId) };
       stage.classList.add('dragging-node');
     } else {
@@ -2655,10 +4128,15 @@
       state.userMovedViewport = true;
       applyTransform();
     } else if (dragMode === 'node' && dragNodeId) {
-      state.positions.set(dragNodeId, {
+      const prevPos = state.positions.get(dragNodeId) || dragNodeOrigPos;
+      const newPos = {
         x: Math.round(dragNodeOrigPos.x + dx / state.view.scale),
         y: Math.round(dragNodeOrigPos.y + dy / state.view.scale)
-      });
+      };
+      state.positions.set(dragNodeId, newPos);
+      if (state.engine && typeof state.engine.onNodeDrag === 'function') {
+        state.engine.onNodeDrag(state.model, dragNodeId, newPos, prevPos, state.positions);
+      }
       render();
     }
   });
@@ -2667,11 +4145,11 @@
     if (!dragMode) return;
     if (!dragMoved) {
       if (dragMode === 'node' && dragNodeId) {
-        state.selectedEntity = (state.selectedEntity === dragNodeId) ? null : dragNodeId;
+        state.selectedNode = (state.selectedNode === dragNodeId) ? null : dragNodeId;
         state.hoveredEdge = null;
         render();
-      } else if (dragMode === 'pan' && state.selectedEntity) {
-        state.selectedEntity = null;
+      } else if (dragMode === 'pan' && state.selectedNode) {
+        state.selectedNode = null;
         render();
       }
     }
@@ -2681,10 +4159,10 @@
     try { svgEl.releasePointerCapture(e.pointerId); } catch (_) {}
   });
 
-  // Edge hover highlight (only when not dragging and no locked entity)
+  // Edge hover highlight (only when not dragging and no locked node)
   svgEl.addEventListener('mouseover', (e) => {
-    if (dragMode || state.selectedEntity) return;
-    const edgeG = e.target.closest('.er-edge');
+    if (dragMode || state.selectedNode) return;
+    const edgeG = e.target.closest('.diagram-edge');
     const id = edgeG ? edgeG.getAttribute('data-edge-id') : null;
     if (id !== state.hoveredEdge) {
       state.hoveredEdge = id;
@@ -2707,7 +4185,7 @@
   }, { passive: false });
 
   stage.addEventListener('dblclick', (e) => {
-    if (!e.target.closest('.er-node')) {
+    if (!e.target.closest('.diagram-node')) {
       fitToScreen();
     }
   });
@@ -2722,55 +4200,40 @@
     applyTransform();
   }
 
-  function centerOnEntity(entityId) {
-    const pos = state.positions.get(entityId);
-    const m = state.metrics.get(entityId);
+  function centerOnNode(nodeId) {
+    const pos = state.positions.get(nodeId);
+    const m = state.metrics.get(nodeId);
     if (!pos || !m) return;
     const rect = stage.getBoundingClientRect();
     const scale = Math.max(0.95, Math.min(1.2, state.view.scale));
     state.view.scale = scale;
     state.view.x = rect.width / 2 - (pos.x + m.width / 2) * scale;
     state.view.y = rect.height / 2 - (pos.y + m.height / 2) * scale;
-    state.selectedEntity = entityId;
+    state.selectedNode = nodeId;
     render();
-  }
-
-  function formatCardZh(cardType) {
-    switch (cardType) {
-      case 'ONE': return '恰好 1 个';
-      case 'ZERO_OR_ONE': return '0 或 1 个';
-      case 'ZERO_OR_MORE': return '0 或多个';
-      case 'ONE_OR_MORE': return '至少 1 个';
-      default: return cardType || '';
-    }
   }
 
   function updateFocusPill() {
     const pill = document.getElementById('focus-pill');
     const txt = document.getElementById('focus-text');
     const clearBtn = document.getElementById('btn-clear-focus');
-    if (!state.model) {
+    if (!state.model || !state.engine) {
       pill.classList.remove('visible');
       return;
     }
-    if (state.selectedEntity) {
-      const ent = state.model.entities.find(e => e.id === state.selectedEntity);
-      const relCount = state.model.relations.filter(r => r.from === state.selectedEntity || r.to === state.selectedEntity).length;
-      txt.innerHTML = `已聚焦 <code>${escapeXml(ent ? ent.displayTitle : state.selectedEntity)}</code> · ${relCount} 条关联`;
-      clearBtn.style.display = '';
-      pill.classList.add('visible');
-      return;
+    if (state.selectedNode) {
+      const html = state.engine.getNodeFocusText(state.model, state.selectedNode);
+      if (html) {
+        txt.innerHTML = html;
+        clearBtn.style.display = '';
+        pill.classList.add('visible');
+        return;
+      }
     }
     if (state.hoveredEdge) {
-      const rel = state.model.relations.find(r => r.id === state.hoveredEdge);
-      if (rel) {
-        const fromEnt = state.model.entities.find(e => e.id === rel.from);
-        const toEnt = state.model.entities.find(e => e.id === rel.to);
-        const fromName = fromEnt ? fromEnt.displayTitle : rel.from;
-        const toName = toEnt ? toEnt.displayTitle : rel.to;
-        const lineSym = rel.lineStyle === 'dashed' ? '┄' : '──';
-        const midLabel = rel.label ? `${lineSym} ${escapeXml(rel.label)} ${lineSym}` : `${lineSym}${lineSym}`;
-        txt.innerHTML = `<code>${escapeXml(fromName)}</code>（${formatCardZh(rel.leftCard)}）${midLabel} <code>${escapeXml(toName)}</code>（${formatCardZh(rel.rightCard)}）`;
+      const html = state.engine.getEdgeHoverText(state.model, state.hoveredEdge);
+      if (html) {
+        txt.innerHTML = html;
         clearBtn.style.display = 'none';
         pill.classList.add('visible');
         return;
@@ -2780,7 +4243,7 @@
   }
 
   /* ============================================================================
-   * 9. UI CONTROLS, MODALS, SEARCH & FILE LOADING
+   * 8. UI CONTROLS, MODALS, SEARCH & FILE LOADING
    * ========================================================================== */
   let toastTimer = null;
   function showToast(msg) {
@@ -2828,13 +4291,13 @@
   });
 
   document.getElementById('btn-clear-focus').addEventListener('click', () => {
-    state.selectedEntity = null;
+    state.selectedNode = null;
     render();
   });
 
   // Layout direction toggle
   document.getElementById('btn-direction').addEventListener('click', () => {
-    if (!state.model) return;
+    if (!state.model || !state.engine) return;
     state.direction = state.direction === 'LR' ? 'TB' : 'LR';
     document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
     recomputeMetricsAndLayout(false);
@@ -2843,7 +4306,7 @@
   });
 
   document.getElementById('btn-reset-layout').addEventListener('click', () => {
-    if (!state.model) return;
+    if (!state.model || !state.engine) return;
     recomputeMetricsAndLayout(false);
     render();
     fitToScreen();
@@ -2876,7 +4339,7 @@
     });
   });
 
-  // View toggles
+  // View toggles (delegates relayout requirement to active engine)
   document.querySelectorAll('[data-opt]').forEach(btn => {
     btn.addEventListener('click', () => {
       const key = btn.getAttribute('data-opt');
@@ -2885,17 +4348,30 @@
 
       if (key === 'showGrid') {
         stage.classList.toggle('grid-on', state.opts.showGrid);
-      } else if (state.model && (key === 'showComments' || key === 'showTypes')) {
-        recomputeMetricsAndLayout(false);
-        render();
-        fitToScreen();
-      } else if (state.model && key === 'showEdgeLabels') {
-        render();
+      } else if (state.model && state.engine) {
+        const needsRelayout = (state.engine.relayoutOpts || []).includes(key)
+          || (key === 'showEdgeLabels' && state.engine.type === 'state');
+        if (needsRelayout) {
+          recomputeMetricsAndLayout(false);
+          render();
+          fitToScreen();
+        } else if (key === 'showEdgeLabels') {
+          render();
+        }
       }
     });
   });
 
   // Export menu items
+  const { handleExport } = createExportController({
+    state,
+    getThemePalette,
+    computeContentBounds,
+    buildDiagramSvgContent,
+    fitToScreen,
+    showToast
+  });
+
   document.querySelectorAll('[data-export]').forEach(btn => {
     btn.addEventListener('click', () => {
       const mode = btn.getAttribute('data-export');
@@ -2989,16 +4465,16 @@
     pasteArea.focus();
   });
 
-  // Global Ctrl+V paste anywhere on the page (when not inside input/textarea)
+  // Global Ctrl+V paste anywhere on the page (matches any registered diagram engine)
   window.addEventListener('paste', (e) => {
     const tag = document.activeElement && document.activeElement.tagName;
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;
     const text = e.clipboardData && e.clipboardData.getData('text');
-    if (!text || !/\berDiagram\b/.test(text)) return;
+    if (!canHandleClipboardText(text)) return;
     e.preventDefault();
     try {
-      loadRawText(text, '剪贴板 ER 图');
-      showToast('已从剪贴板载入 ER 图');
+      loadRawText(text, '剪贴板图表');
+      showToast(`已从剪贴板载入${state.engine ? state.engine.label : '图表'}`);
     } catch (err) {
       showToast('解析失败：' + err.message);
     }
@@ -3006,16 +4482,16 @@
 
   document.getElementById('btn-apply-paste').addEventListener('click', () => {
     try {
-      loadRawText(pasteArea.value, '自定义 ER 图');
+      loadRawText(pasteArea.value, '自定义图表');
       closePasteModal();
-      showToast('已更新 ER 图预览');
+      showToast(`已更新${state.engine ? state.engine.label : '图表'}预览`);
     } catch (err) {
-      pasteErr.textContent = err.message || '无法解析 Mermaid ER 图代码';
+      pasteErr.textContent = err.message || '无法解析 Mermaid 代码';
       pasteErr.classList.add('visible');
     }
   });
 
-  // Quick Table Search
+  // Quick Node Search (engine-agnostic)
   const searchBox = document.getElementById('search-box');
   const searchInput = document.getElementById('search-input');
   const searchResults = document.getElementById('search-results');
@@ -3029,27 +4505,30 @@
   }
 
   function renderSearchResults(q) {
-    if (!state.model) return;
+    if (!state.model || !state.engine) return;
     const needle = q.trim().toLowerCase();
-    const matches = state.model.entities.filter(e =>
+    const items = state.engine.getSearchItems(state.model);
+    const matches = items.filter(it =>
       !needle ||
-      e.id.toLowerCase().includes(needle) ||
-      e.displayTitle.toLowerCase().includes(needle)
+      it.id.toLowerCase().includes(needle) ||
+      it.title.toLowerCase().includes(needle) ||
+      (it.subtitle && it.subtitle.toLowerCase().includes(needle))
     );
     if (!matches.length) {
-      searchResults.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-muted)">没有匹配的表</div>`;
+      const emptyMsg = state.engine.emptySearchText || '没有匹配的节点';
+      searchResults.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-muted)">${escapeXml(emptyMsg)}</div>`;
       return;
     }
-    searchResults.innerHTML = matches.map((e, i) => `
-      <button class="search-row ${i === 0 ? 'active' : ''}" data-jump-id="${escapeXml(e.id)}">
-        <span>${escapeXml(e.displayTitle)}</span>
-        <code>${escapeXml(e.id)}</code>
+    searchResults.innerHTML = matches.map((it, i) => `
+      <button class="search-row ${i === 0 ? 'active' : ''}" data-jump-id="${escapeXml(it.id)}">
+        <span>${escapeXml(it.title)}</span>
+        <code>${escapeXml(it.subtitle || it.id)}</code>
       </button>
     `).join('');
 
     searchResults.querySelectorAll('[data-jump-id]').forEach(btn => {
       btn.addEventListener('click', () => {
-        centerOnEntity(btn.getAttribute('data-jump-id'));
+        centerOnNode(btn.getAttribute('data-jump-id'));
         searchBox.classList.remove('open');
       });
     });
@@ -3066,7 +4545,7 @@
     if (e.key === 'Enter') {
       const first = searchResults.querySelector('[data-jump-id]');
       if (first) {
-        centerOnEntity(first.getAttribute('data-jump-id'));
+        centerOnNode(first.getAttribute('data-jump-id'));
         searchBox.classList.remove('open');
       }
     } else if (e.key === 'Escape') {
@@ -3103,8 +4582,8 @@
       zoomAt(r.width / 2, r.height / 2, state.view.scale / 1.16);
     } else if (e.key === 'Escape') {
       closeAllPopovers();
-      if (state.selectedEntity) {
-        state.selectedEntity = null;
+      if (state.selectedNode) {
+        state.selectedNode = null;
         render();
       }
     }
@@ -3117,10 +4596,24 @@
   });
 
   /* ============================================================================
-   * 10. INITIALIZE
+   * 9. INITIALIZE
    * ========================================================================== */
+  function renderSupportedTypeChips() {
+    const container = document.getElementById('supported-type-chips');
+    if (!container) return;
+    container.innerHTML = DIAGRAM_ENGINES
+      .map(e => `<span class="type-chip">${escapeXml(e.syntaxHint || e.keywords[0])} · ${escapeXml(e.label)}</span>`)
+      .join('');
+    const dropDesc = document.getElementById('drop-overlay-desc');
+    if (dropDesc) {
+      dropDesc.innerHTML = `支持包含 ${DIAGRAM_ENGINES.map(e => `<code>${escapeXml(e.syntaxHint || e.keywords[0])}</code>`).join(' / ')} 的 .md / .mmd / .txt 文件`;
+    }
+  }
+
+  renderSupportedTypeChips();
   syncEmptyState();
 })();
 </script>
 </body>
 </html>
+
