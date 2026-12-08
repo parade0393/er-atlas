@@ -14,7 +14,7 @@ const state = {
   model: null,
   metrics: new Map(),
   positions: new Map(),
-  direction: 'LR', // 'LR' | 'TB'
+  direction: 'LR', // 'LR' | 'TB' | 'RL' | 'BT'
   theme: 'ivory',  // 'ivory' | 'paper' | 'blueprint'
   opts: {
     showComments: true,
@@ -135,6 +135,10 @@ function fitToScreen() {
   applyTransform();
 }
 
+function getDirectionLabel(direction) {
+  return { LR: '横向布局', TB: '纵向布局', RL: '从右到左', BT: '从下到上' }[direction] || '纵向布局';
+}
+
 function syncEngineUi() {
   const activeEngine = state.engine || DIAGRAM_ENGINES[0];
   if (!activeEngine) return;
@@ -146,7 +150,7 @@ function syncEngineUi() {
 
   const dirBtn = document.getElementById('btn-direction');
   dirBtn.style.display = activeEngine.supportsDirection === false ? 'none' : '';
-  document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+  document.getElementById('direction-label').textContent = getDirectionLabel(state.direction);
 
   // Show only toggles applicable to the current diagram engine
   document.querySelectorAll('[data-opt][data-engines]').forEach(btn => {
@@ -177,10 +181,20 @@ function loadDiagramObject(diagram) {
   state.model = model;
   state.selectedNode = null;
   state.hoveredEdge = null;
-  state.direction = engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
+  state.direction = model.direction || engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
 
   document.getElementById('doc-title').textContent = state.title;
   document.getElementById('doc-stats').textContent = `${engine.label} · ${engine.getStatsText(model)}`;
+  const notices = document.getElementById('diagram-notices');
+  const warnings = model.warnings || [];
+  notices.hidden = warnings.length === 0;
+  notices.open = false;
+  document.getElementById('diagram-notices-summary').textContent = `${warnings.length} 项兼容提示`;
+  document.getElementById('diagram-notices-list').replaceChildren(...warnings.map(warning => {
+    const item = document.createElement('li');
+    item.textContent = typeof warning === 'string' ? warning : warning.message;
+    return item;
+  }));
 
   syncEmptyState();
   recomputeMetricsAndLayout(false);
@@ -424,8 +438,9 @@ document.getElementById('btn-clear-focus').addEventListener('click', () => {
 // Layout direction toggle
 document.getElementById('btn-direction').addEventListener('click', () => {
   if (!state.model || !state.engine) return;
-  state.direction = state.direction === 'LR' ? 'TB' : 'LR';
-  document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+  const directions = state.engine.layoutDirections || ['LR', 'TB'];
+  state.direction = directions[(directions.indexOf(state.direction) + 1) % directions.length];
+  document.getElementById('direction-label').textContent = getDirectionLabel(state.direction);
   recomputeMetricsAndLayout(false);
   render();
   fitToScreen();

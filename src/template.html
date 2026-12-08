@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid 图表（ER 图 / 状态图等）查看与高清导出工具" />
+<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid 图表（ER 图 / 状态图 / 流程图）查看与高清导出工具" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2028'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='%23FCFAF6'%3EER%3C/text%3E%3C/svg%3E" />
 <title>ER Atlas — 本地 Mermaid 图表查看与高清导出</title>
 <style>
@@ -83,7 +83,7 @@
 
       <div class="sep"></div>
 
-      <button class="btn" id="btn-direction" title="切换横向 / 纵向自动布局">
+      <button class="btn" id="btn-direction" title="切换自动布局方向">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h4a2 2 0 0 1 2 2v5"/></svg>
         <span id="direction-label">横向布局</span>
       </button>
@@ -244,6 +244,11 @@
   </div>
 
   <!-- Quick Node Search -->
+  <details class="diagram-notices" id="diagram-notices" hidden>
+    <summary id="diagram-notices-summary"></summary>
+    <ul id="diagram-notices-list"></ul>
+  </details>
+
   <div class="search-box" id="search-box">
     <input class="search-input" id="search-input" type="text" placeholder="输入名称快速定位..." autocomplete="off" />
     <div class="search-results" id="search-results"></div>
@@ -260,9 +265,9 @@
       </div>
       <div class="modal-body">
         <div class="modal-desc" id="paste-modal-desc">
-          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> 代码块），或直接粘贴 <code>erDiagram</code> / <code>stateDiagram-v2</code> 片段。纯本地解析，不上传任何数据。
+          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> 代码块），或直接粘贴 <code>erDiagram</code> / <code>stateDiagram-v2</code> / <code>flowchart</code> / <code>graph</code> 片段。纯本地解析，不上传任何数据。
         </div>
-        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="stateDiagram-v2&#10;    [*] --> CREATED: 下单，逐条扣减库存&#10;    CREATED --> COMPLETED: 完成，记录完成时间&#10;    CREATED --> CANCELLED: 取消，逐条等量回补&#10;&#10;或粘贴 erDiagram / 包含 mermaid 代码块的 Markdown 全文"></textarea>
+        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="flowchart TD&#10;    A[收到请求] --> B{校验通过？}&#10;    B -->|是| C[执行业务]&#10;    B -->|否| D[返回错误]&#10;&#10;或粘贴 ER 图 / 状态图 / 包含 mermaid 代码块的 Markdown 全文"></textarea>
         <div class="modal-error" id="paste-error"></div>
       </div>
       <div class="modal-footer">
@@ -279,7 +284,7 @@
   <div class="drop-overlay" id="drop-overlay">
     <div class="drop-card">
       <h3>松开鼠标以载入 Mermaid 图表</h3>
-      <p id="drop-overlay-desc">支持包含 <code>erDiagram</code> / <code>stateDiagram</code> 的 .md / .mmd / .txt 文件</p>
+      <p id="drop-overlay-desc">支持包含 <code>erDiagram</code> / <code>stateDiagram</code> / <code>flowchart</code> / <code>graph</code> 的 .md / .mmd / .txt 文件</p>
     </div>
   </div>
 

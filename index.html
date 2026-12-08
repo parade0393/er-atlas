@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid 图表（ER 图 / 状态图等）查看与高清导出工具" />
+<meta name="description" content="ER Atlas — 纯本地、零依赖、无广告、免登录的 Mermaid 图表（ER 图 / 状态图 / 流程图）查看与高清导出工具" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231B2028'/%3E%3Ctext x='16' y='21.5' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='%23FCFAF6'%3EER%3C/text%3E%3C/svg%3E" />
 <title>ER Atlas — 本地 Mermaid 图表查看与高清导出</title>
 <style>
@@ -1015,9 +1015,31 @@
     line-height: 1.6;
   }
 
+  .diagram-notices {
+    position: fixed;
+    top: 82px;
+    right: 24px;
+    z-index: 25;
+    max-width: min(440px, calc(100vw - 48px));
+    max-height: 40vh;
+    overflow: auto;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: var(--bg-ui);
+    box-shadow: var(--shadow-ui);
+    color: var(--ink-secondary);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .diagram-notices[hidden] { display: none; }
+  .diagram-notices summary { cursor: pointer; color: var(--ink-primary); }
+  .diagram-notices ul { margin: 8px 0 0; padding-left: 18px; }
+  .diagram-notices li + li { margin-top: 6px; }
+
   /* Print mode */
   @media print {
-    .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state {
+    .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state, .diagram-notices {
       display: none !important;
     }
     #stage {
@@ -1106,7 +1128,7 @@
 
       <div class="sep"></div>
 
-      <button class="btn" id="btn-direction" title="切换横向 / 纵向自动布局">
+      <button class="btn" id="btn-direction" title="切换自动布局方向">
         <svg viewBox="0 0 24 24"><rect x="3" y="4" width="6" height="6" rx="1.5"/><rect x="15" y="14" width="6" height="6" rx="1.5"/><path d="M9 7h4a2 2 0 0 1 2 2v5"/></svg>
         <span id="direction-label">横向布局</span>
       </button>
@@ -1267,6 +1289,11 @@
   </div>
 
   <!-- Quick Node Search -->
+  <details class="diagram-notices" id="diagram-notices" hidden>
+    <summary id="diagram-notices-summary"></summary>
+    <ul id="diagram-notices-list"></ul>
+  </details>
+
   <div class="search-box" id="search-box">
     <input class="search-input" id="search-input" type="text" placeholder="输入名称快速定位..." autocomplete="off" />
     <div class="search-results" id="search-results"></div>
@@ -1283,9 +1310,9 @@
       </div>
       <div class="modal-body">
         <div class="modal-desc" id="paste-modal-desc">
-          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> 代码块），或直接粘贴 <code>erDiagram</code> / <code>stateDiagram-v2</code> 片段。纯本地解析，不上传任何数据。
+          可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>```mermaid</code> 代码块），或直接粘贴 <code>erDiagram</code> / <code>stateDiagram-v2</code> / <code>flowchart</code> / <code>graph</code> 片段。纯本地解析，不上传任何数据。
         </div>
-        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="stateDiagram-v2&#10;    [*] --> CREATED: 下单，逐条扣减库存&#10;    CREATED --> COMPLETED: 完成，记录完成时间&#10;    CREATED --> CANCELLED: 取消，逐条等量回补&#10;&#10;或粘贴 erDiagram / 包含 mermaid 代码块的 Markdown 全文"></textarea>
+        <textarea class="code-input" id="paste-textarea" spellcheck="false" placeholder="flowchart TD&#10;    A[收到请求] --> B{校验通过？}&#10;    B -->|是| C[执行业务]&#10;    B -->|否| D[返回错误]&#10;&#10;或粘贴 ER 图 / 状态图 / 包含 mermaid 代码块的 Markdown 全文"></textarea>
         <div class="modal-error" id="paste-error"></div>
       </div>
       <div class="modal-footer">
@@ -1302,7 +1329,7 @@
   <div class="drop-overlay" id="drop-overlay">
     <div class="drop-card">
       <h3>松开鼠标以载入 Mermaid 图表</h3>
-      <p id="drop-overlay-desc">支持包含 <code>erDiagram</code> / <code>stateDiagram</code> 的 .md / .mmd / .txt 文件</p>
+      <p id="drop-overlay-desc">支持包含 <code>erDiagram</code> / <code>stateDiagram</code> / <code>flowchart</code> / <code>graph</code> 的 .md / .mmd / .txt 文件</p>
     </div>
   </div>
 
@@ -1950,6 +1977,530 @@
       throw new Error(`检测到暂未支持的 Mermaid 图表类型（${[...unsupportedHeaders].join('、')}），当前支持：${getSupportedTypesSummary()}。`);
     }
     throw new Error(`未检测到受支持的 Mermaid 图表定义，当前支持：${getSupportedTypesSummary()}。`);
+  }
+
+  /* --- core/flowchart-parser.js --- */
+  /* Local, dependency-free parser for Mermaid flowchart/graph syntax.
+   * Text is data: HTML, callbacks, remote assets and arbitrary CSS never execute.
+   */
+  const flowchartShapeAliases = new Map();
+  for (const [shape, aliases] of Object.entries({
+    rect: ['rect', 'rectangle', 'process', 'proc'],
+    rounded: ['rounded', 'round', 'event'],
+    stadium: ['stadium', 'pill', 'terminal'],
+    subroutine: ['subroutine', 'subproc', 'subprocess', 'fr-rect', 'framed-rectangle'],
+    cylinder: ['cylinder', 'cyl', 'database', 'db'],
+    circle: ['circle', 'circ'],
+    'double-circle': ['double-circle', 'dbl-circ', 'double-circ'],
+    diamond: ['diamond', 'diam', 'decision', 'question'],
+    hexagon: ['hexagon', 'hex', 'prepare', 'preparation'],
+    parallelogram: ['parallelogram', 'lean-r', 'lean-right', 'in-out'],
+    'parallelogram-alt': ['parallelogram-alt', 'lean-l', 'lean-left', 'out-in'],
+    trapezoid: ['trapezoid', 'trap-b', 'priority', 'trapezoid-bottom'],
+    'trapezoid-alt': ['trapezoid-alt', 'trap-t', 'manual', 'manual-operation', 'inv-trapezoid', 'trapezoid-top'],
+    asymmetric: ['asymmetric', 'odd'],
+    document: ['document', 'doc'],
+    documents: ['documents', 'docs', 'st-doc', 'stacked-document'],
+    delay: ['delay', 'half-rounded-rectangle'],
+    'stored-data': ['stored-data', 'bow-rect', 'bow-tie-rectangle'],
+    'manual-input': ['manual-input', 'sl-rect', 'sloped-rectangle', 'sloped-rect'],
+    display: ['display', 'curv-trap', 'curved-trapezoid'],
+    text: ['text'], cloud: ['cloud'], triangle: ['triangle', 'tri', 'extract'],
+    'internal-storage': ['internal-storage', 'win-pane', 'window-pane'],
+    'notched-rect': ['notched-rect', 'notch-rect', 'notched-rectangle', 'card'],
+    'lined-document': ['lined-document', 'lin-doc'],
+    'lined-cylinder': ['lined-cylinder', 'lin-cyl', 'disk'],
+    fork: ['fork', 'fork-join'], join: ['join'],
+    'framed-circle': ['framed-circle', 'fr-circ', 'stop'],
+    'crossed-circle': ['crossed-circle', 'cross-circ', 'summary'],
+    'small-circle': ['small-circle', 'sm-circ', 'start'],
+    'filled-circle': ['filled-circle', 'f-circ', 'junction'],
+    'notched-pentagon': ['notched-pentagon', 'notch-pent', 'loop-limit'],
+    hourglass: ['hourglass', 'collate'],
+    'divided-rect': ['divided-rect', 'div-rect', 'divided-rectangle', 'div-proc', 'divided-process'],
+    'tagged-rect': ['tagged-rect', 'tag-rect', 'tagged-rectangle', 'tag-proc', 'tagged-process'],
+    'tagged-document': ['tagged-document', 'tag-doc'],
+    flag: ['flag', 'paper-tape'],
+    'lined-rect': ['lined-rect', 'lin-rect', 'lined-rectangle', 'shaded-process', 'lin-proc', 'lined-process'],
+    'stacked-rect': ['stacked-rect', 'st-rect', 'stacked-rectangle', 'processes', 'procs'],
+    'horizontal-cylinder': ['horizontal-cylinder', 'h-cyl', 'das', 'direct-access-storage'],
+    'flipped-triangle': ['flipped-triangle', 'flip-tri', 'manual-file'],
+    bang: ['bang'], browser: ['browser'], bucket: ['bucket'],
+    bolt: ['bolt', 'com-link', 'lightning-bolt'],
+    brace: ['brace', 'brace-l', 'comment'], 'brace-r': ['brace-r'], braces: ['braces'],
+    console: ['console'], datastore: ['datastore', 'data-store'],
+    folder: ['folder', 'directory'], person: ['person'],
+  })) {
+    for (const alias of aliases) if (!flowchartShapeAliases.has(alias)) flowchartShapeAliases.set(alias, shape);
+  }
+
+  function parseMermaidFlowchart(source) {
+    const nodes = [], nodeMap = new Map(), edges = [], warnings = [];
+    const classDefs = new Map(), classAssignments = [], styleAssignments = [], edgeAnnotations = [];
+    const groupStack = [];
+    let direction = 'TB', headerSeen = false, autoGroup = 0, generatedEdge = 0;
+    const warn = (line, message) => {
+      const messageWithLine = `第 ${line} 行：${message}`;
+      if (!warnings.includes(messageWithLine)) warnings.push(messageWithLine);
+    };
+    const fail = (line, message) => { throw new Error(`流程图第 ${line} 行：${message}`); };
+    const normalizeDirection = value => value.toUpperCase() === 'TD' ? 'TB' : value.toUpperCase();
+    let input = String(source).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+    input = input.replace(/^(\s*---[^\n]*\n)[\s\S]*?^---\s*$/m, (block, opening, offset) => {
+      if (input.slice(0, offset).trim()) return block;
+      warn(1, 'YAML 配置未应用，使用本工具的主题和布局设置。');
+      return block.replace(/[^\n]/g, ' ');
+    });
+    function splitStatements(text) {
+      const output = [];
+      let buffer = '', line = 1, firstLine = 1, quote = null, depth = 0, pipe = false;
+      const push = () => {
+        if (buffer.trim()) output.push({ text: buffer.trim(), line: firstLine });
+        buffer = ''; firstLine = line;
+      };
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        if (!buffer.trim() && !/\s/.test(ch)) firstLine = line;
+        if (quote) {
+          buffer += ch;
+          if (ch === '\\' && text[i + 1] === quote) { buffer += text[++i]; continue; }
+          if (ch === quote) quote = null;
+        } else if (ch === '"' || ch === '`' || (ch === "'" && /[{:,[=]\s*$/.test(buffer))) {
+          quote = ch; buffer += ch;
+        } else if (!depth && !pipe && ch === '%' && text[i + 1] === '%') {
+          if (text[i + 2] === '{') {
+            const end = text.indexOf('}%%', i + 3);
+            if (end < 0) fail(line, '初始化指令 %%{ ... }%% 未闭合。');
+            warn(line, 'Mermaid 初始化配置未应用，使用本工具的主题和布局设置。');
+            line += (text.slice(i, end + 3).match(/\n/g) || []).length;
+            i = end + 2;
+            continue;
+          }
+          while (i < text.length && text[i] !== '\n') i++;
+          i--; // The newline still terminates the current statement.
+        } else if (!depth && ch === '|') {
+          pipe = !pipe; buffer += ch;
+        } else if ('[({'.includes(ch)) {
+          depth++; buffer += ch;
+        } else if ('])}'.includes(ch)) {
+          depth = Math.max(0, depth - 1); buffer += ch;
+        } else if (!depth && !pipe && (ch === ';' || ch === '\n') && text[i - 1] !== '\\') {
+          push();
+        } else buffer += ch;
+        if (ch === '\n') line++;
+      }
+      if (quote) fail(firstLine, '文本引号未闭合。');
+      if (depth) fail(firstLine, '节点形状或属性括号未闭合。');
+      if (pipe) fail(firstLine, '连线标签的 | 未闭合。');
+      push();
+      return output;
+    }
+
+    function splitList(text, delimiter = ',') {
+      const output = [];
+      let quote = null, depth = 0, start = 0;
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (c === '\\') { i++; continue; }
+        if (quote) { if (c === quote) quote = null; continue; }
+        if (c === '"' || c === "'" || c === '`') { quote = c; continue; }
+        if ('[({'.includes(c)) depth++;
+        if ('])}'.includes(c)) depth--;
+        if (!depth && c === delimiter) { output.push(text.slice(start, i)); start = i + 1; }
+      }
+      output.push(text.slice(start));
+      return output;
+    }
+
+    function unquote(value) {
+      const trimmed = value.trim();
+      if (trimmed.length >= 2 && ['"', "'", '`'].includes(trimmed[0]) && trimmed.at(-1) === trimmed[0]) {
+        return trimmed.slice(1, -1).replace(/\\(["'`])/g, '$1');
+      }
+      return trimmed;
+    }
+
+    function labelText(raw, line) {
+      let text = unquote(raw);
+      if (text.startsWith('`') && text.endsWith('`')) {
+        text = text.slice(1, -1);
+        if (/[*_]/.test(text)) warn(line, 'Markdown 标签保留文本及换行，粗体和斜体格式显示为普通文本。');
+        text = text.replace(/\*\*([^*]+)\*\*/g, '$1').replace(/__([^_]+)__/g, '$1').replace(/\*([^*\n]+)\*/g, '$1');
+      }
+      text = text.replace(/<br\s*\/?\s*>/gi, '\n').replace(/\\n/g, '\n');
+      // Decode Mermaid numeric/name entities and standard HTML character entities.
+      const entityNames = { quot: '"', apos: "'", amp: '&', lt: '<', gt: '>', nbsp: ' ', copy: '©', reg: '®', trade: '™', ndash: '–', mdash: '—' };
+      text = text.replace(/(?:&?#(x[\da-f]+|\d+)|[&#]([a-z]+));/gi, (match, numeric, name) => {
+        if (name) return entityNames[name.toLowerCase()] ?? match;
+        const code = /^x/i.test(numeric) ? parseInt(numeric.slice(1), 16) : Number(numeric);
+        return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : '�';
+      });
+      if (/<\/?[a-z][^>]*>/i.test(text)) warn(line, 'HTML 标签作为普通文本显示，仅 <br> 转换为换行。');
+      if (/\bfa[bsrldk]?:fa-[\w-]+/.test(text)) warn(line, 'Font Awesome 图标未载入，图标代码作为普通文本显示。');
+      return text;
+    }
+
+    function safeStyle(text, line) {
+      const result = {};
+      for (const part of splitList(text)) {
+        if (!part.trim()) continue;
+        const colon = part.indexOf(':');
+        if (colon < 0) { warn(line, `未应用样式“${part.trim()}”，应为 属性:值。`); continue; }
+        const key = part.slice(0, colon).trim().toLowerCase();
+        const value = part.slice(colon + 1).trim().replace(/\\,/g, ',');
+        let allowed = false;
+        if (['fill', 'stroke', 'color'].includes(key)) {
+          allowed = /^(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl)a?\([\d\s.,%+-]+\))$/i.test(value);
+        } else if (['stroke-width', 'font-size'].includes(key)) {
+          allowed = /^\d+(?:\.\d+)?(?:px|pt)?$/.test(value) && parseFloat(value) <= (key === 'font-size' ? 48 : 12);
+        } else if (['opacity', 'fill-opacity', 'stroke-opacity'].includes(key)) {
+          allowed = /^(?:0(?:\.\d+)?|1(?:\.0+)?)$/.test(value);
+        } else if (key === 'stroke-dasharray') allowed = /^(?:none|[\d.,\s]+)$/.test(value);
+        else if (key === 'font-weight') allowed = /^(?:normal|bold|[1-9]00)$/.test(value);
+        else if (key === 'font-style') allowed = /^(?:normal|italic|oblique)$/.test(value);
+        if (allowed) result[key] = /pt$/.test(value) ? String(Math.min(key === 'font-size' ? 48 : 12, parseFloat(value) * 4 / 3)) + 'px' : value;
+        else warn(line, `未应用样式 ${key}，该属性或值不在支持范围内。`);
+      }
+      return result;
+    }
+
+    function parseProperties(raw, line) {
+      const props = {};
+      for (const part of splitList(raw)) {
+        const colon = part.indexOf(':');
+        if (colon < 0) { if (part.trim()) fail(line, `属性“${part.trim()}”缺少冒号。`); continue; }
+        const key = unquote(part.slice(0, colon));
+        props[key] = unquote(part.slice(colon + 1));
+      }
+      return props;
+    }
+
+    function ensureNode(id, line, assignParent = true) {
+      if (!nodeMap.has(id)) {
+        const node = { id, label: id, shape: 'rect', parentId: null, children: [], isGroup: false, classes: [], style: {}, line };
+        nodeMap.set(id, node); nodes.push(node);
+      }
+      const node = nodeMap.get(id);
+      const parentId = groupStack.at(-1) || null;
+      if (assignParent && parentId && node.parentId === null && id !== parentId) {
+        let ancestor = parentId;
+        while (ancestor) {
+          if (ancestor === id) fail(line, '子图不能包含自身或祖先子图。');
+          ancestor = nodeMap.get(ancestor)?.parentId;
+        }
+        node.parentId = parentId;
+      }
+      return node;
+    }
+
+    const shapeDelimiters = [
+      ['(((', ')))', 'double-circle'], ['([', '])', 'stadium'], ['[[', ']]', 'subroutine'],
+      ['[(', ')]', 'cylinder'], ['((', '))', 'circle'], ['{{', '}}', 'hexagon'],
+      ['[/', '/]', 'parallelogram'], ['[\\', '\\]', 'parallelogram-alt'],
+      ['[/', '\\]', 'trapezoid'], ['[\\', '/]', 'trapezoid-alt'],
+      ['[', ']', 'rect'], ['(', ')', 'rounded'], ['{', '}', 'diamond'], ['>', ']', 'asymmetric']
+    ];
+
+    function consumeDelimited(text, start, opener, closer, line) {
+      let quote = null, nesting = 0;
+      for (let i = start + opener.length; i < text.length; i++) {
+        const ch = text[i];
+        if (quote) {
+          if (ch === '\\' && text[i + 1] === quote) { i++; continue; }
+          if (ch === quote) quote = null;
+          continue;
+        }
+        if (ch === '"' || ch === '`' || (ch === "'" && /[{:,[=]\s*$/.test(text.slice(start, i)))) { quote = ch; continue; }
+        if (!nesting && text.startsWith(closer, i)) return { raw: text.slice(start + opener.length, i), end: i + closer.length };
+        // Different legacy shapes share an opening token. Do not scan past a
+        // mismatching closing bracket into a later node on the same statement.
+        if (opener !== '@{' && closer.endsWith(']') && ch === ']') return null;
+        if (opener === '@{' && ch === '{') nesting++;
+        if (opener === '@{' && ch === '}') nesting--;
+      }
+      return null;
+    }
+
+    function readId(text, start, line) {
+      let end = start;
+      while (end < text.length) {
+        const ch = text[end];
+        if (/\s/.test(ch) || '[](){}<>|&@:;=,'.includes(ch)) break;
+        if (ch === '-' && /[-.]/.test(text[end + 1] || '')) break;
+        if (ch === '~') break;
+        end++;
+      }
+      if (end === start) fail(line, `此处需要节点 ID：“${text.slice(start, start + 28)}”。`);
+      return { id: text.slice(start, end), end };
+    }
+
+    function readNode(text, start, line) {
+      while (/\s/.test(text[start] || '') && start < text.length) start++;
+      const parsed = readId(text, start, line);
+      let index = parsed.end;
+      const node = ensureNode(parsed.id, line);
+      while (/\s/.test(text[index] || '') && index < text.length) index++;
+      if (text.startsWith('@{', index)) {
+        const block = consumeDelimited(text, index, '@{', '}', line);
+        if (!block) fail(line, '节点属性 @{ ... } 未闭合。');
+        const props = parseProperties(block.raw, line);
+        if (props.shape) {
+          const shape = flowchartShapeAliases.get(props.shape.toLowerCase());
+          if (!shape) fail(line, `暂不支持节点形状“${props.shape}”。`);
+          node.shape = shape;
+        }
+        if ('label' in props) node.label = labelText(props.label, line);
+        for (const key of Object.keys(props)) {
+          if (['shape', 'label'].includes(key)) continue;
+          warn(line, ['icon', 'img'].includes(key)
+            ? `节点属性 ${key} 未应用，不载入外部图标或图片。`
+            : `节点属性 ${key} 未应用，使用本工具的静态节点显示。`);
+        }
+        index = block.end;
+      } else {
+        let parsedShape = false;
+        for (const [opener, closer, shape] of shapeDelimiters) {
+          if (!text.startsWith(opener, index)) continue;
+          const block = consumeDelimited(text, index, opener, closer, line);
+          if (!block) continue;
+          node.shape = shape; node.label = labelText(block.raw, line); index = block.end;
+          parsedShape = true; break;
+        }
+        if (!parsedShape && '[({>'.includes(text[index] || '\0')) fail(line, '节点形状括号不匹配。');
+      }
+      while (/\s/.test(text[index] || '') && index < text.length) index++;
+      if (text.startsWith(':::', index)) {
+        const classes = text.slice(index + 3).match(/^[\p{L}\p{N}_-]+(?:,[\p{L}\p{N}_-]+)*/u);
+        if (!classes) fail(line, '::: 后缺少样式类名称。');
+        for (const name of classes[0].split(',')) if (!node.classes.includes(name)) node.classes.push(name);
+        index += 3 + classes[0].length;
+      }
+      return { node, end: index };
+    }
+
+    function readNodeList(text, start, line) {
+      const ids = [];
+      let index = start;
+      do {
+        const parsed = readNode(text, index, line);
+        ids.push(parsed.node.id); index = parsed.end;
+        while (/\s/.test(text[index] || '') && index < text.length) index++;
+        if (text[index] !== '&') break;
+        index++;
+      } while (index <= text.length);
+      return { ids, end: index };
+    }
+
+    function arrowKind(marker) { return marker === '<' || marker === '>' ? 'arrow' : marker === 'o' ? 'circle' : marker === 'x' ? 'cross' : 'none'; }
+    function decodeLink(token) {
+      const match = token.match(/^([<ox]?)([-=.~]+)([>ox]?)$/);
+      if (!match) return null;
+      const [, left, body, right] = match;
+      let lineStyle, minLength;
+      if (/^-{2,}$/.test(body) && (left || right || body.length >= 3)) {
+        lineStyle = 'solid'; minLength = body.length - ((left || right) ? 1 : 2);
+      } else if (/^={2,}$/.test(body) && (left || right || body.length >= 3)) {
+        lineStyle = 'thick'; minLength = body.length - ((left || right) ? 1 : 2);
+      } else if (/^-\.+-$/.test(body)) { lineStyle = 'dotted'; minLength = body.length - 2; }
+      else if (/^~{3,}$/.test(body) && !left && !right) { lineStyle = 'invisible'; minLength = body.length - 2; }
+      else return null;
+      return { lineStyle, minLength: Math.max(1, minLength), startArrow: arrowKind(left), endArrow: arrowKind(right) };
+    }
+
+    function readLink(text, start, line) {
+      let index = start;
+      while (/\s/.test(text[index] || '') && index < text.length) index++;
+      let explicitId = null;
+      const idMatch = text.slice(index).match(/^([^\s\[\](){}<>|&@:;=,]+)@(?=[<ox\-=~])/);
+      if (idMatch) { explicitId = idMatch[1]; index += idMatch[0].length; }
+      const tokenMatch = text.slice(index).match(/^[<ox]?[-=.~]+[>ox]?/);
+      let link = tokenMatch && decodeLink(tokenMatch[0]), label = '';
+      if (link) index += tokenMatch[0].length;
+      else {
+        const opening = text.slice(index).match(/^(--|==|-\.)\s*/);
+        if (!opening) fail(line, `无法识别连线或语句：“${text.slice(index, index + 40)}”。`);
+        const contentStart = index + opening[0].length;
+        let quote = null, found = false;
+        for (let end = contentStart; end < text.length; end++) {
+          const ch = text[end];
+          if (quote) { if (ch === '\\') end++; else if (ch === quote) quote = null; continue; }
+          if (ch === '"' || ch === '`') { quote = ch; continue; }
+          const tail = text.slice(end).match(opening[1] === '-.' ? /^\.+-[>ox]?/ : opening[1] === '==' ? /^={2,}[>ox]?/ : /^-{2,}[>ox]?/);
+          if (!tail) continue;
+          const combined = opening[1] === '-.' ? '-' + tail[0] : tail[0];
+          const decoded = decodeLink(combined);
+          if (!decoded) continue;
+          label = labelText(text.slice(contentStart, end), line);
+          link = decoded; index = end + tail[0].length; found = true; break;
+        }
+        if (!found) fail(line, '连线标签或箭头不完整。');
+      }
+      while (/\s/.test(text[index] || '') && index < text.length) index++;
+      if (text[index] === '|') {
+        let end = index + 1, quote = null;
+        for (; end < text.length; end++) {
+          const ch = text[end];
+          if (ch === '\\') { end++; continue; }
+          if (quote) { if (ch === quote) quote = null; continue; }
+          if (ch === '"' || ch === '`') { quote = ch; continue; }
+          if (ch === '|') break;
+        }
+        if (end >= text.length) fail(line, '连线标签 |...| 未闭合。');
+        label = labelText(text.slice(index + 1, end), line); index = end + 1;
+      }
+      return { ...link, label, explicitId, end: index };
+    }
+
+    function parseGraphStatement(text, line) {
+      let sourceList = readNodeList(text, 0, line);
+      let index = sourceList.end;
+      while (index < text.length) {
+        while (/\s/.test(text[index] || '') && index < text.length) index++;
+        if (index >= text.length) break;
+        const link = readLink(text, index, line);
+        const targetList = readNodeList(text, link.end, line);
+        const pairs = sourceList.ids.flatMap(from => targetList.ids.map(to => [from, to]));
+        if (link.explicitId && pairs.length > 1) fail(line, '一个连线 ID 只能指定一条连线，请拆开 & 多节点连线。');
+        for (const [from, to] of pairs) {
+          let id = link.explicitId;
+          if (id && edges.some(edge => edge.id === id)) fail(line, `连线 ID“${id}”重复。`);
+          if (!id) {
+            do { id = `flow-edge-${generatedEdge++}`; } while (edges.some(edge => edge.id === id));
+          }
+          edges.push({ id, from, to, label: link.label, lineStyle: link.lineStyle,
+            startArrow: link.startArrow, endArrow: link.endArrow, minLength: link.minLength,
+            classes: [], style: {}, line, explicitId: Boolean(link.explicitId) });
+        }
+        sourceList = targetList; index = targetList.end;
+      }
+    }
+
+    for (const statement of splitStatements(input)) {
+      let text = statement.text;
+      const line = statement.line;
+      if ((!headerSeen && /^(?:flowchart|graph)\b/i.test(text)) || /^(?:flowchart|graph)\s+(?:TD|TB|BT|LR|RL)(?=\s|$)/i.test(text)) {
+        if (headerSeen) fail(line, '一段代码只能包含一个流程图定义。');
+        const match = text.match(/^(?:flowchart|graph)(?:\s+(TD|TB|BT|LR|RL))?(?=\s|$)/i);
+        if (!match) fail(line, '流程图方向应为 TD、TB、BT、LR 或 RL。');
+        direction = normalizeDirection(match[1] || 'TB'); headerSeen = true;
+        text = text.slice(match[0].length).trim();
+        if (!text) continue;
+        if (!match[1] && /^[A-Z]{2}\b/.test(text)) fail(line, '流程图方向应为 TD、TB、BT、LR 或 RL。');
+      } else if (!headerSeen) fail(line, '请以 flowchart TD 或 graph LR 等流程图声明开头。');
+
+      // Directives share words with perfectly valid node IDs. Only consume real
+      // metadata syntax; a node called "title" must never swallow its outgoing
+      // edge. A complete accDescr {...} block is metadata, while the same shape
+      // followed by an arrow is a node declaration.
+      if (/^(?:accTitle|accDescr)\s*:(?!:)/i.test(text) || /^accDescr\s*\{[\s\S]*\}$/i.test(text)) {
+        warn(line, '无障碍元数据未应用；可使用 Markdown 标题设置图表名称。'); continue;
+      }
+      const keywordNode = text.match(/^(flowchart|graph|subgraph|direction|classDef|class|style|linkStyle|click|title|accTitle|accDescr|end)\b/i);
+      if (keywordNode) {
+        const remainder = text.slice(keywordNode[0].length).trimStart();
+        const isBareNode = !remainder && keywordNode[1].toLowerCase() !== 'end';
+        const isNodeSyntax = /^(?:[\[({>]|:::|@\{|&|[<ox]?[-=~]|[^\s@]+@[<ox]?[-=~])/.test(remainder);
+        if (isBareNode || isNodeSyntax) { parseGraphStatement(text, line); continue; }
+      }
+
+      if (/^subgraph(?:\s|$)/i.test(text)) {
+        let title = text.replace(/^subgraph\s*/i, '').trim();
+        if (!title) fail(line, 'subgraph 缺少名称。');
+        let id, label;
+        const explicit = title.match(/^([^\s\[\](){}<>|&@:;=,]+)\s*\[([\s\S]*)\]$/);
+        if (explicit) { id = explicit[1]; label = labelText(explicit[2], line); }
+        else if (/^[^\s\[\](){}<>|&@:;=,"`]+$/.test(title)) { id = title; label = title; }
+        else { do { id = `flow-group-${autoGroup++}`; } while (nodeMap.has(id)); label = labelText(title, line); }
+        const node = ensureNode(id, line);
+        if (node.isGroup) fail(line, `子图“${id}”重复定义。`);
+        node.isGroup = true; node.shape = 'group'; node.label = label;
+        groupStack.push(id); continue;
+      }
+      if (/^end$/i.test(text)) {
+        if (!groupStack.length) fail(line, 'end 没有对应的 subgraph。');
+        groupStack.pop(); continue;
+      }
+      if (/^direction(?:\s|$)/i.test(text)) {
+        const match = text.match(/^direction\s+(TD|TB|BT|LR|RL)$/i);
+        if (!match) fail(line, 'direction 应为 TD、TB、BT、LR 或 RL。');
+        if (groupStack.length) nodeMap.get(groupStack.at(-1)).direction = normalizeDirection(match[1]);
+        else direction = normalizeDirection(match[1]);
+        continue;
+      }
+      if (/^classDef(?:\s|$)/i.test(text)) {
+        const match = text.match(/^classDef\s+([^\s]+)\s+([\s\S]+)$/i);
+        if (!match) fail(line, 'classDef 应包含类名与样式。');
+        const style = safeStyle(match[2], line);
+        for (const name of match[1].split(',')) classDefs.set(name, { ...(classDefs.get(name) || {}), ...style });
+        continue;
+      }
+      if (/^class(?:\s|$)/i.test(text)) {
+        const match = text.match(/^class\s+([^\s]+)\s+([^\s]+)$/i);
+        if (!match) fail(line, 'class 应包含节点或连线 ID 与类名。');
+        classAssignments.push({ ids: match[1].split(','), names: match[2].split(','), line }); continue;
+      }
+      if (/^(?:style|linkStyle)(?:\s|$)/i.test(text)) {
+        const match = text.match(/^(style|linkStyle)\s+([^\s]+)\s+([\s\S]+)$/i);
+        if (!match) fail(line, 'style/linkStyle 应包含对象与样式。');
+        styleAssignments.push({ kind: match[1].toLowerCase(), ids: match[2].split(','), style: safeStyle(match[3], line), line }); continue;
+      }
+      if (/^click(?:\s|$)/i.test(text)) {
+        const match = text.match(/^click\s+([^\s]+)\s+([\s\S]+)$/i);
+        if (!match) fail(line, 'click 缺少节点或动作。');
+        const node = ensureNode(match[1], line, false);
+        const quoted = [...match[2].matchAll(/"((?:\\.|[^"\\])*)"/g)];
+        if (quoted.length > 1) node.tooltip = labelText(quoted[1][1], line);
+        else if (quoted.length === 1 && !/^\s*(?:href\s+)?["']/i.test(match[2])) node.tooltip = labelText(quoted[0][1], line);
+        warn(line, 'click 链接和 JavaScript 回调不执行，节点保留图内聚焦与提示。'); continue;
+      }
+      const annotation = text.match(/^([^\s\[\](){}<>|&@:;=,]+)\s*@\{([\s\S]*)\}$/);
+      if (annotation) {
+        const props = parseProperties(annotation[2], line);
+        if (!('shape' in props) && (edges.some(edge => edge.id === annotation[1]) || Object.keys(props).some(key => ['animate', 'animation', 'curve', 'step'].includes(key)))) {
+          edgeAnnotations.push({ id: annotation[1], props, line }); continue;
+        }
+      }
+      parseGraphStatement(text, line);
+    }
+
+    if (!headerSeen) fail(1, '未找到 flowchart 或 graph 流程图声明。');
+    if (groupStack.length) fail(nodeMap.get(groupStack.at(-1)).line, 'subgraph 缺少结束标记 end。');
+    if (!nodes.length) fail(1, '未能解析出任何流程图节点。');
+    for (const node of nodes) {
+      if (node.parentId) nodeMap.get(node.parentId).children.push(node.id);
+    }
+    const edgeMap = new Map(edges.map(edge => [edge.id, edge]));
+    for (const assignment of classAssignments) {
+      for (const id of assignment.ids) {
+        const item = nodeMap.get(id) || edgeMap.get(id);
+        if (!item) { warn(assignment.line, `class 引用了不存在的节点或连线“${id}”。`); continue; }
+        for (const name of assignment.names) if (!item.classes.includes(name)) item.classes.push(name);
+      }
+    }
+    for (const item of [...nodes, ...edges]) {
+      item.style = { ...(nodeMap.get(item.id) === item ? classDefs.get('default') || {} : {}) };
+      for (const name of item.classes) {
+        if (!classDefs.has(name)) warn(item.line, `样式类“${name}”没有 classDef 定义。`);
+        Object.assign(item.style, classDefs.get(name) || {});
+      }
+    }
+    for (const assignment of styleAssignments) {
+      for (const id of assignment.ids) {
+        let items;
+        if (assignment.kind === 'style') items = [nodeMap.get(id) || edgeMap.get(id)].filter(Boolean);
+        else if (id === 'default') items = edges;
+        else if (/^\d+$/.test(id)) items = edges[Number(id)] ? [edges[Number(id)]] : [];
+        else items = edgeMap.has(id) ? [edgeMap.get(id)] : [];
+        if (!items.length) warn(assignment.line, `样式引用了不存在的对象“${id}”。`);
+        for (const item of items) Object.assign(item.style, assignment.style);
+      }
+    }
+    for (const annotation of edgeAnnotations) {
+      if (!edgeMap.has(annotation.id)) fail(annotation.line, `连线属性引用了不存在的 ID“${annotation.id}”。`);
+      if ('label' in annotation.props) edgeMap.get(annotation.id).label = labelText(annotation.props.label, annotation.line);
+      if (Object.keys(annotation.props).some(key => key !== 'label')) warn(annotation.line, '连线动画和自定义曲线配置未应用，使用静态连线路由。');
+    }
+    return { nodes, nodeMap, edges, direction, warnings };
   }
 
   /* --- engines/er.js --- */
@@ -3714,6 +4265,771 @@
     }
   });
 
+  /* --- engines/flowchart.js --- */
+  // Flowchart uses the same local SVG/export contract as ER and state diagrams.
+  // Shape outlines are shared by drawing and port intersection so arrows remain
+  // attached to diamonds, circles and sloping faces when nodes are dragged.
+  const FC_FONT_SIZE = 13;
+  const FC_SAFE_STYLE = new Set(['fill', 'stroke', 'stroke-width', 'stroke-dasharray', 'color', 'opacity', 'fill-opacity', 'stroke-opacity', 'font-size', 'font-weight', 'font-style']);
+
+  function fcStyle(style = {}) {
+    return Object.fromEntries(Object.entries(style).filter(([key, value]) =>
+      FC_SAFE_STYLE.has(key) && !/[<>"'{};\\]|url\s*\(|expression\s*\(|@/i.test(String(value))
+    ));
+  }
+
+  function fcFontSize(style = {}) {
+    return Math.min(48, Math.max(8, parseFloat(style['font-size']) || FC_FONT_SIZE));
+  }
+
+  function fcWrapText(value, maxWidth, font) {
+    const lines = [];
+    for (const explicitLine of String(value ?? '').split('\n')) {
+      if (!explicitLine) { lines.push(''); continue; }
+      const tokens = explicitLine.match(/[A-Za-z0-9_]+|\s+|./gu) || [];
+      let line = '';
+      for (const token of tokens) {
+        if (measureText(line + token, font) <= maxWidth) { line += token; continue; }
+        if (line.trim()) lines.push(line.trimEnd());
+        line = '';
+        if (measureText(token, font) <= maxWidth) { line = token.trimStart(); continue; }
+        for (const ch of token) {
+          if (line && measureText(line + ch, font) > maxWidth) { lines.push(line); line = ''; }
+          line += ch;
+        }
+      }
+      if (line || !lines.length) lines.push(line.trimEnd());
+    }
+    return lines.length ? lines : [''];
+  }
+
+  function fcNodeMetric(node) {
+    const style = fcStyle(node.style);
+    const fontSize = fcFontSize(style);
+    const fontWeight = style['font-weight'] || '500';
+    const fontStyle = style['font-style'] || 'normal';
+    const font = `${fontStyle} ${fontWeight} ${fontSize}px ${FONT_SANS}`;
+    const lines = fcWrapText(node.label || '', node.isGroup ? 420 : 280, font);
+    const lineHeight = Math.ceil(fontSize * 1.5);
+    const textWidth = Math.max(0, ...lines.map(line => measureText(line, font)));
+    const textHeight = lines.length * lineHeight;
+    let width = Math.max(90, textWidth + 40);
+    let height = Math.max(48, textHeight + 26);
+    let textOffsetY = 0;
+    const shape = node.shape;
+    if (shape === 'diamond') { width = Math.max(120, (textWidth + 28) * 2); height = Math.max(90, (textHeight + 18) * 2); }
+    if (['hexagon', 'parallelogram', 'parallelogram-alt', 'trapezoid', 'trapezoid-alt', 'asymmetric', 'notched-pentagon', 'hourglass', 'bow-rect', 'manual-operation', 'sloped-trapezoid'].includes(shape)) width += 44;
+    if (['circle', 'double-circle', 'framed-circle', 'crossed-circle', 'summary'].includes(shape)) {
+      width = height = Math.max(76, Math.ceil(Math.hypot(textWidth, textHeight) + 38));
+    }
+    if (['small-circle', 'filled-circle'].includes(shape)) {
+      width = height = node.label && node.label !== node.id ? Math.max(40, Math.ceil(Math.hypot(textWidth, textHeight) + 24)) : 28;
+    }
+    if (['cylinder', 'lined-cylinder', 'stored-data', 'document', 'documents', 'lined-document', 'tagged-document', 'paper-tape', 'flag'].includes(shape)) height += 20;
+    if (shape === 'stored-data') width += 16;
+    if (['document', 'documents', 'lined-document', 'tagged-document'].includes(shape)) textOffsetY = -5;
+    if (shape === 'documents' || shape === 'stacked-rect') { width += 12; textOffsetY = 0; }
+    if (shape === 'horizontal-cylinder') width += 24;
+    if (['browser', 'console', 'folder'].includes(shape)) { height += 24; textOffsetY = 11; }
+    if (shape === 'bucket') { width += 32; height += 24; }
+    if (shape === 'person') { height += 52; textOffsetY = 22; }
+    // These silhouettes narrow inside their bounding boxes. Size the usable
+    // middle region, not just the outer width, to keep long/multiline labels in it.
+    if (shape === 'hourglass') width = Math.max(width, (textWidth + 32) / 0.4);
+    if (shape === 'bang') { width = Math.max(width + 80, (textWidth + 20) * 2.2); height = Math.max(height + 60, (textHeight + 16) * 2.2); }
+    if (shape === 'bolt') { width = Math.max(width + 100, (textWidth + 40) / 0.6); height = Math.max(height + 48, (textHeight + 16) * 6); }
+    if (['brace', 'brace-r', 'braces'].includes(shape)) width += 24;
+    if (shape === 'triangle' || shape === 'flipped-triangle') { width = Math.max(120, textWidth * 2 + 46); height = Math.max(100, textHeight * 2 + 48); textOffsetY = height * (shape === 'triangle' ? 0.17 : -0.17); }
+    if (shape === 'cloud') { width = Math.max(width + 60, (textWidth + 24) * 1.9); height = Math.max(height + 46, (textHeight + 16) * 1.9); }
+    if (shape === 'manual-input' || shape === 'sloped-rect') { height += 16; textOffsetY = 5; }
+    if (shape === 'internal-storage' || shape === 'divided-rect') height += 16;
+    if (shape === 'fork' || shape === 'join') { width = Math.max(120, textWidth + 32); height = Math.max(14, textHeight + 14); }
+    if (shape === 'text') { width = Math.max(20, textWidth + 16); height = textHeight + 12; }
+    if (node.isGroup) { width = Math.max(180, textWidth + 48); height = 110; }
+    return { width: Math.ceil(width), height: Math.ceil(height), lines, fontSize, fontWeight, fontStyle, lineHeight, textWidth, textHeight, textOffsetY, shape, style };
+  }
+
+  function computeFlowchartMetrics(model, opts = {}) {
+    const metrics = new Map(model.nodes.map(node => [node.id, fcNodeMetric(node)]));
+    metrics.showEdgeLabels = opts.showEdgeLabels !== false;
+    return metrics;
+  }
+
+  function fcDirection(value) {
+    const direction = String(value || 'TB').toUpperCase();
+    return direction === 'TD' ? 'TB' : direction;
+  }
+
+  function fcDepth(model, node) {
+    let depth = 0;
+    const seen = new Set();
+    while (node && node.parentId && !seen.has(node.id)) {
+      seen.add(node.id);
+      depth++;
+      node = model.nodeMap.get(node.parentId);
+    }
+    return depth;
+  }
+
+  function fcLabelMetric(edge) {
+    const style = fcStyle(edge.style);
+    const fontSize = Math.min(32, Math.max(8, parseFloat(style['font-size']) || 11.5));
+    const fontWeight = style['font-weight'] || '500';
+    const fontStyle = style['font-style'] || 'normal';
+    const lines = fcWrapText(edge.label || '', 230, `${fontStyle} ${fontWeight} ${fontSize}px ${FONT_SANS}`);
+    const lineHeight = Math.ceil(fontSize * 1.45);
+    return {
+      lines, fontSize, fontWeight, fontStyle, lineHeight,
+      width: Math.ceil(Math.max(...lines.map(line => measureText(line, `${fontStyle} ${fontWeight} ${fontSize}px ${FONT_SANS}`)), 0) + 22),
+      height: lines.length * lineHeight + 12
+    };
+  }
+
+  function computeFlowchartLayout(model, metrics, direction = model.direction || 'TB') {
+    const groups = model.nodes.filter(node => node.isGroup).sort((a, b) => fcDepth(model, b) - fcDepth(model, a));
+    const layoutScope = (ids, scopeId, scopeDirection) => {
+      const idSet = new Set(ids);
+      const localMetric = new Map(ids.map(id => [id, metrics.get(id)]));
+      const directChild = (id) => {
+        let node = model.nodeMap.get(id);
+        const seen = new Set();
+        while (node && !seen.has(node.id)) {
+          if (idSet.has(node.id)) return node.id;
+          seen.add(node.id);
+          node = node.parentId ? model.nodeMap.get(node.parentId) : null;
+        }
+        return null;
+      };
+      const directedEdges = [], undirectedPairs = [];
+      let maxLabelWidth = 0, maxLabelHeight = 0;
+      for (const edge of model.edges) {
+        const from = directChild(edge.from), to = directChild(edge.to);
+        if (!from || !to || from === to) continue;
+        const minLength = Math.min(24, Math.max(1, edge.minLength || 1));
+        let previous = from;
+        for (let i = 1; i < minLength; i++) {
+          let virtualId = `\u0000fc:${scopeId || 'root'}:${edge.id}:${i}`;
+          while (localMetric.has(virtualId)) virtualId += ':';
+          localMetric.set(virtualId, { width: 1, height: 1 });
+          directedEdges.push([previous, virtualId]);
+          undirectedPairs.push([previous, virtualId]);
+          previous = virtualId;
+        }
+        directedEdges.push([previous, to]);
+        undirectedPairs.push([previous, to]);
+        if (metrics.showEdgeLabels && edge.label && edge.lineStyle !== 'invisible') {
+          const lm = fcLabelMetric(edge);
+          maxLabelWidth = Math.max(maxLabelWidth, lm.width);
+          maxLabelHeight = Math.max(maxLabelHeight, lm.height);
+        }
+      }
+      const result = layoutLayeredGraph({
+        nodeIds: [...localMetric.keys()], directedEdges, undirectedPairs,
+        metricsMap: localMetric, direction: fcDirection(scopeDirection),
+        colGapLR: Math.max(110, maxLabelWidth + 52), rowGapLR: Math.max(70, maxLabelHeight + 35),
+        rowGapTB: Math.max(100, maxLabelHeight + 66), colGapTB: Math.max(90, maxLabelWidth * 0.6 + 32),
+        originX: 0, originY: 0, leafBias: 0
+      });
+      return new Map([...result].filter(([id]) => idSet.has(id)));
+    };
+    const inheritedDirection = (node) => {
+      const seen = new Set();
+      while (node && !seen.has(node.id)) {
+        if (node.direction) return fcDirection(node.direction);
+        seen.add(node.id);
+        node = node.parentId ? model.nodeMap.get(node.parentId) : null;
+      }
+      return fcDirection(direction);
+    };
+    for (const group of groups) {
+      const childIds = model.nodes.filter(node => node.parentId === group.id).map(node => node.id);
+      const local = layoutScope(childIds, group.id, inheritedDirection(group));
+      const gm = metrics.get(group.id);
+      const headerHeight = gm.lines.length * gm.lineHeight + 22;
+      let minX = 0, minY = 0, maxX = 120, maxY = 40;
+      if (childIds.length) {
+        minX = Math.min(...[...local.values()].map(p => p.x));
+        minY = Math.min(...[...local.values()].map(p => p.y));
+        maxX = Math.max(...childIds.map(id => local.get(id).x + metrics.get(id).width));
+        maxY = Math.max(...childIds.map(id => local.get(id).y + metrics.get(id).height));
+      }
+      const selfLoopHeadroom = model.edges.some(edge => edge.from === edge.to && childIds.includes(edge.from)) ? 70 : 0;
+      const width = Math.max(maxX - minX + 64, gm.textWidth + 48, 180);
+      const height = maxY - minY + headerHeight + 54 + selfLoopHeadroom;
+      const childOffsets = new Map([...local].map(([id, p]) => [id, { dx: p.x - minX + (width - (maxX - minX)) / 2, dy: p.y - minY + headerHeight + 24 + selfLoopHeadroom }]));
+      metrics.set(group.id, { ...gm, width: Math.ceil(width), height: Math.ceil(height), headerHeight, childOffsets });
+    }
+    const positions = layoutScope(model.nodes.filter(node => !node.parentId).map(node => node.id), null, direction);
+    positions.forEach(p => { p.x += 60; p.y += 60; });
+    for (const group of [...groups].reverse()) {
+      const origin = positions.get(group.id);
+      if (!origin) continue;
+      for (const [id, offset] of metrics.get(group.id).childOffsets || []) positions.set(id, { x: origin.x + offset.dx, y: origin.y + offset.dy });
+    }
+    return positions;
+  }
+
+  function fcPolygon(shape, w, h) {
+    const inset = Math.min(24, w * 0.16), fold = Math.min(18, w * 0.12);
+    switch (shape) {
+      case 'diamond': return [[w / 2, 0], [w, h / 2], [w / 2, h], [0, h / 2]];
+      case 'hexagon': return [[inset, 0], [w - inset, 0], [w, h / 2], [w - inset, h], [inset, h], [0, h / 2]];
+      case 'parallelogram': return [[inset, 0], [w, 0], [w - inset, h], [0, h]];
+      case 'parallelogram-alt': return [[0, 0], [w - inset, 0], [w, h], [inset, h]];
+      case 'trapezoid-alt': case 'manual-operation': return [[0, 0], [w, 0], [w - inset, h], [inset, h]];
+      case 'trapezoid': return [[inset, 0], [w - inset, 0], [w, h], [0, h]];
+      case 'asymmetric': return [[0, 0], [w, 0], [w, h], [0, h], [inset, h / 2]];
+      case 'notched-pentagon': return [[inset, 0], [w - inset, 0], [w, h * 0.3], [w, h], [0, h], [0, h * 0.3]];
+      case 'triangle': return [[w / 2, 0], [w, h], [0, h]];
+      case 'flipped-triangle': return [[0, 0], [w, 0], [w / 2, h]];
+      case 'sloped-trapezoid': return [[inset, h * 0.22], [w, 0], [w - inset, h], [0, h]];
+      case 'manual-input': case 'sloped-rect': return [[0, h * 0.23], [w, 0], [w, h], [0, h]];
+      case 'notched-rect': return [[fold, 0], [w, 0], [w, h], [0, h], [0, fold]];
+      case 'hourglass': return [[0, 0], [w, 0], [w * 0.7, h / 2], [w, h], [0, h], [w * 0.3, h / 2]];
+      case 'bow-rect': return [[0, 0], [w, 0], [w - inset, h / 2], [w, h], [0, h], [inset, h / 2]];
+      case 'folder': return [[0, 0], [w * 0.36, 0], [w * 0.43, 12], [w, 12], [w, h], [0, h]];
+      case 'bang': return Array.from({ length: 24 }, (_, i) => { const a = 2 * Math.PI * i / 24; const r = i % 2 ? 0.72 : 1; return [w / 2 + w / 2 * r * Math.cos(a), h / 2 + h / 2 * r * Math.sin(a)]; });
+      case 'bolt': return [[w * 0.45, 0], [w, 0], [w * 0.68, h * 0.4], [w, h * 0.4], [w * 0.25, h], [w * 0.4, h * 0.6], [0, h * 0.6]];
+      case 'display': {
+        const pts = [[inset, 0], [w - h * 0.3, 0]];
+        for (let i = 0; i <= 20; i++) { const a = -Math.PI / 2 + Math.PI * i / 20; pts.push([w - h * 0.3 + h * 0.3 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+        return [...pts, [inset, h], [0, h / 2]];
+      }
+      case 'delay': {
+        const pts = [[0, 0], [w - h / 2, 0]];
+        for (let i = 0; i <= 24; i++) { const a = -Math.PI / 2 + Math.PI * i / 24; pts.push([w - h / 2 + h / 2 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+        return [...pts, [0, h]];
+      }
+      case 'document': case 'lined-document': case 'tagged-document': {
+        const pts = [[0, 0], [w, 0], [w, h - 12]];
+        for (let i = 0; i <= 30; i++) { const x = w * (1 - i / 30); pts.push([x, h - 12 + 10 * Math.sin(2 * Math.PI * x / w)]); }
+        return pts;
+      }
+      case 'paper-tape': case 'flag': {
+        const pts = [];
+        for (let i = 0; i <= 30; i++) { const x = w * i / 30; pts.push([x, 10 + 9 * Math.sin(2 * Math.PI * x / w)]); }
+        for (let i = 0; i <= 30; i++) { const x = w * (1 - i / 30); pts.push([x, h - 10 + 9 * Math.sin(2 * Math.PI * x / w)]); }
+        return pts;
+      }
+      case 'cloud': {
+        const pts = [];
+        for (let i = 0; i < 100; i++) {
+          const a = 2 * Math.PI * i / 100;
+          const ripple = 0.89 + 0.11 * Math.cos(a * 10);
+          pts.push([w / 2 + w / 2 * ripple * Math.cos(a), h / 2 + h / 2 * ripple * Math.sin(a)]);
+        }
+        return pts;
+      }
+      default: return null;
+    }
+  }
+
+  function fcShapeOutline(node, metric) {
+    const w = metric.width, h = metric.height;
+    const polygon = fcPolygon(node.shape, w, h);
+    if (polygon) return polygon;
+    if (['circle', 'double-circle', 'framed-circle', 'crossed-circle', 'small-circle', 'filled-circle', 'summary'].includes(node.shape)) {
+      return Array.from({ length: 96 }, (_, i) => { const a = 2 * Math.PI * i / 96; return [w / 2 + w / 2 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]; });
+    }
+    if (['cylinder', 'lined-cylinder'].includes(node.shape)) {
+      const ry = 10;
+      const pts = [];
+      for (let i = 0; i <= 32; i++) { const a = Math.PI + Math.PI * i / 32; pts.push([w / 2 + w / 2 * Math.cos(a), ry + ry * Math.sin(a)]); }
+      for (let i = 0; i <= 32; i++) { const a = Math.PI * i / 32; pts.push([w / 2 + w / 2 * Math.cos(a), h - ry + ry * Math.sin(a)]); }
+      return pts;
+    }
+    if (node.shape === 'horizontal-cylinder') {
+      const pts = [];
+      for (let i = 0; i <= 32; i++) { const a = -Math.PI / 2 + Math.PI * i / 32; pts.push([w - 10 + 10 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+      for (let i = 0; i <= 32; i++) { const a = Math.PI / 2 + Math.PI * i / 32; pts.push([10 + 10 * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+      return pts;
+    }
+    if (node.shape === 'bucket') {
+      const pts = [], ry = 10, taper = Math.min(16, w * 0.15);
+      for (let i = 0; i <= 32; i++) { const a = Math.PI + Math.PI * i / 32; pts.push([w / 2 + w / 2 * Math.cos(a), ry + ry * Math.sin(a)]); }
+      for (let i = 0; i <= 32; i++) { const a = Math.PI * i / 32; pts.push([w / 2 + (w / 2 - taper) * Math.cos(a), h - ry + ry * Math.sin(a)]); }
+      return pts;
+    }
+    if (node.shape === 'stored-data') {
+      const r = 12, pts = [];
+      for (let i = 0; i <= 32; i++) { const a = -Math.PI / 2 + Math.PI * i / 32; pts.push([w - r + r * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+      for (let i = 0; i <= 32; i++) { const a = Math.PI / 2 - Math.PI * i / 32; pts.push([r + r * Math.cos(a), h / 2 + h / 2 * Math.sin(a)]); }
+      return pts;
+    }
+    if (node.shape === 'stadium' || node.shape === 'rounded') {
+      const r = node.shape === 'stadium' ? h / 2 : Math.min(12, h / 2);
+      const pts = [];
+      for (const [cx, cy, a0] of [[w - r, r, -Math.PI / 2], [w - r, h - r, 0], [r, h - r, Math.PI / 2], [r, r, Math.PI]]) {
+        for (let i = 0; i <= 12; i++) { const a = a0 + Math.PI * i / 24; pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+      }
+      return pts;
+    }
+    return [[0, 0], [w, 0], [w, h], [0, h]];
+  }
+
+  function fcIntersectShape(node, position, metric, port) {
+    const cx = metric.width / 2, cy = metric.height / 2;
+    const dx = port.x - position.x - cx, dy = port.y - position.y - cy;
+    const polygon = fcShapeOutline(node, metric);
+    let bestT = Infinity;
+    for (let i = 0; i < polygon.length; i++) {
+      const a = polygon[i], b = polygon[(i + 1) % polygon.length];
+      const ex = b[0] - a[0], ey = b[1] - a[1];
+      const det = dx * ey - dy * ex;
+      if (Math.abs(det) < 1e-8) continue;
+      const ax = a[0] - cx, ay = a[1] - cy;
+      const t = (ax * ey - ay * ex) / det;
+      const u = (ax * dy - ay * dx) / det;
+      if (t >= 0 && u >= -1e-6 && u <= 1 + 1e-6) bestT = Math.min(bestT, t);
+    }
+    return Number.isFinite(bestT) ? { x: position.x + cx + dx * bestT, y: position.y + cy + dy * bestT } : port;
+  }
+
+  function fcRoutePath(route) {
+    const p = q => `${q.x.toFixed(1)} ${q.y.toFixed(1)}`;
+    if (route.waypoints) {
+      route.curveD = route.waypoints.map((point, i) => `${i ? 'L' : 'M'} ${p(point)}`).join(' ');
+      route.d = `M ${p(route.p1)} ${route.waypoints.map(point => `L ${p(point)}`).join(' ')} L ${p(route.p2)}`;
+      return;
+    }
+    route.curveD = `M ${p(route.s1)} C ${p(route.c1)}, ${p(route.c2)}, ${p(route.s2)}`;
+    route.d = `M ${p(route.p1)} L ${p(route.s1)} C ${p(route.c1)}, ${p(route.c2)}, ${p(route.s2)} L ${p(route.p2)}`;
+  }
+
+  function fcSegmentHitsRect(a, b, rect) {
+    // Clip the complete segment against the open rectangle, including both
+    // stubs. Testing just endpoints or the cubic midpoint misses long jump edges.
+    let low = 0, high = 1;
+    for (const [axis, min, max] of [['x', rect.left + 1e-5, rect.right - 1e-5], ['y', rect.top + 1e-5, rect.bottom - 1e-5]]) {
+      const delta = b[axis] - a[axis];
+      if (Math.abs(delta) < 1e-9) { if (a[axis] < min || a[axis] > max) return false; continue; }
+      const t1 = (min - a[axis]) / delta, t2 = (max - a[axis]) / delta;
+      low = Math.max(low, Math.min(t1, t2));
+      high = Math.min(high, Math.max(t1, t2));
+      if (low > high) return false;
+    }
+    return high >= 0 && low <= 1;
+  }
+
+  function fcRouteSamplePoints(route) {
+    if (route.waypoints) return [route.p1, ...route.waypoints, route.p2];
+    const length = Math.hypot(route.c1.x - route.s1.x, route.c1.y - route.s1.y) +
+      Math.hypot(route.c2.x - route.c1.x, route.c2.y - route.c1.y) + Math.hypot(route.s2.x - route.c2.x, route.s2.y - route.c2.y);
+    const steps = Math.max(24, Math.min(1200, Math.ceil(length / 6)));
+    const points = [route.p1, route.s1];
+    for (let i = 1; i < steps; i++) points.push(evalCubic(route.s1, route.c1, route.c2, route.s2, i / steps));
+    return [...points, route.s2, route.p2];
+  }
+
+  function fcPointAlongRoute(route, fraction) {
+    if (!route.waypoints) return evalCubic(route.s1, route.c1, route.c2, route.s2, fraction);
+    const points = route.waypoints;
+    const lengths = points.slice(1).map((point, i) => Math.hypot(point.x - points[i].x, point.y - points[i].y));
+    let distance = lengths.reduce((sum, length) => sum + length, 0) * fraction;
+    for (let i = 0; i < lengths.length; i++) {
+      if (distance <= lengths[i] || i === lengths.length - 1) {
+        const t = lengths[i] ? distance / lengths[i] : 0;
+        return { x: points[i].x + (points[i + 1].x - points[i].x) * t, y: points[i].y + (points[i + 1].y - points[i].y) * t };
+      }
+      distance -= lengths[i];
+    }
+    return points[0];
+  }
+
+  function fcObstaclePath(start, end, obstacles) {
+    const clear = (a, b) => !obstacles.some(rect => fcSegmentHitsRect(a, b, rect));
+    const simplify = points => {
+      const unique = points.filter((point, i) => !i || point.x !== points[i - 1].x || point.y !== points[i - 1].y);
+      return unique.filter((point, i) => !i || i === unique.length - 1 ||
+        !((point.x === unique[i - 1].x && point.x === unique[i + 1].x) || (point.y === unique[i - 1].y && point.y === unique[i + 1].y)));
+    };
+    const xs = [...new Set([start.x, end.x, ...obstacles.flatMap(rect => [rect.left, rect.right])])].sort((a, b) => a - b);
+    const ys = [...new Set([start.y, end.y, ...obstacles.flatMap(rect => [rect.top, rect.bottom])])].sort((a, b) => a - b);
+    const candidates = [
+      ...xs.map(x => [start, { x, y: start.y }, { x, y: end.y }, end]),
+      ...ys.map(y => [start, { x: start.x, y }, { x: end.x, y }, end])
+    ].filter(points => points.slice(1).every((point, i) => clear(points[i], point)));
+    if (candidates.length) {
+      const cost = points => points.slice(1).reduce((sum, point, i) => sum + Math.abs(point.x - points[i].x) + Math.abs(point.y - points[i].y), 0);
+      candidates.sort((a, b) => cost(a) - cost(b));
+      return simplify(candidates[0]);
+    }
+    // Dense/dragged diagrams may need several turns. Search the sparse rectangle
+    // boundary grid only when a simple outside lane cannot clear the obstacles.
+    const width = xs.length, startIndex = ys.indexOf(start.y) * width + xs.indexOf(start.x), endIndex = ys.indexOf(end.y) * width + xs.indexOf(end.x);
+    const pointAt = index => ({ x: xs[index % width], y: ys[Math.floor(index / width)] });
+    const heap = [], costs = new Map(), parents = new Map(), segmentCache = new Map();
+    const push = item => {
+      heap.push(item); let i = heap.length - 1;
+      while (i) { const parent = (i - 1) >> 1; if (heap[parent].score <= item.score) break; heap[i] = heap[parent]; i = parent; }
+      heap[i] = item;
+    };
+    const pop = () => {
+      const first = heap[0], last = heap.pop();
+      if (heap.length) { let i = 0; while (i * 2 + 1 < heap.length) { let child = i * 2 + 1; if (child + 1 < heap.length && heap[child + 1].score < heap[child].score) child++; if (heap[child].score >= last.score) break; heap[i] = heap[child]; i = child; } heap[i] = last; }
+      return first;
+    };
+    const startKey = `${startIndex}:0`;
+    costs.set(startKey, 0); push({ index: startIndex, axis: 0, key: startKey, cost: 0, score: 0 });
+    while (heap.length) {
+      const current = pop();
+      if (current.cost !== costs.get(current.key)) continue;
+      if (current.index === endIndex) {
+        const points = [];
+        for (let key = current.key; key; key = parents.get(key)) points.push(pointAt(Number(key.split(':')[0])));
+        return simplify(points.reverse());
+      }
+      const p = pointAt(current.index), xi = current.index % width, yi = Math.floor(current.index / width);
+      const neighbors = [];
+      if (xi) neighbors.push([current.index - 1, 1]);
+      if (xi + 1 < width) neighbors.push([current.index + 1, 1]);
+      if (yi) neighbors.push([current.index - width, 2]);
+      if (yi + 1 < ys.length) neighbors.push([current.index + width, 2]);
+      for (const [index, axis] of neighbors) {
+        const next = pointAt(index), cacheKey = current.index < index ? `${current.index}:${index}` : `${index}:${current.index}`;
+        if (!segmentCache.has(cacheKey)) segmentCache.set(cacheKey, clear(p, next));
+        if (!segmentCache.get(cacheKey)) continue;
+        const cost = current.cost + Math.abs(next.x - p.x) + Math.abs(next.y - p.y) + (current.axis && current.axis !== axis ? 18 : 0);
+        const key = `${index}:${axis}`;
+        if (cost >= (costs.get(key) ?? Infinity)) continue;
+        costs.set(key, cost); parents.set(key, current.key);
+        push({ index, axis, key, cost, score: cost + Math.abs(next.x - end.x) + Math.abs(next.y - end.y) });
+      }
+    }
+    return null; // Overlapping user-positioned nodes can make a port inaccessible.
+  }
+
+  function fcGroupTitleRect(node, position, metric) {
+    const halfWidth = metric.textWidth / 2 + 12;
+    return {
+      id: `\u0000title:${node.id}`,
+      left: position.x + metric.width / 2 - halfWidth,
+      right: position.x + metric.width / 2 + halfWidth,
+      top: position.y + 8,
+      bottom: position.y + (metric.headerHeight || metric.textHeight + 22) - 5
+    };
+  }
+
+  function computeFlowchartRoutes(model, positions, metrics, direction = model.direction || 'TB') {
+    const routes = routeGraphEdges({
+      nodeIds: model.nodes.map(node => node.id), edges: model.edges.filter(edge => edge.lineStyle !== 'invisible'),
+      positions, metricsMap: metrics, direction: fcDirection(direction), stubLength: 20,
+      obstacleIds: model.nodes.filter(node => !node.isGroup).map(node => node.id), selfLoopMode: 'top'
+    });
+    const loopCounts = new Map();
+    const obstacles = model.nodes.map(node => {
+      const p = positions.get(node.id), m = metrics.get(node.id), gap = 14;
+      // A whole subgraph cannot be an obstacle: edges must enter its children.
+      // Its title is an obstacle, including when the group itself is an endpoint.
+      if (node.isGroup) return fcGroupTitleRect(node, p, m);
+      return { id: node.id, left: p.x - gap, top: p.y - gap, right: p.x + m.width + gap, bottom: p.y + m.height + gap };
+    });
+    for (const route of routes) {
+      if (route.edge.from === route.edge.to) {
+        const index = loopCounts.get(route.edge.from) || 0;
+        loopCounts.set(route.edge.from, index + 1);
+        if (index) {
+          const lift = index * 40;
+          route.c1 = { x: route.c1.x + index * 16, y: route.c1.y - lift };
+          route.c2 = { x: route.c2.x - index * 16, y: route.c2.y - lift };
+          const middle = evalCubic(route.s1, route.c1, route.c2, route.s2, 0.5);
+          route.labelPos = { x: middle.x, y: middle.y - 6 };
+        }
+      }
+      for (const [key, nodeId] of [['p1', route.edge.from], ['p2', route.edge.to]]) {
+        const node = model.nodeMap.get(nodeId);
+        route[key] = fcIntersectShape(node, positions.get(nodeId), metrics.get(nodeId), route[key]);
+      }
+      const intermediate = obstacles.filter(rect => rect.id !== route.edge.from && rect.id !== route.edge.to);
+      let portChanged = false;
+      // A user can drag a node directly in front of an existing stub. Select an
+      // accessible face before finding the detour, rather than retaining a short
+      // segment that already crosses that node.
+      for (const [portKey, stubKey, normalKey, nodeId, oppositeKey] of [
+        ['p1', 's1', 'n1', route.edge.from, 'p2'], ['p2', 's2', 'n2', route.edge.to, 'p1']
+      ]) {
+        if (!intermediate.some(rect => fcSegmentHitsRect(route[portKey], route[stubKey], rect))) continue;
+        const node = model.nodeMap.get(nodeId), position = positions.get(nodeId), metric = metrics.get(nodeId);
+        const cx = position.x + metric.width / 2, cy = position.y + metric.height / 2;
+        const options = [
+          { port: { x: position.x, y: cy }, normal: { x: -1, y: 0 } },
+          { port: { x: position.x + metric.width, y: cy }, normal: { x: 1, y: 0 } },
+          { port: { x: cx, y: position.y }, normal: { x: 0, y: -1 } },
+          { port: { x: cx, y: position.y + metric.height }, normal: { x: 0, y: 1 } }
+        ].map(option => ({
+          ...option,
+          stub: { x: option.port.x + option.normal.x * 20, y: option.port.y + option.normal.y * 20 },
+          port: fcIntersectShape(node, position, metric, option.port)
+        })).filter(option => !intermediate.some(rect => fcSegmentHitsRect(option.port, option.stub, rect)));
+        options.sort((a, b) => Math.hypot(a.stub.x - route[oppositeKey].x, a.stub.y - route[oppositeKey].y) - Math.hypot(b.stub.x - route[oppositeKey].x, b.stub.y - route[oppositeKey].y));
+        if (options.length) {
+          route[portKey] = options[0].port; route[stubKey] = options[0].stub; route[normalKey] = options[0].normal;
+          portChanged = true;
+        }
+      }
+      const points = fcRouteSamplePoints(route);
+      if (portChanged || points.slice(1).some((point, i) => intermediate.some(rect => fcSegmentHitsRect(points[i], point, rect)))) {
+        const waypoints = fcObstaclePath(route.s1, route.s2, obstacles);
+        if (waypoints) {
+          route.waypoints = waypoints;
+          route.labelPos = fcPointAlongRoute(route, 0.5);
+        }
+      }
+      fcRoutePath(route);
+      route.labelMetric = fcLabelMetric(route.edge);
+    }
+    // Lay labels on the actual curve and avoid node faces and each other. This is
+    // separate from the shared router's fixed-size pills because flow labels wrap.
+    const placed = [];
+    for (const route of routes) {
+      if (!route.edge.label || metrics.showEdgeLabels === false) continue;
+      const lm = route.labelMetric;
+      const initial = { ...route.labelPos };
+      const rects = model.nodes.filter(node => !node.isGroup || node.id === route.edge.from || node.id === route.edge.to).map(node => {
+        const p = positions.get(node.id), m = metrics.get(node.id);
+        return { x: p.x, y: p.y, width: m.width, height: m.height };
+      });
+      for (const node of model.nodes.filter(node => node.isGroup)) {
+        const rect = fcGroupTitleRect(node, positions.get(node.id), metrics.get(node.id));
+        rects.push({ x: rect.left, y: rect.top, width: rect.right - rect.left, height: rect.bottom - rect.top });
+      }
+      const overlaps = pos => [...rects, ...placed].some(r =>
+        pos.x + lm.width / 2 + 6 > r.x && pos.x - lm.width / 2 - 6 < r.x + r.width &&
+        pos.y + lm.height / 2 + 6 > r.y && pos.y - lm.height / 2 - 6 < r.y + r.height
+      );
+      const candidates = [initial];
+      for (const t of [0.35, 0.65, 0.2, 0.8]) candidates.push(fcPointAlongRoute(route, t));
+      for (let step = 1; step <= 12; step++) {
+        candidates.push({ x: initial.x, y: initial.y - step * (lm.height + 12) });
+        candidates.push({ x: initial.x, y: initial.y + step * (lm.height + 12) });
+      }
+      route.labelPos = candidates.find(p => !overlaps(p)) || initial;
+      placed.push({ x: route.labelPos.x - lm.width / 2, y: route.labelPos.y - lm.height / 2, width: lm.width, height: lm.height });
+    }
+    return routes;
+  }
+
+  function fcShapeMarkup(node, metric, attrs) {
+    const w = metric.width, h = metric.height, shape = node.shape;
+    const polygon = fcPolygon(shape, w, h);
+    const rect = (x, y, width, height, rx = 0, extra = '') => `<rect x="${x}" y="${y}" width="${width}" height="${height}" rx="${rx}" ${attrs} ${extra}/>`;
+    const path = d => `<path d="${d}" ${attrs}/>`;
+    const outlineAttrs = attrs.replace(/fill="[^"]*"/, 'fill="none"');
+    const detail = d => `<path d="${d}" ${outlineAttrs}/>`;
+    let base;
+    if (polygon) base = `<polygon points="${polygon.map(point => point.join(',')).join(' ')}" ${attrs}/>`;
+    else if (['circle', 'double-circle', 'framed-circle', 'crossed-circle', 'small-circle', 'filled-circle', 'summary'].includes(shape)) {
+      base = `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2}" ry="${h / 2}" ${attrs}/>`;
+      if (shape === 'double-circle' || shape === 'framed-circle') base += `<ellipse cx="${w / 2}" cy="${h / 2}" rx="${w / 2 - 7}" ry="${h / 2 - 7}" ${outlineAttrs}/>`;
+      if (shape === 'crossed-circle' || shape === 'summary') base += detail(`M ${w * 0.15} ${h * 0.15} L ${w * 0.85} ${h * 0.85} M ${w * 0.85} ${h * 0.15} L ${w * 0.15} ${h * 0.85}`);
+    } else if (shape === 'cylinder' || shape === 'lined-cylinder') {
+      base = path(`M 0 10 A ${w / 2} 10 0 0 1 ${w} 10 L ${w} ${h - 10} A ${w / 2} 10 0 0 1 0 ${h - 10} Z`);
+      base += detail(`M 0 10 A ${w / 2} 10 0 0 0 ${w} 10`);
+      if (shape === 'lined-cylinder') base += detail(`M 0 17 A ${w / 2} 10 0 0 0 ${w} 17`);
+    } else if (shape === 'horizontal-cylinder') {
+      base = path(`M 10 0 H ${w - 10} A 10 ${h / 2} 0 0 1 ${w - 10} ${h} H 10 A 10 ${h / 2} 0 0 1 10 0 Z`);
+      base += detail(`M 10 0 A 10 ${h / 2} 0 0 1 10 ${h}`);
+    } else if (shape === 'bucket') {
+      const taper = Math.min(16, w * 0.15);
+      base = path(`M 0 10 A ${w / 2} 10 0 0 1 ${w} 10 L ${w - taper} ${h - 10} A ${w / 2 - taper} 10 0 0 1 ${taper} ${h - 10} Z`);
+      base += detail(`M 0 10 A ${w / 2} 10 0 0 0 ${w} 10`);
+    } else if (shape === 'stored-data') {
+      base = path(`M 12 0 L ${w - 12} 0 A 12 ${h / 2} 0 0 1 ${w - 12} ${h} L 12 ${h} A 12 ${h / 2} 0 0 0 12 0 Z`);
+    } else if (shape === 'documents' || shape === 'stacked-rect') {
+      base = rect(12, 0, w - 12, h - 12) + rect(6, 6, w - 12, h - 12);
+      if (shape === 'documents') {
+        const points = fcPolygon('document', w - 12, h - 12).map(([x, y]) => `${x},${y + 12}`).join(' ');
+        base += `<polygon points="${points}" ${attrs}/>`;
+      } else base += rect(0, 12, w - 12, h - 12);
+    } else if (['brace', 'brace-r', 'braces'].includes(shape)) {
+      const bracePath = `M 16 0 C 5 0 10 ${h / 2 - 10} 0 ${h / 2} C 10 ${h / 2 + 10} 5 ${h} 16 ${h}`;
+      base = shape === 'brace' || shape === 'braces' ? detail(bracePath) : '';
+      if (shape === 'brace-r' || shape === 'braces') base += `<g transform="translate(${w}, 0) scale(-1, 1)">${detail(bracePath)}</g>`;
+    } else if (shape === 'person') {
+      base = `<circle cx="${w / 2}" cy="18" r="18" ${attrs}/>` + rect(0, 42, w, h - 42, 16);
+    } else if (shape === 'datastore') base = detail(`M 0 0 H ${w} M 0 ${h} H ${w}`);
+    else if (shape === 'text') base = '';
+    else base = rect(0, 0, w, h, shape === 'stadium' ? h / 2 : (shape === 'rounded' ? 12 : 0));
+    if (shape === 'subroutine') base += detail(`M 10 0 V ${h} M ${w - 10} 0 V ${h}`);
+    if (shape === 'lined-rect') base += detail(`M 11 0 V ${h}`);
+    if (shape === 'internal-storage') base += detail(`M 14 0 V ${h} M 0 14 H ${w}`);
+    if (shape === 'divided-rect') base += detail(`M 0 14 H ${w}`);
+    if (shape === 'lined-document') base += detail(`M 11 0 V ${h - 12}`);
+    if (shape === 'tagged-rect' || shape === 'tagged-document') base += detail(`M ${w - 18} 0 V 18 H ${w}`);
+    if (shape === 'browser' || shape === 'console') {
+      base += detail(`M 0 22 H ${w}`);
+      if (shape === 'browser') for (const x of [10, 20, 30]) base += `<circle cx="${x}" cy="11" r="2" ${attrs}/>`;
+      else base += detail('M 9 6 L 14 11 L 9 16 M 19 16 H 26');
+    }
+    if (shape === 'folder') base += detail(`M 0 12 H ${w * 0.43}`);
+    return base;
+  }
+
+  function fcTextMarkup(lines, x, y, lineHeight, attributes) {
+    return `<text x="${x}" y="${y}" ${attributes}>${lines.map((line, index) => `<tspan x="${x}" dy="${index ? lineHeight : 0}">${escapeXml(line) || '&#160;'}</tspan>`).join('')}</text>`;
+  }
+
+  function fcArrowMarkup(kind, point, normal, stroke, background) {
+    if (kind === 'arrow') return buildArrowheadMarkup(point, normal, stroke, 10, 4.5);
+    if (kind === 'circle') return `<circle cx="${point.x + normal.x * 4.5}" cy="${point.y + normal.y * 4.5}" r="4.5" fill="${background}" stroke="${stroke}" stroke-width="1.7"/>`;
+    if (kind === 'cross') {
+      const cx = point.x + normal.x * 5, cy = point.y + normal.y * 5;
+      return `<path d="M ${cx - 4} ${cy - 4} L ${cx + 4} ${cy + 4} M ${cx - 4} ${cy + 4} L ${cx + 4} ${cy - 4}" fill="none" stroke="${stroke}" stroke-width="1.7"/>`;
+    }
+    return '';
+  }
+
+  function fcFocusSets(model, focusNode, focusEdge) {
+    const nodes = new Set(), edges = new Set();
+    const addChildren = id => {
+      if (nodes.has(id)) return;
+      nodes.add(id);
+      for (const child of model.nodes.filter(node => node.parentId === id)) addChildren(child.id);
+    };
+    if (focusNode) {
+      addChildren(focusNode);
+      const initial = new Set(nodes);
+      for (const edge of model.edges) if (initial.has(edge.from) || initial.has(edge.to)) { edges.add(edge.id); nodes.add(edge.from); nodes.add(edge.to); }
+    } else if (focusEdge) {
+      const edge = model.edges.find(item => item.id === focusEdge);
+      if (edge) { edges.add(edge.id); nodes.add(edge.from); nodes.add(edge.to); }
+    }
+    for (const id of [...nodes]) {
+      let parent = model.nodeMap.get(id)?.parentId;
+      const seen = new Set();
+      while (parent && !seen.has(parent)) { nodes.add(parent); seen.add(parent); parent = model.nodeMap.get(parent)?.parentId; }
+    }
+    return { nodes, edges };
+  }
+
+  function fcRenderSvg({ model, positions, metrics, direction, opts = {}, palette: pal, focusNode, focusEdge, forExport }) {
+    const routes = computeFlowchartRoutes(model, positions, metrics, direction);
+    const focused = fcFocusSets(model, forExport ? null : focusNode, forExport ? null : focusEdge);
+    const hasFocus = !forExport && Boolean(focusNode || focusEdge);
+    const labels = [];
+    const edges = routes.map(route => {
+      const edge = route.edge, style = fcStyle(edge.style);
+      const active = focused.edges.has(edge.id), dimmed = hasFocus && !active;
+      const stroke = escapeXml(active ? pal.edgeHighlight : (style.stroke || pal.edgeStroke));
+      const width = Math.max(0, style['stroke-width'] === undefined ? (edge.lineStyle === 'thick' ? 3.3 : 1.65) : parseFloat(style['stroke-width'])) + (active ? 0.55 : 0);
+      const dash = style['stroke-dasharray'] || (edge.lineStyle === 'dotted' ? '5 4' : '');
+      const startKind = edge.startArrow || 'none', endKind = edge.endArrow || 'none';
+      const start = { x: route.p1.x + route.n1.x * (startKind === 'none' ? 0 : 8), y: route.p1.y + route.n1.y * (startKind === 'none' ? 0 : 8) };
+      const end = { x: route.p2.x + route.n2.x * (endKind === 'none' ? 0 : 8), y: route.p2.y + route.n2.y * (endKind === 'none' ? 0 : 8) };
+      const displayRoute = { ...route, p1: start, p2: end };
+      fcRoutePath(displayRoute);
+      if (opts.showEdgeLabels !== false && edge.label) {
+        const lm = route.labelMetric, x = route.labelPos.x, y = route.labelPos.y;
+        const text = fcTextMarkup(lm.lines, x, y - (lm.lines.length - 1) * lm.lineHeight / 2 + lm.fontSize * 0.34, lm.lineHeight,
+          `text-anchor="middle" font-family='${FONT_SANS}' font-size="${lm.fontSize}" font-weight="${escapeXml(lm.fontWeight)}" font-style="${escapeXml(lm.fontStyle)}" fill="${escapeXml(active ? '#FFFFFF' : style.color || pal.edgeLabelFg)}"`);
+        labels.push(`<g class="diagram-edge ${dimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(edge.id)}"><rect x="${x - lm.width / 2}" y="${y - lm.height / 2}" width="${lm.width}" height="${lm.height}" rx="8" fill="${escapeXml(active ? pal.accent : pal.edgeLabelBg)}" stroke="${escapeXml(active ? pal.accent : pal.edgeLabelBd)}"/>${text}</g>`);
+      }
+      return `<g class="diagram-edge ${dimmed ? 'diagram-dimmed' : ''}" data-edge-id="${escapeXml(edge.id)}" opacity="${escapeXml(style.opacity || '1')}">
+        ${forExport ? '' : `<path class="diagram-edge-hit" d="${route.d}" fill="none" stroke="transparent" stroke-width="15"/>`}
+        <path d="${displayRoute.d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"${dash ? ` stroke-dasharray="${escapeXml(dash)}"` : ''}${style['stroke-opacity'] ? ` stroke-opacity="${escapeXml(style['stroke-opacity'])}"` : ''}/>
+        ${fcArrowMarkup(startKind, route.p1, route.n1, stroke, escapeXml(pal.cardBg))}${fcArrowMarkup(endKind, route.p2, route.n2, stroke, escapeXml(pal.cardBg))}</g>`;
+    }).join('');
+    const renderNode = node => {
+      const p = positions.get(node.id), m = metrics.get(node.id);
+      if (!p || !m) return '';
+      const style = fcStyle(node.style), selected = !forExport && node.id === focusNode;
+      const dimmed = hasFocus && !focused.nodes.has(node.id);
+      const solid = ['fork', 'join', 'filled-circle'].includes(node.shape);
+      const fill = style.fill || (solid ? pal.inkPrimary : node.isGroup ? pal.compositeBg || pal.cardBg : pal.cardBg);
+      const stroke = selected ? pal.cardSelected : (style.stroke || pal.cardBorder);
+      const strokeWidth = Math.max(0, style['stroke-width'] === undefined ? 1.3 : parseFloat(style['stroke-width'])) + (selected ? 1 : 0);
+      const attrs = `fill="${escapeXml(fill)}" stroke="${escapeXml(stroke)}" stroke-width="${strokeWidth}" stroke-linejoin="round"${style['stroke-dasharray'] ? ` stroke-dasharray="${escapeXml(style['stroke-dasharray'])}"` : ''}${style['fill-opacity'] ? ` fill-opacity="${escapeXml(style['fill-opacity'])}"` : ''}${style['stroke-opacity'] ? ` stroke-opacity="${escapeXml(style['stroke-opacity'])}"` : ''}`;
+      const textAttributes = `text-anchor="middle" font-family='${FONT_SANS}' font-size="${m.fontSize}" font-weight="${escapeXml(m.fontWeight)}" font-style="${escapeXml(m.fontStyle)}" fill="${escapeXml(style.color || (solid ? pal.cardBg : pal.inkPrimary))}"`;
+      const hideText = ['small-circle', 'filled-circle'].includes(node.shape) && node.label === node.id;
+      let markup;
+      if (node.isGroup) {
+        markup = `<rect width="${m.width}" height="${m.height}" rx="10" ${attrs}/><path d="M 0 ${m.headerHeight} H ${m.width}" fill="none" stroke="${escapeXml(stroke)}" stroke-opacity="0.35"/>`;
+        markup += fcTextMarkup(m.lines, m.width / 2, 16 + m.fontSize, m.lineHeight, textAttributes);
+      } else {
+        markup = fcShapeMarkup(node, m, attrs);
+        if (!hideText) markup += fcTextMarkup(m.lines, m.width / 2, m.height / 2 - (m.lines.length - 1) * m.lineHeight / 2 + m.fontSize * 0.34 + m.textOffsetY, m.lineHeight, textAttributes);
+      }
+      return `<g class="diagram-node ${dimmed ? 'diagram-dimmed' : ''}" data-node-id="${escapeXml(node.id)}" data-shape="${escapeXml(node.shape)}" transform="translate(${p.x}, ${p.y})" opacity="${escapeXml(style.opacity || '1')}"><title>${escapeXml(node.tooltip || node.label || node.id)}</title>${markup}</g>`;
+    };
+    const groups = model.nodes.filter(node => node.isGroup).sort((a, b) => fcDepth(model, a) - fcDepth(model, b)).map(renderNode).join('');
+    const nodes = model.nodes.filter(node => !node.isGroup).map(renderNode).join('');
+    return `<g class="fc-groups-layer">${groups}</g><g class="fc-edges-layer">${edges}</g><g class="fc-nodes-layer">${nodes}</g><g class="fc-labels-layer">${labels.join('')}</g>`;
+  }
+
+  function fcBounds(model, positions, metrics, direction, opts = {}) {
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    const include = (x, y, width = 0, height = 0, pad = 4) => { minX = Math.min(minX, x - pad); minY = Math.min(minY, y - pad); maxX = Math.max(maxX, x + width + pad); maxY = Math.max(maxY, y + height + pad); };
+    for (const node of model.nodes) { const p = positions.get(node.id), m = metrics.get(node.id); if (p && m) include(p.x, p.y, m.width, m.height, Math.max(4, parseFloat(node.style?.['stroke-width']) || 0)); }
+    for (const route of computeFlowchartRoutes(model, positions, metrics, direction)) {
+      for (const key of ['p1', 'p2', 's1', 's2', 'c1', 'c2']) include(route[key].x, route[key].y, 0, 0, 12);
+      for (const point of route.waypoints || []) include(point.x, point.y, 0, 0, 12);
+      if (opts.showEdgeLabels !== false && route.edge.label) include(route.labelPos.x - route.labelMetric.width / 2, route.labelPos.y - route.labelMetric.height / 2, route.labelMetric.width, route.labelMetric.height);
+    }
+    if (!Number.isFinite(minX)) return { minX: 0, minY: 0, maxX: 800, maxY: 600, width: 800, height: 600 };
+    return { minX, minY, maxX, maxY, width: Math.max(100, maxX - minX), height: Math.max(100, maxY - minY) };
+  }
+
+  registerDiagramEngine({
+    type: 'flowchart', badge: 'FL', label: '流程图', keywords: ['flowchart', 'graph'], syntaxHint: 'flowchart / graph',
+    supportsDirection: true, defaultDirection: 'TB', layoutDirections: ['TB', 'LR', 'BT', 'RL'], edgeLabelOptionText: '分支与连线标签',
+    searchPlaceholder: '输入步骤名、判断条件或子图名...', emptySearchText: '没有匹配的流程节点', relayoutOpts: ['showEdgeLabels'],
+    match(code) { return /^[ \t]*(?:flowchart|graph)\b/m.test(code); },
+    findRawStart(text) {
+      const match = text.match(/^[ \t]*(?:flowchart|graph)\b/m);
+      if (!match) return -1;
+      // Preserve valid leading Mermaid configuration so the parser can surface
+      // its warnings. Ordinary Markdown/prose before a raw snippet is excluded.
+      let prefix = text.slice(0, match.index).replace(/^\uFEFF/, '');
+      prefix = prefix.replace(/^\s*---[^\n]*\n[\s\S]*?^---[ \t]*\r?$/m, '');
+      prefix = prefix.replace(/%%\{[\s\S]*?\}%%/g, '');
+      prefix = prefix.replace(/^[ \t]*%%[^\n]*(?:\n|$)/gm, '');
+      return prefix.trim() ? match.index : 0;
+    },
+    detectDirection(code) { const match = code.match(/^\s*(?:flowchart|graph)\s+(TB|TD|BT|LR|RL)\b/m); return match ? fcDirection(match[1]) : null; },
+    parse: parseMermaidFlowchart,
+    computeMetrics: computeFlowchartMetrics,
+    computeLayout: computeFlowchartLayout,
+    computeBounds: fcBounds,
+    renderSvg: fcRenderSvg,
+    onNodeDrag(model, nodeId, newPos, oldPos, positions) {
+      const shift = id => { for (const node of model.nodes.filter(item => item.parentId === id)) { const p = positions.get(node.id); if (p) positions.set(node.id, { x: p.x + newPos.x - oldPos.x, y: p.y + newPos.y - oldPos.y }); shift(node.id); } };
+      if (model.nodeMap.get(nodeId)?.isGroup) shift(nodeId);
+    },
+    getStatsText(model) { return `${model.nodes.filter(node => !node.isGroup).length} 个节点 · ${model.edges.length} 条连线${model.nodes.some(node => node.isGroup) ? ` · ${model.nodes.filter(node => node.isGroup).length} 个子图` : ''}`; },
+    getSearchItems(model) { return model.nodes.map(node => ({ id: node.id, title: node.label || node.id, subtitle: node.isGroup ? `${node.id} · 子图` : node.id })); },
+    getNodeFocusText(model, nodeId) {
+      const node = model.nodeMap.get(nodeId);
+      if (!node) return '';
+      return `已聚焦 <code>${escapeXml(node.label || node.id)}</code>${node.isGroup ? '（子图）' : ''} · ${model.edges.filter(edge => edge.to === nodeId).length} 条入边 · ${model.edges.filter(edge => edge.from === nodeId).length} 条出边`;
+    },
+    getEdgeHoverText(model, edgeId) {
+      const edge = model.edges.find(item => item.id === edgeId);
+      if (!edge) return '';
+      const from = model.nodeMap.get(edge.from)?.label || edge.from, to = model.nodeMap.get(edge.to)?.label || edge.to;
+      const type = edge.lineStyle === 'dotted' ? '虚线' : edge.lineStyle === 'thick' ? '粗线' : '连线';
+      return `<code>${escapeXml(from)}</code> ${edge.startArrow === 'arrow' ? '◀' : ''}──${edge.label ? ` ${escapeXml(edge.label)} ──` : ''}${edge.endArrow === 'arrow' ? '▶' : ''} <code>${escapeXml(to)}</code> · ${type}`;
+    },
+    renderLegendHtml() {
+      return `<div class="legend-title"><span>流程图（Flowchart）图例</span><span class="legend-title-hint">形状与画布一致</span></div><div class="legend-grid">
+        <span class="legend-icon"><svg viewBox="0 0 56 22"><rect x="8" y="3" width="40" height="16" fill="var(--card-bg)" stroke="currentColor"/></svg></span><span class="legend-desc"><span><strong>处理步骤</strong></span><span class="legend-syntax">A[步骤]</span></span>
+        <span class="legend-icon"><svg viewBox="0 0 56 22"><polygon points="28,2 48,11 28,20 8,11" fill="var(--card-bg)" stroke="currentColor"/></svg></span><span class="legend-desc"><span><strong>条件判断</strong></span><span class="legend-syntax">B{条件}</span></span>
+        <span class="legend-icon"><svg viewBox="0 0 56 22"><rect x="8" y="3" width="40" height="16" rx="8" fill="var(--card-bg)" stroke="currentColor"/></svg></span><span class="legend-desc"><span><strong>开始 / 结束</strong></span><span class="legend-syntax">C([开始])</span></span>
+        <span class="legend-icon"><svg viewBox="0 0 56 22"><path d="M 5 11 H 48 M 42 7 L 48 11 L 42 15" fill="none" stroke="currentColor"/></svg></span><span class="legend-desc"><span><strong>方向与分支</strong></span><span class="legend-syntax">--&gt;|是|</span></span>
+        </div><div class="legend-rule">支持矩形、菱形、圆形、数据库、文档等形状；实线、虚线、粗线与双向连接；嵌套子图、节点和连线样式。悬停连线查看分支说明。</div><div class="legend-sub">拖动节点或子图微调位置，点击聚焦上下游。<br/>快捷键：<span class="kbd">F</span> 全览 · <span class="kbd">/</span> 查找 · <span class="kbd">Esc</span> 清除选中</div>`;
+    },
+    renderExportHeaderRight({ palette: pal, rightEdge, hy, statsLabel, titleW, statsW, vbW, pad }) {
+      const stats = x => `<text x="${x}" y="${hy}" text-anchor="end" font-family='${FONT_SANS}' font-size="11" fill="${escapeXml(pal.inkMuted)}">${escapeXml(statsLabel)}</text>`;
+      const legendWidth = 184;
+      if (vbW - pad * 2 < titleW + statsW + legendWidth + 56) return stats(rightEdge);
+      const x = rightEdge - legendWidth, y = hy - 10, color = escapeXml(pal.inkMuted), fill = escapeXml(pal.cardBg);
+      const text = (dx, value) => `<text x="${x + dx}" y="${hy}" font-family='${FONT_SANS}' font-size="11" fill="${color}">${value}</text>`;
+      return stats(x - 20) +
+        `<rect x="${x}" y="${y}" width="17" height="11" fill="${fill}" stroke="${color}"/>${text(23, '步骤')}` +
+        `<polygon points="${x + 70},${y - 1} ${x + 80},${y + 5.5} ${x + 70},${y + 12} ${x + 60},${y + 5.5}" fill="${fill}" stroke="${color}"/>${text(86, '判断')}` +
+        `<path d="M ${x + 122} ${y + 5.5} H ${x + 142} M ${x + 137} ${y + 2} L ${x + 142} ${y + 5.5} L ${x + 137} ${y + 9}" fill="none" stroke="${color}"/>${text(148, '连线')}`;
+    }
+  });
+
   /* --- core/export.js --- */
   /**
    * Creates the full-canvas export controller (SVG / PNG 2x / PNG 3x / Transparent / Clipboard / Print).
@@ -3888,7 +5204,7 @@
     model: null,
     metrics: new Map(),
     positions: new Map(),
-    direction: 'LR', // 'LR' | 'TB'
+    direction: 'LR', // 'LR' | 'TB' | 'RL' | 'BT'
     theme: 'ivory',  // 'ivory' | 'paper' | 'blueprint'
     opts: {
       showComments: true,
@@ -4009,6 +5325,10 @@
     applyTransform();
   }
 
+  function getDirectionLabel(direction) {
+    return { LR: '横向布局', TB: '纵向布局', RL: '从右到左', BT: '从下到上' }[direction] || '纵向布局';
+  }
+
   function syncEngineUi() {
     const activeEngine = state.engine || DIAGRAM_ENGINES[0];
     if (!activeEngine) return;
@@ -4020,7 +5340,7 @@
 
     const dirBtn = document.getElementById('btn-direction');
     dirBtn.style.display = activeEngine.supportsDirection === false ? 'none' : '';
-    document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+    document.getElementById('direction-label').textContent = getDirectionLabel(state.direction);
 
     // Show only toggles applicable to the current diagram engine
     document.querySelectorAll('[data-opt][data-engines]').forEach(btn => {
@@ -4051,10 +5371,20 @@
     state.model = model;
     state.selectedNode = null;
     state.hoveredEdge = null;
-    state.direction = engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
+    state.direction = model.direction || engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
 
     document.getElementById('doc-title').textContent = state.title;
     document.getElementById('doc-stats').textContent = `${engine.label} · ${engine.getStatsText(model)}`;
+    const notices = document.getElementById('diagram-notices');
+    const warnings = model.warnings || [];
+    notices.hidden = warnings.length === 0;
+    notices.open = false;
+    document.getElementById('diagram-notices-summary').textContent = `${warnings.length} 项兼容提示`;
+    document.getElementById('diagram-notices-list').replaceChildren(...warnings.map(warning => {
+      const item = document.createElement('li');
+      item.textContent = typeof warning === 'string' ? warning : warning.message;
+      return item;
+    }));
 
     syncEmptyState();
     recomputeMetricsAndLayout(false);
@@ -4298,8 +5628,9 @@
   // Layout direction toggle
   document.getElementById('btn-direction').addEventListener('click', () => {
     if (!state.model || !state.engine) return;
-    state.direction = state.direction === 'LR' ? 'TB' : 'LR';
-    document.getElementById('direction-label').textContent = state.direction === 'LR' ? '横向布局' : '纵向布局';
+    const directions = state.engine.layoutDirections || ['LR', 'TB'];
+    state.direction = directions[(directions.indexOf(state.direction) + 1) % directions.length];
+    document.getElementById('direction-label').textContent = getDirectionLabel(state.direction);
     recomputeMetricsAndLayout(false);
     render();
     fitToScreen();

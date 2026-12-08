@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 // Register built-in engines
 import '../src/engines/er.js';
 import '../src/engines/state.js';
+import '../src/engines/flowchart.js';
 
 import {
   DIAGRAM_ENGINES,
@@ -13,9 +14,9 @@ import {
 import { parseMermaidER, computeErCardMetrics, computeErAutoLayout } from '../src/engines/er.js';
 import { parseMermaidState, computeStateLayoutAndMetrics } from '../src/engines/state.js';
 
-test('registry loads er and state engines', () => {
+test('registry loads er, state and flowchart engines', () => {
   const types = DIAGRAM_ENGINES.map(e => e.type);
-  assert.deepEqual(types, ['er', 'state']);
+  assert.deepEqual(types, ['er', 'state', 'flowchart']);
 });
 
 test('parses order stateDiagram-v2 from Markdown document', () => {

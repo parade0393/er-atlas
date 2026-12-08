@@ -1006,9 +1006,31 @@ html, body {
   line-height: 1.6;
 }
 
+.diagram-notices {
+  position: fixed;
+  top: 82px;
+  right: 24px;
+  z-index: 25;
+  max-width: min(440px, calc(100vw - 48px));
+  max-height: 40vh;
+  overflow: auto;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 14px;
+  background: var(--bg-ui);
+  box-shadow: var(--shadow-ui);
+  color: var(--ink-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.diagram-notices[hidden] { display: none; }
+.diagram-notices summary { cursor: pointer; color: var(--ink-primary); }
+.diagram-notices ul { margin: 8px 0 0; padding-left: 18px; }
+.diagram-notices li + li { margin-top: 6px; }
+
 /* Print mode */
 @media print {
-  .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state {
+  .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state, .diagram-notices {
     display: none !important;
   }
   #stage {

@@ -13,10 +13,11 @@ const CORE_FILES = [
   'core/layout.js',
   'core/router.js',
   'core/registry.js',
+  'core/flowchart-parser.js',
 ];
 
 // Preferred order for built-in engines; any additional src/engines/*.js is auto-discovered
-const PREFERRED_ENGINES = ['er.js', 'state.js'];
+const PREFERRED_ENGINES = ['er.js', 'state.js', 'flowchart.js'];
 
 const APP_FILES = [
   'core/export.js',
