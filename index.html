@@ -47,6 +47,14 @@
     --badge-fk-fg: #176A54;
     --badge-fk-bd: #B6E1D2;
 
+    /* Scalable diagram-type badge tones */
+    --tone-0-bg: #FFF1EA; --tone-0-fg: #B93809; --tone-0-bd: #F6C8B3;
+    --tone-1-bg: #ECF4FB; --tone-1-fg: #1F5785; --tone-1-bd: #BDD9F0;
+    --tone-2-bg: #EAF7F2; --tone-2-fg: #176A54; --tone-2-bd: #B6E1D2;
+    --tone-3-bg: #EEF2FF; --tone-3-fg: #3730A3; --tone-3-bd: #C7D2FE;
+    --tone-4-bg: #FDF2F8; --tone-4-fg: #9D174D; --tone-4-bd: #FBCFE8;
+    --tone-5-bg: #FEF3C7; --tone-5-fg: #92400E; --tone-5-bd: #FDE68A;
+
     --edge-stroke: #758090;
     --edge-highlight: #C2410C;
     --edge-label-bg: #FDFCF9;
@@ -100,6 +108,13 @@
     --badge-fk-bg: rgba(52, 211, 153, 0.14);
     --badge-fk-fg: #4ADE80;
     --badge-fk-bd: rgba(52, 211, 153, 0.32);
+
+    --tone-0-bg: rgba(249, 115, 22, 0.16); --tone-0-fg: #FB923C; --tone-0-bd: rgba(249, 115, 22, 0.36);
+    --tone-1-bg: rgba(56, 189, 248, 0.14); --tone-1-fg: #58C4F6; --tone-1-bd: rgba(56, 189, 248, 0.34);
+    --tone-2-bg: rgba(52, 211, 153, 0.14); --tone-2-fg: #4ADE80; --tone-2-bd: rgba(52, 211, 153, 0.32);
+    --tone-3-bg: rgba(129, 140, 248, 0.16); --tone-3-fg: #A5B4FC; --tone-3-bd: rgba(129, 140, 248, 0.34);
+    --tone-4-bg: rgba(244, 114, 182, 0.15); --tone-4-fg: #F472B6; --tone-4-bd: rgba(244, 114, 182, 0.32);
+    --tone-5-bg: rgba(251, 191, 36, 0.15); --tone-5-fg: #FBBF24; --tone-5-bd: rgba(251, 191, 36, 0.32);
 
     --edge-stroke: #647892;
     --edge-highlight: #F97316;
@@ -345,22 +360,55 @@
     stroke-linejoin: round;
   }
 
-  .diagram-select {
-    display: none;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 8px;
+  .btn[hidden] {
+    display: none !important;
+  }
+
+  .drawer-toggle-btn {
+    padding: 0 8px 0 9px;
+  }
+  .drawer-count-pill {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--bg-ui-hover);
+    color: var(--ink-secondary);
     border: 1px solid var(--border-ui);
-    background: var(--bg-ui-solid);
-    color: var(--ink-primary);
-    font-size: 12px;
-    font-family: var(--font-sans);
-    cursor: pointer;
-    max-width: 170px;
+    line-height: 1.35;
   }
-  .diagram-select.visible {
-    display: inline-block;
+  .drawer-toggle-btn.active .drawer-count-pill {
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
   }
+
+  /* Shared diagram-type badge */
+  .type-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    min-width: 24px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border-ui);
+    background: var(--bg-ui-hover);
+    color: var(--ink-secondary);
+    flex-shrink: 0;
+    line-height: 1;
+  }
+  .type-badge.tone-0 { background: var(--tone-0-bg); color: var(--tone-0-fg); border-color: var(--tone-0-bd); }
+  .type-badge.tone-1 { background: var(--tone-1-bg); color: var(--tone-1-fg); border-color: var(--tone-1-bd); }
+  .type-badge.tone-2 { background: var(--tone-2-bg); color: var(--tone-2-fg); border-color: var(--tone-2-bd); }
+  .type-badge.tone-3 { background: var(--tone-3-bg); color: var(--tone-3-fg); border-color: var(--tone-3-bd); }
+  .type-badge.tone-4 { background: var(--tone-4-bg); color: var(--tone-4-fg); border-color: var(--tone-4-bd); }
+  .type-badge.tone-5 { background: var(--tone-5-bg); color: var(--tone-5-fg); border-color: var(--tone-5-bd); }
 
   /* Dropdown menus */
   .dropdown-wrap {
@@ -695,13 +743,13 @@
     color: var(--ink-primary);
   }
 
-  /* Quick Search Popover */
+  /* Quick Search / Command Palette */
   .search-box {
     position: fixed;
     top: 66px;
     left: 50%;
     transform: translateX(-50%);
-    width: 340px;
+    width: min(400px, calc(100vw - 32px));
     background: var(--bg-ui-solid);
     border: 1px solid var(--border-strong);
     border-radius: 13px;
@@ -714,6 +762,58 @@
     display: block;
     animation: popIn 0.12s ease;
   }
+  .search-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px 6px;
+    border-bottom: 1px solid var(--border-ui);
+    background: var(--card-header-bg);
+  }
+  .search-tabs[hidden] {
+    display: none !important;
+  }
+  .search-tab-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .search-tab {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 11.5px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: background 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+  .search-tab:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+  .search-tab.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+    font-weight: 600;
+  }
+  .search-tab span {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.78;
+  }
+  .search-kbd-hint {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
   .search-input {
     width: 100%;
     border: none;
@@ -722,27 +822,48 @@
     color: var(--ink-primary);
     font-family: var(--font-sans);
     font-size: 13.5px;
-    padding: 12px 14px;
+    padding: 11px 14px;
     border-bottom: 1px solid var(--border-ui);
   }
   .search-results {
-    max-height: 240px;
+    max-height: 290px;
     overflow-y: auto;
     padding: 5px;
+  }
+  .search-section-header {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-muted);
+    padding: 6px 9px 4px;
   }
   .search-row {
     width: 100%;
     border: none;
     background: transparent;
     color: var(--ink-primary);
-    padding: 8px 10px;
+    padding: 7px 10px;
     border-radius: 8px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 10px;
     font-size: 12.5px;
     text-align: left;
+  }
+  .search-row-main {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    flex: 1;
+  }
+  .search-row-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .search-row:hover, .search-row.active {
     background: var(--accent-soft);
@@ -750,8 +871,490 @@
   }
   .search-row code {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: 10.5px;
     opacity: 0.72;
+    flex-shrink: 0;
+  }
+  .search-row-current {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 26%, transparent);
+    flex-shrink: 0;
+  }
+
+  /* Left Collapsible Diagram Navigator Drawer */
+  .diagram-drawer {
+    position: fixed;
+    left: 16px;
+    top: 70px;
+    bottom: 66px;
+    width: 264px;
+    z-index: 22;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-ui);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-ui);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-ui);
+    transform: translateX(-20px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.18s ease, visibility 0.18s ease;
+  }
+  .diagram-drawer.open {
+    transform: translateX(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .drawer-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 10px 8px 13px;
+    border-bottom: 1px solid var(--border-ui);
+    flex-shrink: 0;
+  }
+  .drawer-heading {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .drawer-title {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+  .drawer-total {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--bg-ui-hover);
+    color: var(--ink-secondary);
+    border: 1px solid var(--border-ui);
+  }
+  .drawer-actions {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .drawer-action-btn {
+    width: 26px !important;
+    height: 26px !important;
+    border-radius: 7px !important;
+  }
+  .drawer-action-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .drawer-search-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+    padding: 8px 10px 0;
+    flex-shrink: 0;
+  }
+  .drawer-search-wrap[hidden] {
+    display: none !important;
+  }
+  .drawer-search-icon {
+    position: absolute;
+    left: 19px;
+    width: 13px;
+    height: 13px;
+    stroke: var(--ink-muted);
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    pointer-events: none;
+  }
+  .drawer-search-input {
+    width: 100%;
+    height: 30px;
+    padding: 0 26px 0 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border-ui);
+    background: var(--bg-ui-solid);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.14s ease;
+  }
+  .drawer-search-input:focus {
+    border-color: var(--accent);
+  }
+  .drawer-search-clear {
+    position: absolute;
+    right: 16px;
+    border: none;
+    background: transparent;
+    color: var(--ink-muted);
+    font-size: 15px;
+    line-height: 1;
+    width: 20px;
+    height: 20px;
+    border-radius: 5px;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .drawer-search-clear:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+  .drawer-search-clear[hidden] {
+    display: none !important;
+  }
+
+  .drawer-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 10px 7px;
+    border-bottom: 1px solid var(--border-ui);
+    flex-shrink: 0;
+  }
+  .drawer-filter-bar[hidden] {
+    display: none !important;
+  }
+  .drawer-type-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 5px;
+    flex: 1;
+    min-width: 0;
+  }
+  .drawer-filter-bar.many-types .drawer-type-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  .drawer-filter-bar.many-types .drawer-type-pills::-webkit-scrollbar {
+    display: none;
+  }
+  .type-filter-pill {
+    border: 1px solid var(--border-ui);
+    background: var(--bg-ui-solid);
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 500;
+    height: 24px;
+    padding: 0 7px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+  .type-filter-pill:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+  .type-filter-pill.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 36%, transparent);
+    font-weight: 600;
+  }
+  .type-filter-pill .pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .type-filter-pill .pill-dot.tone-0 { background: var(--tone-0-fg); }
+  .type-filter-pill .pill-dot.tone-1 { background: var(--tone-1-fg); }
+  .type-filter-pill .pill-dot.tone-2 { background: var(--tone-2-fg); }
+  .type-filter-pill .pill-dot.tone-3 { background: var(--tone-3-fg); }
+  .type-filter-pill .pill-dot.tone-4 { background: var(--tone-4-fg); }
+  .type-filter-pill .pill-dot.tone-5 { background: var(--tone-5-fg); }
+  .type-filter-pill .pill-count {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    opacity: 0.72;
+  }
+
+  .drawer-type-more-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .drawer-type-more-wrap[hidden] {
+    display: none !important;
+  }
+  .drawer-type-more-btn {
+    height: 24px !important;
+    padding: 0 7px !important;
+    font-size: 11px !important;
+    border: 1px solid var(--border-ui) !important;
+    background: var(--bg-ui-solid) !important;
+    border-radius: 99px !important;
+    gap: 3px !important;
+  }
+  .drawer-type-more-btn svg {
+    width: 12px;
+    height: 12px;
+  }
+  .drawer-type-menu {
+    left: auto !important;
+    right: 0 !important;
+    min-width: 184px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .drawer-type-menu .menu-item.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .drawer-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .drawer-list::-webkit-scrollbar {
+    width: 5px;
+  }
+  .drawer-list::-webkit-scrollbar-thumb {
+    background: var(--border-strong);
+    border-radius: 99px;
+  }
+  .drawer-list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .drawer-group {
+    margin-bottom: 4px;
+  }
+  .drawer-group-header {
+    width: 100%;
+    border: none;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 600;
+    padding: 6px 7px 4px;
+    border-radius: 7px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .drawer-group-header:hover {
+    background: var(--bg-ui-hover);
+    color: var(--ink-primary);
+  }
+  .drawer-group-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .drawer-group-chevron {
+    width: 12px;
+    height: 12px;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.14s ease;
+    flex-shrink: 0;
+  }
+  .drawer-group.collapsed .drawer-group-chevron {
+    transform: rotate(-90deg);
+  }
+  .drawer-group.collapsed .drawer-group-items {
+    display: none;
+  }
+  .drawer-group-items {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-top: 2px;
+  }
+
+  .diagram-item {
+    position: relative;
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    padding: 7px 9px 7px 10px;
+    border-radius: 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    text-align: left;
+    transition: background 0.12s ease, border-color 0.12s ease;
+  }
+  .diagram-item:hover {
+    background: var(--bg-ui-hover);
+  }
+  .diagram-item.active {
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 26%, transparent);
+  }
+  .diagram-item.active::before {
+    content: "";
+    position: absolute;
+    left: 3px;
+    top: 7px;
+    bottom: 7px;
+    width: 3px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+  .diagram-item .type-badge {
+    margin-top: 1px;
+  }
+  .diagram-item-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .diagram-item-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    color: var(--ink-primary);
+    line-height: 1.35;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: break-word;
+  }
+  .diagram-item.active .diagram-item-title {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .diagram-item-meta {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--ink-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .drawer-empty {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .drawer-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 7px 8px;
+    border-top: 1px solid var(--border-ui);
+    flex-shrink: 0;
+  }
+  .drawer-step-btn {
+    height: 27px !important;
+    padding: 0 7px !important;
+    font-size: 11.5px !important;
+    gap: 3px !important;
+  }
+  .drawer-step-btn svg {
+    width: 13px;
+    height: 13px;
+  }
+  .drawer-step-pos {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* Bottom-Center Compact Quick Switcher Dock */
+  .diagram-dock {
+    position: fixed;
+    left: 50%;
+    bottom: 16px;
+    z-index: 21;
+    transform: translateX(-50%) translateY(10px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease, visibility 0.16s ease;
+  }
+  .diagram-dock.visible {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+  .dock-group {
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .dock-current-btn {
+    max-width: min(320px, calc(100vw - 260px));
+    padding: 0 8px;
+    gap: 7px;
+    color: var(--ink-primary);
+  }
+  .dock-title {
+    font-size: 12.5px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .dock-pos {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    flex-shrink: 0;
+  }
+  .dock-chevron {
+    width: 13px !important;
+    height: 13px !important;
+    color: var(--ink-muted);
+  }
+
+  /* Prevent bottom-left focus pill from colliding with centered dock */
+  body.dock-visible .bottom-left {
+    flex-direction: column-reverse;
+    align-items: flex-start;
   }
 
   /* Import / Paste Modal */
@@ -918,22 +1521,52 @@
     display: none !important;
   }
 
+  .supported-types-block {
+    margin-bottom: 20px;
+  }
+  .supported-types-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--ink-muted);
+    margin-bottom: 8px;
+    letter-spacing: 0.02em;
+  }
   .type-chips {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    margin-bottom: 20px;
   }
   .type-chip {
-    font-family: var(--font-mono);
-    font-size: 11px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--font-sans);
+    font-size: 11.5px;
     color: var(--ink-secondary);
     background: var(--bg-ui-hover);
     border: 1px solid var(--border-ui);
     border-radius: 99px;
+    padding: 3px 10px 3px 5px;
+  }
+  .type-chip .type-badge {
+    height: 17px;
+    min-width: 22px;
+    border-radius: 99px;
+    font-size: 9.5px;
+  }
+  .type-chip-more {
+    cursor: pointer;
     padding: 3px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+  }
+  .type-chip-more:hover {
+    border-color: var(--accent);
   }
 
   /* Empty Welcome State */
@@ -1037,9 +1670,19 @@
   .diagram-notices ul { margin: 8px 0 0; padding-left: 18px; }
   .diagram-notices li + li { margin-top: 6px; }
 
+  @media (max-width: 960px) {
+    .diagram-drawer {
+      width: min(290px, calc(100vw - 32px));
+      box-shadow: var(--shadow-modal);
+    }
+    .doc-title {
+      max-width: 160px;
+    }
+  }
+
   /* Print mode */
   @media print {
-    .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state, .diagram-notices {
+    .topbar, .bottom-left, .bottom-right, .legend-panel, .search-box, .modal-backdrop, .toast, .drop-overlay, .empty-state, .diagram-notices, .diagram-drawer, .diagram-dock {
       display: none !important;
     }
     #stage {
@@ -1074,7 +1717,10 @@
       <div class="empty-desc">
         直接把本地 <code>.md</code> / <code>.mmd</code> 文件拖入页面，或粘贴 Mermaid 代码即可浏览并高清导出。纯本地运行，无广告、无需登录。
       </div>
-      <div class="type-chips" id="supported-type-chips"></div>
+      <div class="supported-types-block">
+        <div class="supported-types-label" id="supported-types-label"></div>
+        <div class="type-chips" id="supported-type-chips"></div>
+      </div>
       <div class="empty-actions">
         <button class="btn primary" id="btn-empty-open">
           <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
@@ -1103,7 +1749,11 @@
         </div>
       </div>
 
-      <select id="diagram-select" class="diagram-select" title="切换文档中的 Mermaid 图表"></select>
+      <button class="btn drawer-toggle-btn" id="btn-toggle-drawer" hidden title="展开或收起图表目录 (B)">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" x2="9" y1="4" y2="20"/></svg>
+        <span>目录</span>
+        <span class="drawer-count-pill" id="drawer-toggle-count">1/1</span>
+      </button>
 
       <div class="sep"></div>
 
@@ -1121,7 +1771,7 @@
 
     <!-- Right: Layout, View Options, Export -->
     <div class="bar-group">
-      <button class="btn" id="btn-search" title="快速定位节点 (/)">
+      <button class="btn" id="btn-search" title="快速定位节点或切换图表 (/ 或 Ctrl+K)">
         <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
         定位
       </button>
@@ -1252,6 +1902,73 @@
     </div>
   </header>
 
+  <!-- Left Collapsible Diagram Navigator Drawer (multi-diagram documents) -->
+  <aside class="diagram-drawer" id="diagram-drawer" aria-label="图表目录">
+    <div class="drawer-header">
+      <div class="drawer-heading">
+        <span class="drawer-title">图表目录</span>
+        <span class="drawer-total" id="drawer-total">0</span>
+      </div>
+      <div class="drawer-actions">
+        <button class="btn icon-only drawer-action-btn" id="btn-drawer-group" hidden title="按图表类型分组显示">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        </button>
+        <button class="btn icon-only drawer-action-btn" id="btn-drawer-close" title="收起图表目录 (B)">
+          <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer-search-wrap" id="drawer-search-wrap" hidden>
+      <svg class="drawer-search-icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input class="drawer-search-input" id="drawer-search-input" type="text" placeholder="筛选图表标题或类型..." autocomplete="off" />
+      <button class="drawer-search-clear" id="btn-drawer-search-clear" hidden title="清空筛选">×</button>
+    </div>
+
+    <div class="drawer-filter-bar" id="drawer-filter-bar" hidden>
+      <div class="drawer-type-pills" id="drawer-type-pills"></div>
+      <div class="drawer-type-more-wrap" id="drawer-type-more-wrap" hidden>
+        <button class="btn drawer-type-more-btn" id="btn-drawer-type-more" title="查看全部图表类型">
+          <span id="drawer-type-more-label">全部类型</span>
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="dropdown-menu align-left drawer-type-menu" id="drawer-type-menu"></div>
+      </div>
+    </div>
+
+    <div class="drawer-list" id="diagram-list" role="listbox" aria-label="文档中的图表列表"></div>
+
+    <div class="drawer-footer">
+      <button class="btn drawer-step-btn" id="btn-drawer-prev" title="上一张图表 ([)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+        上一张
+      </button>
+      <span class="drawer-step-pos" id="drawer-step-pos">1 / 1</span>
+      <button class="btn drawer-step-btn" id="btn-drawer-next" title="下一张图表 (])">
+        下一张
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Bottom Center: Compact Switcher Dock (shown when multi-diagram drawer is collapsed) -->
+  <div class="diagram-dock" id="diagram-dock" aria-label="快速切换图表">
+    <div class="bar-group dock-group">
+      <button class="btn icon-only" id="btn-dock-prev" title="上一张图表 ([)">
+        <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="btn dock-current-btn" id="btn-dock-open" title="展开图表目录 (B)">
+        <span class="type-badge" id="dock-type-badge">ER</span>
+        <span class="dock-title" id="dock-title">图表</span>
+        <span class="dock-pos" id="dock-pos">1/1</span>
+        <svg class="dock-chevron" viewBox="0 0 24 24"><polyline points="18 15 12 9 6 15"/></svg>
+      </button>
+      <button class="btn icon-only" id="btn-dock-next" title="下一张图表 (])">
+        <svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+    </div>
+  </div>
+
   <!-- Bottom Left: Legend Button + Active Focus Pill -->
   <div class="bottom-left">
     <div class="bar-group">
@@ -1295,6 +2012,14 @@
   </details>
 
   <div class="search-box" id="search-box">
+    <div class="search-tabs" id="search-tabs" hidden>
+      <div class="search-tab-group">
+        <button class="search-tab active" data-search-scope="all">全部</button>
+        <button class="search-tab" data-search-scope="diagrams">图表 <span id="search-tab-diagrams-count"></span></button>
+        <button class="search-tab" data-search-scope="nodes">节点</button>
+      </div>
+      <span class="search-kbd-hint">Tab 切换 · ↑↓</span>
+    </div>
     <input class="search-input" id="search-input" type="text" placeholder="输入名称快速定位..." autocomplete="off" />
     <div class="search-results" id="search-results"></div>
   </div>
@@ -1977,6 +2702,189 @@
       throw new Error(`检测到暂未支持的 Mermaid 图表类型（${[...unsupportedHeaders].join('、')}），当前支持：${getSupportedTypesSummary()}。`);
     }
     throw new Error(`未检测到受支持的 Mermaid 图表定义，当前支持：${getSupportedTypesSummary()}。`);
+  }
+
+  /* --- core/navigator.js --- */
+  /* ============================================================================
+   * MULTI-DIAGRAM NAVIGATOR & SCALABLE TYPE HELPERS
+   * Pure data/filtering/grouping/stepping helpers (DOM-free, unit-testable)
+   * ========================================================================== */
+
+  const KNOWN_TYPE_TONES = {
+    er: 0,
+    state: 1,
+    flowchart: 2,
+    sequence: 3,
+    class: 4,
+    gantt: 5,
+    mindmap: 3,
+    timeline: 5,
+    journey: 4
+  };
+
+  const ENGINE_TONE_COUNT = 6;
+
+  function getEngineToneIndex(type) {
+    if (!type) return 0;
+    if (Object.prototype.hasOwnProperty.call(KNOWN_TYPE_TONES, type)) {
+      return KNOWN_TYPE_TONES[type];
+    }
+    let hash = 0;
+    const s = String(type);
+    for (let i = 0; i < s.length; i++) {
+      hash = ((hash << 5) - hash + s.charCodeAt(i)) | 0;
+    }
+    return Math.abs(hash) % ENGINE_TONE_COUNT;
+  }
+
+  function summarizeDiagramTypes(diagrams) {
+    const map = new Map();
+    for (const diagram of diagrams || []) {
+      const type = diagram.type || (diagram.engine && diagram.engine.type) || 'unknown';
+      let entry = map.get(type);
+      if (!entry) {
+        entry = {
+          type,
+          badge: (diagram.engine && diagram.engine.badge) || type.slice(0, 2).toUpperCase(),
+          label: (diagram.engine && diagram.engine.label) || type,
+          syntaxHint: (diagram.engine && (diagram.engine.syntaxHint || (diagram.engine.keywords && diagram.engine.keywords[0]))) || type,
+          tone: getEngineToneIndex(type),
+          count: 0
+        };
+        map.set(type, entry);
+      }
+      entry.count++;
+    }
+    return [...map.values()];
+  }
+
+  function filterDiagrams(diagrams, { typeFilter = 'all', query = '' } = {}) {
+    const needle = String(query || '').trim().toLowerCase();
+    const result = [];
+    (diagrams || []).forEach((diagram, index) => {
+      const type = diagram.type || (diagram.engine && diagram.engine.type) || '';
+      if (typeFilter && typeFilter !== 'all' && type !== typeFilter) return;
+      if (needle) {
+        const hay = [
+          diagram.title || '',
+          type,
+          (diagram.engine && diagram.engine.label) || '',
+          (diagram.engine && diagram.engine.badge) || '',
+          (diagram.engine && diagram.engine.syntaxHint) || '',
+          String(index + 1)
+        ].join(' ').toLowerCase();
+        if (!hay.includes(needle)) return;
+      }
+      result.push({ diagram, index });
+    });
+    return result;
+  }
+
+  function groupFilteredDiagrams(filteredEntries) {
+    const groups = new Map();
+    for (const entry of filteredEntries || []) {
+      const { diagram } = entry;
+      const type = diagram.type || (diagram.engine && diagram.engine.type) || 'unknown';
+      let group = groups.get(type);
+      if (!group) {
+        group = {
+          type,
+          badge: (diagram.engine && diagram.engine.badge) || type.slice(0, 2).toUpperCase(),
+          label: (diagram.engine && diagram.engine.label) || type,
+          tone: getEngineToneIndex(type),
+          items: []
+        };
+        groups.set(type, group);
+      }
+      group.items.push(entry);
+    }
+    return [...groups.values()];
+  }
+
+  function stepDiagramIndex(diagrams, currentIdx, delta, filterOpts = {}) {
+    const list = diagrams || [];
+    if (list.length <= 1) {
+      return { nextIndex: null, position: list.length ? 1 : 0, total: list.length };
+    }
+    const filtered = filterDiagrams(list, filterOpts);
+    const pool = filtered.length > 0 ? filtered.map(e => e.index) : list.map((_, i) => i);
+    const pos = pool.indexOf(currentIdx);
+
+    if (pos === -1) {
+      const target = delta > 0 ? pool[0] : pool[pool.length - 1];
+      const targetPos = pool.indexOf(target);
+      return { nextIndex: target, position: targetPos + 1, total: pool.length };
+    }
+
+    const nextPos = pos + (delta >= 0 ? 1 : -1);
+    if (nextPos < 0 || nextPos >= pool.length) {
+      return { nextIndex: null, position: pos + 1, total: pool.length };
+    }
+    return { nextIndex: pool[nextPos], position: nextPos + 1, total: pool.length };
+  }
+
+  function formatSupportedTypesInfo(engines, { maxInline = 4, emptyMaxVisible = 6 } = {}) {
+    const list = engines || [];
+    const total = list.length;
+    const inlineOverflow = total > maxInline;
+    const inlineEngines = inlineOverflow ? list.slice(0, Math.max(1, maxInline - 1)) : list;
+
+    const emptyOverflow = total > emptyMaxVisible;
+    const emptyVisibleEngines = emptyOverflow ? list.slice(0, Math.max(1, emptyMaxVisible - 1)) : list;
+    const emptyHiddenCount = emptyOverflow ? total - emptyVisibleEngines.length : 0;
+
+    return {
+      total,
+      inlineEngines,
+      inlineOverflow,
+      emptyVisibleEngines,
+      emptyOverflow,
+      emptyHiddenCount
+    };
+  }
+
+  function buildQuickPaletteItems({
+    diagrams = [],
+    currentDiagramIdx = 0,
+    nodes = [],
+    scope = 'all',
+    query = ''
+  } = {}) {
+    const needle = String(query || '').trim().toLowerCase();
+    const items = [];
+    const hasMultiDiagrams = diagrams.length > 1;
+
+    if (hasMultiDiagrams && (scope === 'all' || scope === 'diagrams')) {
+      const matchedDiagrams = filterDiagrams(diagrams, { typeFilter: 'all', query: needle });
+      for (const { diagram, index } of matchedDiagrams) {
+        const type = diagram.type || (diagram.engine && diagram.engine.type) || 'unknown';
+        items.push({
+          kind: 'diagram',
+          index,
+          title: diagram.title || `图表 #${index + 1}`,
+          badge: (diagram.engine && diagram.engine.badge) || type.slice(0, 2).toUpperCase(),
+          label: (diagram.engine && diagram.engine.label) || type,
+          tone: getEngineToneIndex(type),
+          active: index === currentDiagramIdx
+        });
+      }
+    }
+
+    if (scope === 'all' || scope === 'nodes') {
+      for (const node of nodes || []) {
+        const hay = [node.id || '', node.title || '', node.subtitle || ''].join(' ').toLowerCase();
+        if (!needle || hay.includes(needle)) {
+          items.push({
+            kind: 'node',
+            id: node.id,
+            title: node.title || node.id,
+            subtitle: node.subtitle || node.id
+          });
+        }
+      }
+    }
+
+    return items;
   }
 
   /* --- core/flowchart-parser.js --- */
@@ -5198,6 +6106,16 @@
   const state = {
     diagrams: [],
     currentDiagramIdx: 0,
+    diagramCache: new Map(),
+    drawerOpen: false,
+    drawerQuery: '',
+    drawerTypeFilter: 'all',
+    drawerGroupByType: false,
+    drawerCollapsedGroups: new Set(),
+    searchScope: 'all',
+    searchActiveIdx: 0,
+    searchItems: [],
+    emptyTypesExpanded: false,
     engine: null,
     title: 'ER Atlas',
     source: '',
@@ -5307,17 +6225,22 @@
     }
   }
 
+  function isDrawerOpenDesktop() {
+    return state.diagrams.length > 1 && state.drawerOpen && window.innerWidth >= 960;
+  }
+
   function fitToScreen() {
     const stage = document.getElementById('stage');
     const rect = stage.getBoundingClientRect();
     const bounds = computeContentBounds();
     const padTop = 78;
-    const padBottom = 68;
-    const padX = 48;
-    const availW = Math.max(200, rect.width - padX * 2);
+    const padBottom = state.diagrams.length > 1 && !state.drawerOpen ? 76 : 68;
+    const padLeft = isDrawerOpenDesktop() ? 296 : 48;
+    const padRight = 48;
+    const availW = Math.max(200, rect.width - padLeft - padRight);
     const availH = Math.max(200, rect.height - padTop - padBottom);
     const scale = Math.min(1.15, Math.max(0.25, Math.min(availW / bounds.width, availH / bounds.height)));
-    const x = (rect.width - bounds.width * scale) / 2 - bounds.minX * scale;
+    const x = padLeft + (availW - bounds.width * scale) / 2 - bounds.minX * scale;
     const y = padTop + (availH - bounds.height * scale) / 2 - bounds.minY * scale;
 
     state.view = { x, y, scale };
@@ -5334,8 +6257,13 @@
     if (!activeEngine) return;
 
     document.getElementById('brand-mark').textContent = state.engine ? activeEngine.badge : 'ER';
-    document.getElementById('legend-panel').innerHTML = activeEngine.renderLegendHtml();
-    document.getElementById('search-input').placeholder = activeEngine.searchPlaceholder || '输入名称快速定位...';
+    const multiHint = state.diagrams.length > 1
+      ? `<div class="legend-sub" style="margin-top:8px;padding-top:8px;">多图导航：<span class="kbd">[</span> / <span class="kbd">]</span> 切换上下张 · <span class="kbd">B</span> 展开/收起目录 · <span class="kbd">Ctrl</span>+<span class="kbd">K</span> 搜图表与节点</div>`
+      : '';
+    document.getElementById('legend-panel').innerHTML = activeEngine.renderLegendHtml() + multiHint;
+    document.getElementById('search-input').placeholder = state.diagrams.length > 1
+      ? '搜索图表标题或当前节点...'
+      : (activeEngine.searchPlaceholder || '输入名称快速定位...');
     document.getElementById('opt-edge-labels-text').textContent = activeEngine.edgeLabelOptionText || '连线说明标签';
 
     const dirBtn = document.getElementById('btn-direction');
@@ -5359,19 +6287,35 @@
     syncEngineUi();
   }
 
-  function loadDiagramObject(diagram) {
+  function saveCurrentDiagramCache() {
+    if (!state.model || !state.diagrams[state.currentDiagramIdx]) return;
+    state.diagramCache.set(state.currentDiagramIdx, {
+      direction: state.direction,
+      positions: new Map([...state.positions].map(([k, v]) => [k, { ...v }])),
+      userMovedViewport: state.userMovedViewport,
+      view: { ...state.view }
+    });
+  }
+
+  function loadDiagramObject(diagram, { restoreCache = false } = {}) {
     const engine = diagram.engine || findEngineForCode(diagram.code);
     if (!engine) {
       throw new Error(`未找到匹配的图表引擎，当前支持：${getSupportedTypesSummary()}`);
     }
     const model = engine.parse(diagram.code);
+    const cached = restoreCache ? state.diagramCache.get(state.currentDiagramIdx) : null;
+
     state.engine = engine;
     state.title = diagram.title || `未命名${engine.label}`;
     state.source = diagram.code;
     state.model = model;
     state.selectedNode = null;
     state.hoveredEdge = null;
-    state.direction = model.direction || engine.detectDirection(diagram.code) || engine.defaultDirection || 'LR';
+    state.direction = (cached && cached.direction)
+      || model.direction
+      || engine.detectDirection(diagram.code)
+      || engine.defaultDirection
+      || 'LR';
 
     document.getElementById('doc-title').textContent = state.title;
     document.getElementById('doc-stats').textContent = `${engine.label} · ${engine.getStatsText(model)}`;
@@ -5387,29 +6331,245 @@
     }));
 
     syncEmptyState();
-    recomputeMetricsAndLayout(false);
+    state.metrics = engine.computeMetrics(model, state.opts, state.direction);
+    if (cached && cached.positions && cached.positions.size === state.metrics.size) {
+      state.positions = new Map([...cached.positions].map(([k, v]) => [k, { ...v }]));
+    } else {
+      state.positions = engine.computeLayout(model, state.metrics, state.direction, state.opts);
+    }
     render();
-    fitToScreen();
+    if (cached && cached.userMovedViewport && cached.view) {
+      state.view = { ...cached.view };
+      state.userMovedViewport = true;
+      applyTransform();
+    } else {
+      fitToScreen();
+    }
+    syncNavigatorUi({ scrollActive: true });
+  }
+
+  function switchToDiagram(idx, { closeMobileDrawer = false } = {}) {
+    if (idx == null || !state.diagrams[idx]) return;
+    if (idx === state.currentDiagramIdx && state.model) return;
+    saveCurrentDiagramCache();
+    state.currentDiagramIdx = idx;
+    if (closeMobileDrawer && window.innerWidth < 960) {
+      state.drawerOpen = false;
+    }
+    try {
+      loadDiagramObject(state.diagrams[idx], { restoreCache: true });
+    } catch (err) {
+      showToast('解析失败：' + err.message);
+    }
+  }
+
+  function stepDiagram(delta) {
+    const filterOpts = { typeFilter: state.drawerTypeFilter, query: state.drawerQuery };
+    const res = stepDiagramIndex(state.diagrams, state.currentDiagramIdx, delta, filterOpts);
+    if (res.nextIndex != null) {
+      switchToDiagram(res.nextIndex);
+    }
+  }
+
+  function setDrawerOpen(open) {
+    if (state.diagrams.length <= 1) open = false;
+    if (state.drawerOpen === open) return;
+    state.drawerOpen = open;
+    syncNavigatorUi({ scrollActive: open });
+    if (state.model && !state.userMovedViewport) {
+      fitToScreen();
+    }
+  }
+
+  function renderDiagramItemHtml(diagram, index, { hideTypeInMeta = false } = {}) {
+    const active = index === state.currentDiagramIdx;
+    const engine = diagram.engine || findEngineForCode(diagram.code);
+    const type = diagram.type || (engine && engine.type) || 'unknown';
+    const badge = (engine && engine.badge) || type.slice(0, 2).toUpperCase();
+    const label = (engine && engine.label) || type;
+    const tone = getEngineToneIndex(type);
+    const numStr = `#${String(index + 1).padStart(2, '0')}`;
+    const metaText = hideTypeInMeta ? numStr : `${numStr} · ${label}`;
+    const safeTitle = escapeXml(diagram.title || `图表 ${numStr}`);
+
+    return `
+      <button class="diagram-item ${active ? 'active' : ''}" role="option" aria-selected="${active}" data-diagram-idx="${index}" title="${safeTitle}">
+        <span class="type-badge tone-${tone}">${escapeXml(badge)}</span>
+        <span class="diagram-item-body">
+          <span class="diagram-item-title">${safeTitle}</span>
+          <span class="diagram-item-meta">${escapeXml(metaText)}</span>
+        </span>
+      </button>`;
+  }
+
+  function syncNavigatorUi({ scrollActive = false } = {}) {
+    const count = state.diagrams.length;
+    const isMulti = count > 1;
+    const toggleBtn = document.getElementById('btn-toggle-drawer');
+    const drawerEl = document.getElementById('diagram-drawer');
+    const dockEl = document.getElementById('diagram-dock');
+
+    toggleBtn.hidden = !isMulti;
+    if (!isMulti) {
+      state.drawerOpen = false;
+      drawerEl.classList.remove('open');
+      drawerEl.setAttribute('aria-hidden', 'true');
+      dockEl.classList.remove('visible');
+      dockEl.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('dock-visible');
+      return;
+    }
+
+    const curIdx = state.currentDiagramIdx;
+    const curDiagram = state.diagrams[curIdx];
+    const curEngine = (curDiagram && curDiagram.engine) || state.engine;
+    const curTone = getEngineToneIndex(curDiagram && curDiagram.type);
+    const posText = `${curIdx + 1}/${count}`;
+
+    // Topbar toggle
+    toggleBtn.classList.toggle('active', state.drawerOpen);
+    document.getElementById('drawer-toggle-count').textContent = posText;
+
+    // Drawer & bottom dock visibility
+    drawerEl.classList.toggle('open', state.drawerOpen);
+    drawerEl.setAttribute('aria-hidden', String(!state.drawerOpen));
+    const showDock = !state.drawerOpen;
+    dockEl.classList.toggle('visible', showDock);
+    dockEl.setAttribute('aria-hidden', String(!showDock));
+    document.body.classList.toggle('dock-visible', showDock);
+
+    // Filter & type summaries
+    const typeSummaries = summarizeDiagramTypes(state.diagrams);
+    if (state.drawerTypeFilter !== 'all' && !typeSummaries.some(t => t.type === state.drawerTypeFilter)) {
+      state.drawerTypeFilter = 'all';
+    }
+    const filterOpts = { typeFilter: state.drawerTypeFilter, query: state.drawerQuery };
+    const filtered = filterDiagrams(state.diagrams, filterOpts);
+    const prevStep = stepDiagramIndex(state.diagrams, curIdx, -1, filterOpts);
+    const nextStep = stepDiagramIndex(state.diagrams, curIdx, 1, filterOpts);
+
+    // Update bottom dock
+    const dockBadge = document.getElementById('dock-type-badge');
+    dockBadge.className = `type-badge tone-${curTone}`;
+    dockBadge.textContent = (curEngine && curEngine.badge) || 'DG';
+    document.getElementById('dock-title').textContent = (curDiagram && curDiagram.title) || state.title;
+    document.getElementById('dock-pos').textContent = posText;
+    document.getElementById('btn-dock-prev').disabled = prevStep.nextIndex == null;
+    document.getElementById('btn-dock-next').disabled = nextStep.nextIndex == null;
+
+    // Drawer header & controls
+    document.getElementById('drawer-total').textContent = String(count);
+    const groupBtn = document.getElementById('btn-drawer-group');
+    const canGroup = typeSummaries.length > 1 && count >= 3;
+    groupBtn.hidden = !canGroup;
+    if (!canGroup) state.drawerGroupByType = false;
+    groupBtn.classList.toggle('active', state.drawerGroupByType);
+    groupBtn.title = state.drawerGroupByType ? '切换为按文档顺序显示' : '按图表类型分组显示';
+
+    // Drawer search input visibility (auto-show when >= 5 diagrams)
+    const searchWrap = document.getElementById('drawer-search-wrap');
+    searchWrap.hidden = count < 5;
+    const searchInputEl = document.getElementById('drawer-search-input');
+    if (searchInputEl.value !== state.drawerQuery) searchInputEl.value = state.drawerQuery;
+    document.getElementById('btn-drawer-search-clear').hidden = !state.drawerQuery;
+
+    // Type filter bar (shown when >= 2 distinct types)
+    const filterBar = document.getElementById('drawer-filter-bar');
+    const hasMultiTypes = typeSummaries.length > 1;
+    filterBar.hidden = !hasMultiTypes;
+    if (hasMultiTypes) {
+      const manyTypes = typeSummaries.length > 4;
+      filterBar.classList.toggle('many-types', manyTypes);
+      const pillsEl = document.getElementById('drawer-type-pills');
+      const allActive = state.drawerTypeFilter === 'all';
+      pillsEl.innerHTML = [
+        `<button class="type-filter-pill ${allActive ? 'active' : ''}" data-filter-type="all">全部 <span class="pill-count">${count}</span></button>`,
+        ...typeSummaries.map(t => `
+          <button class="type-filter-pill ${state.drawerTypeFilter === t.type ? 'active' : ''}" data-filter-type="${escapeXml(t.type)}" title="${escapeXml(t.syntaxHint)}">
+            <span class="pill-dot tone-${t.tone}"></span>
+            <span>${escapeXml(t.label)}</span>
+            <span class="pill-count">${t.count}</span>
+          </button>`)
+      ].join('');
+
+      const moreWrap = document.getElementById('drawer-type-more-wrap');
+      moreWrap.hidden = !manyTypes;
+      if (manyTypes) {
+        const activeType = typeSummaries.find(t => t.type === state.drawerTypeFilter);
+        document.getElementById('drawer-type-more-label').textContent = activeType ? activeType.label : `${typeSummaries.length} 类`;
+        const typeMenu = document.getElementById('drawer-type-menu');
+        typeMenu.innerHTML = [
+          `<div class="menu-section-label">按图表类型筛选（${typeSummaries.length} 类）</div>`,
+          `<button class="menu-item ${allActive ? 'active' : ''}" data-filter-type="all"><span class="menu-item-left">全部图表</span><span class="menu-hint">${count}</span></button>`,
+          `<div class="menu-divider"></div>`,
+          ...typeSummaries.map(t => `
+            <button class="menu-item ${state.drawerTypeFilter === t.type ? 'active' : ''}" data-filter-type="${escapeXml(t.type)}">
+              <span class="menu-item-left"><span class="type-badge tone-${t.tone}">${escapeXml(t.badge)}</span>${escapeXml(t.label)}</span>
+              <span class="menu-hint">${t.count}</span>
+            </button>`)
+        ].join('');
+      }
+    }
+
+    // Render list (document order or grouped by type)
+    const listEl = document.getElementById('diagram-list');
+    if (!filtered.length) {
+      listEl.innerHTML = `
+        <div class="drawer-empty">
+          <div>没有匹配的图表</div>
+          <button class="btn" id="btn-reset-drawer-filter">重置筛选</button>
+        </div>`;
+    } else if (state.drawerGroupByType && hasMultiTypes) {
+      const groups = groupFilteredDiagrams(filtered);
+      listEl.innerHTML = groups.map(g => {
+        const collapsed = state.drawerCollapsedGroups.has(g.type);
+        return `
+          <div class="drawer-group ${collapsed ? 'collapsed' : ''}" data-group-type="${escapeXml(g.type)}">
+            <button class="drawer-group-header" data-toggle-group="${escapeXml(g.type)}">
+              <span class="drawer-group-left">
+                <svg class="drawer-group-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+                <span class="type-badge tone-${g.tone}">${escapeXml(g.badge)}</span>
+                <span>${escapeXml(g.label)}</span>
+              </span>
+              <span class="menu-hint">${g.items.length}</span>
+            </button>
+            <div class="drawer-group-items">
+              ${g.items.map(({ diagram, index }) => renderDiagramItemHtml(diagram, index, { hideTypeInMeta: true })).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    } else {
+      listEl.innerHTML = filtered
+        .map(({ diagram, index }) => renderDiagramItemHtml(diagram, index))
+        .join('');
+    }
+
+    // Footer stepper
+    document.getElementById('btn-drawer-prev').disabled = prevStep.nextIndex == null;
+    document.getElementById('btn-drawer-next').disabled = nextStep.nextIndex == null;
+    const filteredPos = filtered.findIndex(e => e.index === curIdx);
+    document.getElementById('drawer-step-pos').textContent = (state.drawerTypeFilter !== 'all' || state.drawerQuery) && filtered.length > 0 && filteredPos >= 0
+      ? `${filteredPos + 1} / ${filtered.length}`
+      : `${curIdx + 1} / ${count}`;
+
+    if (scrollActive && state.drawerOpen) {
+      const activeEl = listEl.querySelector('.diagram-item.active');
+      if (activeEl) activeEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
   }
 
   function loadRawText(rawText, fallbackTitle) {
     const diagrams = extractDiagramsFromText(rawText, fallbackTitle);
     state.diagrams = diagrams;
     state.currentDiagramIdx = 0;
+    state.diagramCache.clear();
+    state.drawerQuery = '';
+    state.drawerTypeFilter = 'all';
+    state.drawerGroupByType = false;
+    state.drawerCollapsedGroups.clear();
+    state.drawerOpen = diagrams.length > 1 && window.innerWidth >= 1024;
 
-    const sel = document.getElementById('diagram-select');
-    if (diagrams.length > 1) {
-      const multiTypes = new Set(diagrams.map(d => d.type)).size > 1;
-      sel.innerHTML = diagrams.map((d, i) => {
-        const prefix = multiTypes ? `[${d.engine.label}] ` : '';
-        return `<option value="${i}">${escapeXml(prefix + d.title)}</option>`;
-      }).join('');
-      sel.classList.add('visible');
-    } else {
-      sel.classList.remove('visible');
-    }
-
-    loadDiagramObject(diagrams[0]);
+    loadDiagramObject(diagrams[0], { restoreCache: false });
   }
 
   /* ============================================================================
@@ -5535,10 +6695,12 @@
     const m = state.metrics.get(nodeId);
     if (!pos || !m) return;
     const rect = stage.getBoundingClientRect();
+    const padLeft = isDrawerOpenDesktop() ? 296 : 0;
     const scale = Math.max(0.95, Math.min(1.2, state.view.scale));
     state.view.scale = scale;
-    state.view.x = rect.width / 2 - (pos.x + m.width / 2) * scale;
+    state.view.x = padLeft + (rect.width - padLeft) / 2 - (pos.x + m.width / 2) * scale;
     state.view.y = rect.height / 2 - (pos.y + m.height / 2) * scale;
+    state.userMovedViewport = true;
     state.selectedNode = nodeId;
     render();
   }
@@ -5598,7 +6760,14 @@
   }
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.dropdown-wrap') && !e.target.closest('#legend-panel') && !e.target.closest('#btn-legend') && !e.target.closest('#search-box') && !e.target.closest('#btn-search')) {
+    if (
+      !e.target.closest('.dropdown-wrap')
+      && !e.target.closest('#drawer-type-more-wrap')
+      && !e.target.closest('#legend-panel')
+      && !e.target.closest('#btn-legend')
+      && !e.target.closest('#search-box')
+      && !e.target.closest('#btn-search')
+    ) {
       closeAllPopovers();
     }
   });
@@ -5638,6 +6807,7 @@
 
   document.getElementById('btn-reset-layout').addEventListener('click', () => {
     if (!state.model || !state.engine) return;
+    state.diagramCache.delete(state.currentDiagramIdx);
     recomputeMetricsAndLayout(false);
     render();
     fitToScreen();
@@ -5711,12 +6881,99 @@
     });
   });
 
-  // Multi-diagram selector
-  document.getElementById('diagram-select').addEventListener('change', (e) => {
-    const idx = Number(e.target.value);
-    if (state.diagrams[idx]) {
-      state.currentDiagramIdx = idx;
-      loadDiagramObject(state.diagrams[idx]);
+  // Multi-diagram Navigator Drawer & Bottom Dock
+  document.getElementById('btn-toggle-drawer').addEventListener('click', () => {
+    setDrawerOpen(!state.drawerOpen);
+  });
+  document.getElementById('btn-drawer-close').addEventListener('click', () => {
+    setDrawerOpen(false);
+  });
+  document.getElementById('btn-dock-open').addEventListener('click', () => {
+    setDrawerOpen(true);
+  });
+  document.getElementById('btn-drawer-prev').addEventListener('click', () => stepDiagram(-1));
+  document.getElementById('btn-drawer-next').addEventListener('click', () => stepDiagram(1));
+  document.getElementById('btn-dock-prev').addEventListener('click', () => stepDiagram(-1));
+  document.getElementById('btn-dock-next').addEventListener('click', () => stepDiagram(1));
+
+  document.getElementById('btn-drawer-group').addEventListener('click', () => {
+    state.drawerGroupByType = !state.drawerGroupByType;
+    state.drawerCollapsedGroups.clear();
+    syncNavigatorUi({ scrollActive: true });
+  });
+
+  const drawerSearchInput = document.getElementById('drawer-search-input');
+  drawerSearchInput.addEventListener('input', () => {
+    state.drawerQuery = drawerSearchInput.value;
+    syncNavigatorUi();
+  });
+  drawerSearchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (state.drawerQuery) {
+        state.drawerQuery = '';
+        syncNavigatorUi();
+      } else {
+        drawerSearchInput.blur();
+      }
+    } else if (e.key === 'Enter') {
+      const first = document.querySelector('#diagram-list [data-diagram-idx]');
+      if (first) {
+        switchToDiagram(Number(first.getAttribute('data-diagram-idx')), { closeMobileDrawer: true });
+      }
+    }
+  });
+  document.getElementById('btn-drawer-search-clear').addEventListener('click', () => {
+    state.drawerQuery = '';
+    syncNavigatorUi();
+    drawerSearchInput.focus();
+  });
+
+  const drawerTypePills = document.getElementById('drawer-type-pills');
+  drawerTypePills.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-filter-type]');
+    if (!pill) return;
+    const type = pill.getAttribute('data-filter-type');
+    state.drawerTypeFilter = (state.drawerTypeFilter === type && type !== 'all') ? 'all' : type;
+    syncNavigatorUi({ scrollActive: true });
+  });
+  drawerTypePills.addEventListener('wheel', (e) => {
+    if (drawerTypePills.scrollWidth > drawerTypePills.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+      e.preventDefault();
+      drawerTypePills.scrollLeft += e.deltaY;
+    }
+  }, { passive: false });
+
+  document.getElementById('btn-drawer-type-more').addEventListener('click', (e) => {
+    e.stopPropagation();
+    toggleDropdown('drawer-type-menu');
+  });
+  document.getElementById('drawer-type-menu').addEventListener('click', (e) => {
+    const item = e.target.closest('[data-filter-type]');
+    if (!item) return;
+    state.drawerTypeFilter = item.getAttribute('data-filter-type');
+    closeAllPopovers();
+    syncNavigatorUi({ scrollActive: true });
+  });
+
+  document.getElementById('diagram-list').addEventListener('click', (e) => {
+    const resetBtn = e.target.closest('#btn-reset-drawer-filter');
+    if (resetBtn) {
+      state.drawerQuery = '';
+      state.drawerTypeFilter = 'all';
+      syncNavigatorUi({ scrollActive: true });
+      return;
+    }
+    const groupHeader = e.target.closest('[data-toggle-group]');
+    if (groupHeader) {
+      const type = groupHeader.getAttribute('data-toggle-group');
+      if (state.drawerCollapsedGroups.has(type)) state.drawerCollapsedGroups.delete(type);
+      else state.drawerCollapsedGroups.add(type);
+      syncNavigatorUi();
+      return;
+    }
+    const item = e.target.closest('[data-diagram-idx]');
+    if (item) {
+      switchToDiagram(Number(item.getAttribute('data-diagram-idx')), { closeMobileDrawer: true });
     }
   });
 
@@ -5822,48 +7079,135 @@
     }
   });
 
-  // Quick Node Search (engine-agnostic)
+  // Unified Quick Command Palette (diagrams + current nodes)
   const searchBox = document.getElementById('search-box');
   const searchInput = document.getElementById('search-input');
   const searchResults = document.getElementById('search-results');
+  const searchTabs = document.getElementById('search-tabs');
 
-  function openSearch() {
+  function syncSearchTabsUi() {
+    const isMulti = state.diagrams.length > 1;
+    searchTabs.hidden = !isMulti;
+    if (!isMulti) {
+      state.searchScope = 'nodes';
+      return;
+    }
+    document.getElementById('search-tab-diagrams-count').textContent = String(state.diagrams.length);
+    searchTabs.querySelectorAll('[data-search-scope]').forEach(btn => {
+      btn.classList.toggle('active', btn.getAttribute('data-search-scope') === state.searchScope);
+    });
+    const placeholderMap = {
+      all: '搜索文档中的图表或当前节点...',
+      diagrams: '搜索并切换文档中的图表...',
+      nodes: (state.engine && state.engine.searchPlaceholder) || '输入名称快速定位节点...'
+    };
+    searchInput.placeholder = placeholderMap[state.searchScope] || '搜索...';
+  }
+
+  function openSearch(preferredScope) {
     closeAllPopovers();
+    const isMulti = state.diagrams.length > 1;
+    state.searchScope = isMulti ? (preferredScope || 'all') : 'nodes';
+    state.searchActiveIdx = 0;
+    syncSearchTabsUi();
     searchBox.classList.add('open');
     searchInput.value = '';
     renderSearchResults('');
     setTimeout(() => searchInput.focus(), 20);
   }
 
-  function renderSearchResults(q) {
-    if (!state.model || !state.engine) return;
-    const needle = q.trim().toLowerCase();
-    const items = state.engine.getSearchItems(state.model);
-    const matches = items.filter(it =>
-      !needle ||
-      it.id.toLowerCase().includes(needle) ||
-      it.title.toLowerCase().includes(needle) ||
-      (it.subtitle && it.subtitle.toLowerCase().includes(needle))
-    );
-    if (!matches.length) {
-      const emptyMsg = state.engine.emptySearchText || '没有匹配的节点';
-      searchResults.innerHTML = `<div style="padding:12px;text-align:center;font-size:12px;color:var(--ink-muted)">${escapeXml(emptyMsg)}</div>`;
-      return;
+  function activateSearchItem(item) {
+    if (!item) return;
+    searchBox.classList.remove('open');
+    if (item.kind === 'diagram') {
+      switchToDiagram(item.index, { closeMobileDrawer: true });
+    } else if (item.kind === 'node') {
+      centerOnNode(item.id);
     }
-    searchResults.innerHTML = matches.map((it, i) => `
-      <button class="search-row ${i === 0 ? 'active' : ''}" data-jump-id="${escapeXml(it.id)}">
-        <span>${escapeXml(it.title)}</span>
-        <code>${escapeXml(it.subtitle || it.id)}</code>
-      </button>
-    `).join('');
+  }
 
-    searchResults.querySelectorAll('[data-jump-id]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        centerOnNode(btn.getAttribute('data-jump-id'));
-        searchBox.classList.remove('open');
-      });
+  function updateSearchActiveRow() {
+    const rows = searchResults.querySelectorAll('[data-palette-idx]');
+    rows.forEach(row => {
+      const isActive = Number(row.getAttribute('data-palette-idx')) === state.searchActiveIdx;
+      row.classList.toggle('active', isActive);
+      if (isActive) row.scrollIntoView({ block: 'nearest' });
     });
   }
+
+  function renderSearchResults(q) {
+    if (!state.model || !state.engine) return;
+    const nodes = state.engine.getSearchItems(state.model);
+    const items = buildQuickPaletteItems({
+      diagrams: state.diagrams,
+      currentDiagramIdx: state.currentDiagramIdx,
+      nodes,
+      scope: state.searchScope,
+      query: q
+    });
+    state.searchItems = items;
+    state.searchActiveIdx = 0;
+
+    if (!items.length) {
+      const emptyMsg = state.searchScope === 'diagrams'
+        ? '没有匹配的图表'
+        : (state.diagrams.length > 1 && state.searchScope === 'all' ? '没有匹配的图表或节点' : (state.engine.emptySearchText || '没有匹配的节点'));
+      searchResults.innerHTML = `<div style="padding:14px;text-align:center;font-size:12px;color:var(--ink-muted)">${escapeXml(emptyMsg)}</div>`;
+      return;
+    }
+
+    const showSections = state.diagrams.length > 1 && state.searchScope === 'all';
+    const diagramItems = [];
+    const nodeItems = [];
+    items.forEach((it, idx) => {
+      if (it.kind === 'diagram') diagramItems.push({ it, idx });
+      else nodeItems.push({ it, idx });
+    });
+
+    const renderDiagramRow = ({ it, idx }) => `
+      <button class="search-row ${idx === 0 ? 'active' : ''}" data-palette-idx="${idx}">
+        <span class="search-row-main">
+          <span class="type-badge tone-${it.tone}">${escapeXml(it.badge)}</span>
+          <span class="search-row-title">${escapeXml(it.title)}</span>
+        </span>
+        ${it.active ? '<span class="search-row-current">当前</span>' : `<code>#${String(it.index + 1).padStart(2, '0')}</code>`}
+      </button>`;
+
+    const renderNodeRow = ({ it, idx }) => `
+      <button class="search-row ${idx === 0 ? 'active' : ''}" data-palette-idx="${idx}">
+        <span class="search-row-main">
+          <span class="search-row-title">${escapeXml(it.title)}</span>
+        </span>
+        <code>${escapeXml(it.subtitle || it.id)}</code>
+      </button>`;
+
+    let html = '';
+    if (diagramItems.length) {
+      if (showSections) html += `<div class="search-section-header">切换图表（${diagramItems.length}）</div>`;
+      html += diagramItems.map(renderDiagramRow).join('');
+    }
+    if (nodeItems.length) {
+      if (showSections) html += `<div class="search-section-header">当前图表节点（${nodeItems.length}）</div>`;
+      html += nodeItems.map(renderNodeRow).join('');
+    }
+    searchResults.innerHTML = html;
+  }
+
+  searchTabs.addEventListener('click', (e) => {
+    const tab = e.target.closest('[data-search-scope]');
+    if (!tab) return;
+    state.searchScope = tab.getAttribute('data-search-scope');
+    syncSearchTabsUi();
+    renderSearchResults(searchInput.value);
+    searchInput.focus();
+  });
+
+  searchResults.addEventListener('click', (e) => {
+    const row = e.target.closest('[data-palette-idx]');
+    if (!row) return;
+    const idx = Number(row.getAttribute('data-palette-idx'));
+    activateSearchItem(state.searchItems[idx]);
+  });
 
   document.getElementById('btn-search').addEventListener('click', (e) => {
     e.stopPropagation();
@@ -5873,12 +7217,27 @@
 
   searchInput.addEventListener('input', () => renderSearchResults(searchInput.value));
   searchInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
-      const first = searchResults.querySelector('[data-jump-id]');
-      if (first) {
-        centerOnNode(first.getAttribute('data-jump-id'));
-        searchBox.classList.remove('open');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (state.searchItems.length) {
+        state.searchActiveIdx = (state.searchActiveIdx + 1) % state.searchItems.length;
+        updateSearchActiveRow();
       }
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (state.searchItems.length) {
+        state.searchActiveIdx = (state.searchActiveIdx - 1 + state.searchItems.length) % state.searchItems.length;
+        updateSearchActiveRow();
+      }
+    } else if (e.key === 'Tab' && state.diagrams.length > 1) {
+      e.preventDefault();
+      const scopes = ['all', 'diagrams', 'nodes'];
+      state.searchScope = scopes[(scopes.indexOf(state.searchScope) + 1) % scopes.length];
+      syncSearchTabsUi();
+      renderSearchResults(searchInput.value);
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      activateSearchItem(state.searchItems[state.searchActiveIdx] || state.searchItems[0]);
     } else if (e.key === 'Escape') {
       searchBox.classList.remove('open');
     }
@@ -5890,7 +7249,8 @@
       if (e.key === 'Escape') closePasteModal();
       return;
     }
-    if (document.activeElement === searchInput) return;
+    const activeTag = document.activeElement && document.activeElement.tagName;
+    if (activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
     if (!state.model) {
       if (e.key === 'Escape') closeAllPopovers();
@@ -5900,7 +7260,16 @@
     if (e.key === '/' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k')) {
       e.preventDefault();
       openSearch();
-    } else if (e.key.toLowerCase() === 'f') {
+    } else if ((e.key === '[' || (e.altKey && e.key === 'ArrowLeft')) && state.diagrams.length > 1) {
+      e.preventDefault();
+      stepDiagram(-1);
+    } else if ((e.key === ']' || (e.altKey && e.key === 'ArrowRight')) && state.diagrams.length > 1) {
+      e.preventDefault();
+      stepDiagram(1);
+    } else if (!e.ctrlKey && !e.metaKey && !e.altKey && e.key.toLowerCase() === 'b' && state.diagrams.length > 1) {
+      e.preventDefault();
+      setDrawerOpen(!state.drawerOpen);
+    } else if (!e.ctrlKey && !e.metaKey && e.key.toLowerCase() === 'f') {
       fitToScreen();
     } else if (e.key === '0') {
       const r = stage.getBoundingClientRect();
@@ -5930,19 +7299,52 @@
    * 9. INITIALIZE
    * ========================================================================== */
   function renderSupportedTypeChips() {
+    const info = formatSupportedTypesInfo(DIAGRAM_ENGINES);
+    const labelEl = document.getElementById('supported-types-label');
+    if (labelEl) {
+      labelEl.textContent = `已支持 ${info.total} 种 Mermaid 图表（自动识别切换）`;
+    }
+
     const container = document.getElementById('supported-type-chips');
-    if (!container) return;
-    container.innerHTML = DIAGRAM_ENGINES
-      .map(e => `<span class="type-chip">${escapeXml(e.syntaxHint || e.keywords[0])} · ${escapeXml(e.label)}</span>`)
-      .join('');
+    if (container) {
+      const list = state.emptyTypesExpanded ? DIAGRAM_ENGINES : info.emptyVisibleEngines;
+      const chipsHtml = list.map(e => {
+        const tone = getEngineToneIndex(e.type);
+        const syntax = e.syntaxHint || e.keywords[0];
+        return `<span class="type-chip" title="${escapeXml(syntax)}"><span class="type-badge tone-${tone}">${escapeXml(e.badge)}</span><span>${escapeXml(e.label)}</span></span>`;
+      }).join('');
+      const moreBtn = info.emptyOverflow
+        ? `<button type="button" class="type-chip type-chip-more" id="btn-toggle-empty-types">${state.emptyTypesExpanded ? '收起' : `+${info.emptyHiddenCount} 种更多`}</button>`
+        : '';
+      container.innerHTML = chipsHtml + moreBtn;
+
+      const toggleMore = document.getElementById('btn-toggle-empty-types');
+      if (toggleMore) {
+        toggleMore.addEventListener('click', () => {
+          state.emptyTypesExpanded = !state.emptyTypesExpanded;
+          renderSupportedTypeChips();
+        });
+      }
+    }
+
+    const inlineCodes = info.inlineEngines
+      .map(e => `<code>${escapeXml(e.syntaxHint || e.keywords[0])}</code>`)
+      .join(' / ');
+    const suffix = info.inlineOverflow ? ` 等 ${info.total} 种 Mermaid 图表` : '';
+
     const dropDesc = document.getElementById('drop-overlay-desc');
     if (dropDesc) {
-      dropDesc.innerHTML = `支持包含 ${DIAGRAM_ENGINES.map(e => `<code>${escapeXml(e.syntaxHint || e.keywords[0])}</code>`).join(' / ')} 的 .md / .mmd / .txt 文件`;
+      dropDesc.innerHTML = `支持包含 ${inlineCodes}${suffix} 的 .md / .mmd / .txt 文件`;
+    }
+    const pasteDesc = document.getElementById('paste-modal-desc');
+    if (pasteDesc) {
+      pasteDesc.innerHTML = `可直接粘贴完整的 Markdown 文档（自动识别其中的 <code>\`\`\`mermaid</code> 代码块），或直接粘贴 ${inlineCodes}${suffix} 片段。纯本地解析，不上传任何数据。`;
     }
   }
 
   renderSupportedTypeChips();
   syncEmptyState();
+  syncNavigatorUi();
 })();
 </script>
 </body>

@@ -13,6 +13,7 @@ const CORE_FILES = [
   'core/layout.js',
   'core/router.js',
   'core/registry.js',
+  'core/navigator.js',
   'core/flowchart-parser.js',
 ];
 
